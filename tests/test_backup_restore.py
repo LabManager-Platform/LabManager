@@ -46,6 +46,27 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
                     reference_max REAL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE users (
+                    id INTEGER PRIMARY KEY,
+                    username TEXT NOT NULL UNIQUE,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    is_active INTEGER NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE login_attempts (
+                    username TEXT PRIMARY KEY,
+                    attempts INTEGER NOT NULL,
+                    window_started_at INTEGER NOT NULL
+                );
+                CREATE TABLE audit_events (
+                    id INTEGER PRIMARY KEY,
+                    actor_user_id INTEGER REFERENCES users(id),
+                    event_type TEXT NOT NULL,
+                    entity_type TEXT,
+                    entity_id INTEGER,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
             db.execute(
