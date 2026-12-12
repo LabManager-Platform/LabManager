@@ -1,4 +1,6 @@
 [run]
 branch = True
-include =
-    lab_agent.py
+source = .
+omit =
+    tests/*
+    scripts/*
