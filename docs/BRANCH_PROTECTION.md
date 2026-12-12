@@ -16,17 +16,19 @@ The ruleset was inspected through the GitHub API on 2026-12-13. It currently enf
 
 The project has one maintainer, so the required approving review count is intentionally zero. Add independent review requirements when another trusted maintainer is available.
 
-## Additional hardening to enable after the related workflows are merged
+## Additional hardening still pending
 
-- **Require signed commits** under Commit metadata. Ensure the maintainer's Git signing key is configured and commits show as Verified before enabling this rule.
-- **Require code scanning results** and select CodeQL after the CodeQL workflow has been merged to `main` and a successful default-branch analysis is visible.
-- Add the `CodeQL` status check as a required check after confirming it appears following the CodeQL workflow merge.
-- Add `generate-sbom` as a required check after the CycloneDX workflow is merged and its successful check appears.
+The CodeQL and CycloneDX SBOM workflows are now merged into `main`. Their pull-request analyses and SBOM generation have passed. The first default-branch CodeQL and SBOM runs must also complete successfully before tightening the ruleset.
 
-These two settings are not currently present in the active ruleset. Do not describe them as enabled until the ruleset has been updated and re-read from GitHub.
+- **Require code scanning results** and select CodeQL after a successful default-branch analysis is visible.
+- Add the `CodeQL` status check as a required check after confirming its exact context name.
+- Add `generate-sbom` as a required check after confirming its exact context name on `main`.
+- **Require signed commits** only after a signing key is configured and a test commit appears as Verified.
+
+These controls are not yet present in the active ruleset. Do not describe them as enabled until the ruleset has been updated and re-read from GitHub.
 
 ## Verification
 
 Open **Settings → Rules → Rulesets → main-protection**. Confirm that the target is the default branch and the enforcement status is Active. After editing, verify the rule again in GitHub settings.
 
-The repository integration used for automated maintenance can read rulesets but does not have permission to update repository administration settings. If the owner changes the ruleset in the UI, re-check it through GitHub before considering the work complete.
+The repository integration used for automated maintenance can read rulesets but does not have permission to update repository administration settings. Ruleset changes must be made by the repository owner in GitHub Settings → Rules → Rulesets → main-protection, then re-read through GitHub before considering the work complete.
