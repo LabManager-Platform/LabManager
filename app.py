@@ -1,10 +1,11 @@
 from datetime import date
 from pathlib import Path
+import hmac
 import os
 import secrets
 import sqlite3
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 
 from lab_agent import AgentUnavailable, answer_question
 
@@ -14,7 +15,82 @@ INSTANCE_DIR.mkdir(exist_ok=True)
 DATABASE = INSTANCE_DIR / "labmanager.sqlite3"
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("LABMANAGER_SECRET_KEY") or secrets.token_hex(32)
+
+
+def load_secret_key():
+    """Load a stable secret from the environment or create a local instance key."""
+    configured_key = os.environ.get("LABMANAGER_SECRET_KEY")
+    if configured_key:
+        if len(configured_key) < 32:
+            raise RuntimeError("LABMANAGER_SECRET_KEY must contain at least 32 characters.")
+        return configured_key
+
+    key_path = INSTANCE_DIR / "secret_key"
+    try:
+        descriptor = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return key_path.read_text(encoding="utf-8").strip()
+    else:
+        key = secrets.token_hex(32)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as key_file:
+            key_file.write(key)
+        return key
+
+
+def env_flag(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+app.config.update(
+    SECRET_KEY=load_secret_key(),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=env_flag("LABMANAGER_COOKIE_SECURE", False),
+    MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+)
+
+
+def generate_csrf_token():
+    token = session.get("_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": generate_csrf_token}
+
+
+@app.before_request
+def protect_post_requests():
+    if request.method == "POST":
+        submitted_token = request.form.get("_csrf_token", "")
+        expected_token = session.get("_csrf_token", "")
+        if not expected_token or not submitted_token or not hmac.compare_digest(
+            expected_token, submitted_token
+        ):
+            abort(400, description="درخواست نامعتبر است؛ صفحه را تازه‌سازی و دوباره تلاش کن.")
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; object-src 'none'; base-uri 'self'; "
+        "frame-ancestors 'none'; form-action 'self'",
+    )
+    if app.config["SESSION_COOKIE_SECURE"]:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
 
 
 def get_db():
