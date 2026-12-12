@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}خطای داخلی | LabManager{% endblock %}
+{% block content %}
+<section class="panel empty-state">
+  <p class="eyebrow">خطای داخلی</p>
+  <h1>در پردازش درخواست مشکلی پیش آمد.</h1>
+  <p class="muted">اطلاعات فنی در گزارش عملیاتی ثبت شده است. اگر لازم است مشکل بررسی شود، شناسهٔ زیر را نگه دار.</p>
+  <p class="strong" dir="ltr">Request ID: {{ request_id }}</p>
+  <a class="button secondary" href="{{ url_for('dashboard') }}">بازگشت به داشبورد</a>
+</section>
+{% endblock %}

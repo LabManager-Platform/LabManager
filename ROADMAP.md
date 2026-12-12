@@ -26,12 +26,13 @@ This roadmap distinguishes implemented work from planned work.
 - Role checks on write operations; unauthenticated access redirects to login
 
 ### Implemented reliability controls
+- Structured JSON request logs with a 1 MB rotating file and three retained log files; request bodies, query strings, and user identities are excluded
+- Seven routine backup snapshots and five pre-restore safety copies retained automatically
+- Windows Task Scheduler installer/remover for daily backups
 - Versioned SQLite migrations with legacy-schema upgrade tests
 - Consistent SQLite backup, integrity validation, and guarded restore with automatic pre-restore safety backup
 
 ### Remaining work
-- Backup retention/rotation policy and scheduled backup automation
-- Structured operational logging and error handling
 - Backup retention/rotation policy and scheduled backup automation
 - Complete installation, configuration, and recovery documentation
 

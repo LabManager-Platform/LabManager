@@ -177,6 +177,31 @@ def backup_database(source_path=DATABASE_PATH, destination_path=None, overwrite=
     return destination
 
 
+def prune_backups(backup_dir=BACKUP_DIR, keep=7, keep_safety=5):
+    """Retain the newest routine and pre-restore backups separately."""
+    if keep < 1 or keep_safety < 1:
+        raise ValueError("Backup retention counts must be at least one.")
+    directory = Path(backup_dir).expanduser().resolve()
+    if not directory.exists():
+        return []
+
+    removed = []
+    groups = (
+        (directory.glob("labmanager-*.sqlite3"), keep),
+        (directory.glob("pre-restore-*.sqlite3"), keep_safety),
+    )
+    for candidates, limit in groups:
+        files = sorted(
+            (path for path in candidates if path.is_file()),
+            key=lambda path: path.stat().st_mtime_ns,
+            reverse=True,
+        )
+        for old_file in files[limit:]:
+            old_file.unlink()
+            removed.append(old_file)
+    return removed
+
+
 def restore_database(
     backup_path,
     target_path=DATABASE_PATH,
@@ -198,6 +223,7 @@ def restore_database(
         f"pre-restore-{stamp}.sqlite3"
     )
     backup_database(target, safety_backup)
+    prune_backups(backup_dir=backup_dir)
 
     target.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(

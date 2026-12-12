@@ -48,7 +48,21 @@ LabManager یک نمونهٔ آموزشی برای ثبت مراجع، نمون�
 .venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
 ~~~
 
-پشتیبان‌ها به‌صورت پیش‌فرض در پوشهٔ نادیده‌گرفته‌شدهٔ `backups/` ذخیره می‌شوند. فایل پشتیبان شامل اطلاعات پایگاه داده است؛ آن را در محل امن نگهداری کن و فقط از نسخه‌های مورداعتماد استفاده کن.
+پشتیبان‌ها به‌صورت پیش‌فرض در پوشهٔ نادیده‌گرفته‌شدهٔ `backups/` ذخیره می‌شوند. هفت نسخهٔ معمول اخیر و پنج نسخهٔ ایمنی پیش از بازیابی نگهداری می‌شوند. فایل پشتیبان شامل اطلاعات پایگاه داده است؛ آن را در محل امن نگهداری کن و فقط از نسخه‌های مورداعتماد استفاده کن.
+
+برای نصب پشتیبان‌گیری روزانه در ویندوز (ساعت ۲ بامداد، هنگام ورود همین کاربر به ویندوز)، اجرا کن:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/install_backup_task.ps1
+~~~
+
+برای حذف زمان‌بندی:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File scripts/remove_backup_task.ps1
+~~~
+
+در macOS و Linux می‌توان دستور `python -m scripts.backup_database --keep 7` را با زمان‌بند سیستم اجرا کرد.
 
 ## راه‌اندازی دستیار هوشمند
 
