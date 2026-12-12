@@ -8,14 +8,25 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">L</span><span>LabManager<small>مدیریت آزمایشگاه</small></span></a>
+    <a class="brand" href="{{ url_for('dashboard') if current_user else url_for('login') }}"><span class="brand-mark">L</span><span>LabManager<small>مدیریت آزمایشگاه</small></span></a>
+    {% if current_user %}
     <nav>
       <a href="{{ url_for('dashboard') }}">داشبورد</a>
       <a href="{{ url_for('patients') }}">مراجعان</a>
       <a href="{{ url_for('samples') }}">نمونه‌ها</a>
       <a href="{{ url_for('results') }}">نتایج</a>
       <a href="{{ url_for('assistant') }}">دستیار</a>
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">حساب‌ها</a>{% endif %}
     </nav>
+    <div class="account">
+      <span>{{ current_user.username }} · {{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(current_user.role, current_user.role) }}</span>
+      <a href="{{ url_for('account_password') }}">تغییر گذرواژه</a>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <button class="button secondary" type="submit">خروج</button>
+      </form>
+    </div>
+    {% endif %}
   </header>
   <main class="page">
     <div class="notice">نسخهٔ نمایشی LabManager · از اطلاعات ساختگی استفاده شده است</div>
