@@ -97,7 +97,7 @@ class LabManagerTests(unittest.TestCase):
     def test_database_migrations_are_versioned_and_audit_table_exists(self):
         with self.app_module.app.app_context():
             db = self.app_module.get_db()
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
             columns = {
                 row["name"]
                 for row in db.execute("PRAGMA table_info(audit_events)").fetchall()
@@ -115,7 +115,7 @@ class LabManagerTests(unittest.TestCase):
             db.execute("PRAGMA user_version = 0")
             db.commit()
         self.app_module.initialize_database()
-        self.assertEqual(self.query("PRAGMA user_version")[0][0], 3)
+        self.assertEqual(self.query("PRAGMA user_version")[0][0], 4)
         self.assertEqual(self.query("SELECT COUNT(*) FROM patients")[0][0], before_patients)
         self.assertEqual(self.query("SELECT COUNT(*) FROM users")[0][0], before_users)
 
