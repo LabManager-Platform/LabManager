@@ -67,6 +67,19 @@ class LabManagerTests(unittest.TestCase):
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
+
+    def test_non_loopback_clients_are_rejected(self):
+        response = self.client.get("/", environ_base={"REMOTE_ADDR": "192.0.2.10"})
+        self.assertEqual(response.status_code, 403)
+
+    def test_untrusted_host_header_is_rejected(self):
+        response = self.client.get("/", headers={"Host": "attacker.example"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_localhost_host_header_is_accepted(self):
+        response = self.client.get("/", headers={"Host": "localhost:5000"})
+        self.assertEqual(response.status_code, 200)
+
     def test_secret_key_is_persisted_outside_source_tree(self):
         key_file = self.app_module.INSTANCE_DIR / "secret_key"
         self.assertTrue(key_file.exists())
