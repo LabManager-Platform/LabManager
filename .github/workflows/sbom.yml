@@ -1,0 +1,49 @@
+name: SBOM
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sbom-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: generate-sbom
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Install application dependencies in an isolated environment
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+      - name: Install pinned CycloneDX generator separately
+        run: |
+          python -m venv .sbom-venv
+          .sbom-venv/bin/python -m pip install cyclonedx-bom==7.6.0
+      - name: Generate and validate CycloneDX SBOM
+        run: >-
+          .sbom-venv/bin/cyclonedx-py environment .venv
+          --spec-version 1.6
+          --output-format JSON
+          --output-reproducible
+          --output-file sbom.cdx.json
+      - name: Upload CycloneDX SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: labmanager-cyclonedx-sbom
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 90
