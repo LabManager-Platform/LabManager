@@ -42,6 +42,12 @@ py -3 -m venv .venv
 
 On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code> and <code>.venv/bin/python app.py</code>.
 
+### Local accounts and roles
+
+The first launch creates no default credentials. The Windows launcher prompts you to create the first administrator account; on other platforms run `python -m scripts.create_admin` before starting the app. Passwords are stored as password hashes, not plaintext.
+
+Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. The app remains loopback-only; authentication does not make public or network deployment safe.
+
 ### Local AI assistant
 
 The assistant uses Ollama on the same machine; it does not send questions or lab data to an external AI service. Install Ollama, then download the default model and start the Ollama service:
