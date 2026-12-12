@@ -1,0 +1,151 @@
+"""Safe SQLite backup and restore helpers for the local LabManager instance."""
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import sqlite3
+import tempfile
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATABASE_PATH = PROJECT_ROOT / "instance" / "labmanager.sqlite3"
+BACKUP_DIR = PROJECT_ROOT / "backups"
+LATEST_SCHEMA_VERSION = 3
+REQUIRED_TABLES = {"patients", "samples", "results"}
+
+
+def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
+    path = Path(path).expanduser().resolve()
+    if not path.is_file():
+        raise ValueError(f"Database file does not exist: {path}")
+
+    try:
+        with sqlite3.connect(path) as db:
+            integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+            if integrity != "ok":
+                raise ValueError(f"SQLite integrity check failed: {integrity}")
+            foreign_key_errors = db.execute("PRAGMA foreign_key_check").fetchall()
+            if foreign_key_errors:
+                raise ValueError("Database contains foreign-key violations.")
+            tables = {
+                row[0]
+                for row in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                ).fetchall()
+            }
+            missing = REQUIRED_TABLES - tables
+            if missing:
+                raise ValueError(
+                    "Database is missing required tables: " + ", ".join(sorted(missing))
+                )
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version > max_schema_version:
+                raise ValueError(
+                    f"Database schema version {version} is newer than supported "
+                    f"version {max_schema_version}."
+                )
+    except sqlite3.DatabaseError as error:
+        raise ValueError(f"Invalid SQLite database: {error}") from error
+
+    return {"path": path, "schema_version": version, "integrity": integrity}
+
+
+def _copy_database(source_path, destination_path):
+    source = sqlite3.connect(source_path, timeout=10)
+    destination = sqlite3.connect(destination_path, timeout=10)
+    try:
+        source.backup(destination)
+        destination.commit()
+    finally:
+        destination.close()
+        source.close()
+
+
+def backup_database(source_path=DATABASE_PATH, destination_path=None, overwrite=False):
+    source = Path(source_path).expanduser().resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Live database does not exist: {source}")
+
+    if destination_path is None:
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        destination = BACKUP_DIR / f"labmanager-{stamp}.sqlite3"
+    else:
+        destination = Path(destination_path).expanduser().resolve()
+
+    if source == destination:
+        raise ValueError("Backup destination must not be the live database file.")
+    if destination.exists() and not overwrite:
+        raise FileExistsError(f"Backup already exists: {destination}")
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{destination.name}.", suffix=".tmp", dir=destination.parent
+    )
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+
+    try:
+        _copy_database(source, temporary)
+        validate_database(temporary)
+        try:
+            os.chmod(temporary, 0o600)
+        except OSError:
+            pass
+
+        if overwrite:
+            os.replace(temporary, destination)
+        else:
+            # A hard link gives an atomic no-overwrite publication on the same filesystem.
+            os.link(temporary, destination)
+            temporary.unlink()
+        try:
+            os.chmod(destination, 0o600)
+        except OSError:
+            pass
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+    return destination
+
+
+def restore_database(
+    backup_path,
+    target_path=DATABASE_PATH,
+    backup_dir=BACKUP_DIR,
+):
+    backup = Path(backup_path).expanduser().resolve()
+    target = Path(target_path).expanduser().resolve()
+    if backup == target:
+        raise ValueError("Restore source must not be the live database file.")
+
+    validate_database(backup)
+    if not target.is_file():
+        raise FileNotFoundError(
+            "Live database does not exist; initialize LabManager before restoring."
+        )
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    safety_backup = Path(backup_dir).expanduser().resolve() / (
+        f"pre-restore-{stamp}.sqlite3"
+    )
+    backup_database(target, safety_backup)
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=f".{target.name}.restore-", suffix=".tmp", dir=target.parent
+    )
+    os.close(descriptor)
+    temporary = Path(temporary_name)
+
+    try:
+        backup_database(backup, temporary, overwrite=True)
+        validate_database(temporary)
+        os.replace(temporary, target)
+        try:
+            os.chmod(target, 0o600)
+        except OSError:
+            pass
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+
+    return safety_backup
