@@ -292,6 +292,7 @@ class LabManagerTests(unittest.TestCase):
         response = self.post_with_csrf(
             "/users/2/reset-password",
             data={"temporary_password": "Reset-Temporary-Password-123"},
+            csrf_route="/users",
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(user.get("/patients").status_code, 302)
