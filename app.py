@@ -14,6 +14,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 
 from lab_agent import AgentUnavailable, answer_question
 from werkzeug.security import check_password_hash, generate_password_hash
+from scripts.db_utils import instance_lock
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -680,4 +681,8 @@ def health():
 initialize_database()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    try:
+        with instance_lock():
+            app.run(host="127.0.0.1", port=5000, debug=False)
+    except RuntimeError as error:
+        raise SystemExit(str(error))
