@@ -20,7 +20,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from scripts.db_utils import instance_lock
 
 BASE_DIR = Path(__file__).resolve().parent
-INSTANCE_DIR = BASE_DIR / "instance"
+INSTANCE_DIR = Path(
+    os.environ.get("LABMANAGER_INSTANCE_DIR", BASE_DIR / "instance")
+).expanduser().resolve()
 INSTANCE_DIR.mkdir(exist_ok=True)
 DATABASE = INSTANCE_DIR / "labmanager.sqlite3"
 
