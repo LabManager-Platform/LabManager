@@ -1,0 +1,114 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.db_utils import backup_database, restore_database, validate_database
+
+
+class DatabaseBackupRestoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="labmanager-backup-test-")
+        self.root = Path(self.temp.name)
+        self.live = self.root / "instance" / "labmanager.sqlite3"
+        self.live.parent.mkdir(parents=True)
+        self.backup_dir = self.root / "backups"
+        self.create_database(self.live, "live-before", schema_version=3)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def create_database(self, path, patient_code, schema_version=3):
+        with sqlite3.connect(path) as db:
+            db.executescript(
+                """
+                CREATE TABLE patients (
+                    id INTEGER PRIMARY KEY,
+                    patient_code TEXT NOT NULL UNIQUE,
+                    full_name TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE samples (
+                    id INTEGER PRIMARY KEY,
+                    sample_code TEXT NOT NULL UNIQUE,
+                    patient_id INTEGER NOT NULL REFERENCES patients(id),
+                    sample_type TEXT NOT NULL,
+                    collected_at TEXT NOT NULL,
+                    status TEXT NOT NULL
+                );
+                CREATE TABLE results (
+                    id INTEGER PRIMARY KEY,
+                    sample_id INTEGER NOT NULL REFERENCES samples(id),
+                    test_name TEXT NOT NULL,
+                    value REAL NOT NULL,
+                    unit TEXT NOT NULL,
+                    reference_min REAL,
+                    reference_max REAL,
+                    created_at TEXT NOT NULL
+                );
+                """
+            )
+            db.execute(
+                "INSERT INTO patients (patient_code, full_name, created_at) VALUES (?, ?, ?)",
+                (patient_code, "Synthetic Person", "2026-12-13"),
+            )
+            db.execute(f"PRAGMA user_version = {schema_version}")
+
+    def patient_codes(self, path):
+        with sqlite3.connect(path) as db:
+            return [
+                row[0]
+                for row in db.execute(
+                    "SELECT patient_code FROM patients ORDER BY patient_code"
+                )
+            ]
+
+    def test_backup_uses_consistent_sqlite_copy_and_validates_integrity(self):
+        destination = self.backup_dir / "manual.sqlite3"
+        result = backup_database(self.live, destination)
+        self.assertEqual(result, destination.resolve())
+        info = validate_database(result)
+        self.assertEqual(info["schema_version"], 3)
+        self.assertEqual(info["integrity"], "ok")
+        self.assertEqual(self.patient_codes(result), ["live-before"])
+
+    def test_backup_refuses_overwrite_without_explicit_flag(self):
+        destination = self.backup_dir / "existing.sqlite3"
+        backup_database(self.live, destination)
+        with self.assertRaises(FileExistsError):
+            backup_database(self.live, destination)
+        self.assertEqual(self.patient_codes(destination), ["live-before"])
+
+    def test_restore_replaces_database_and_keeps_pre_restore_safety_copy(self):
+        source = self.root / "source.sqlite3"
+        self.create_database(source, "from-backup", schema_version=3)
+        backup = self.backup_dir / "restore-source.sqlite3"
+        backup_database(source, backup)
+
+        safety_backup = restore_database(
+            backup, target_path=self.live, backup_dir=self.backup_dir
+        )
+
+        self.assertTrue(safety_backup.is_file())
+        self.assertEqual(self.patient_codes(self.live), ["from-backup"])
+        self.assertEqual(self.patient_codes(safety_backup), ["live-before"])
+        self.assertEqual(validate_database(self.live)["integrity"], "ok")
+
+    def test_invalid_backup_is_rejected_without_touching_live_database(self):
+        invalid = self.backup_dir / "not-a-database.sqlite3"
+        invalid.parent.mkdir(parents=True, exist_ok=True)
+        invalid.write_text("not sqlite", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            restore_database(invalid, target_path=self.live, backup_dir=self.backup_dir)
+        self.assertEqual(self.patient_codes(self.live), ["live-before"])
+
+    def test_restore_rejects_a_database_from_a_newer_schema(self):
+        future = self.root / "future.sqlite3"
+        self.create_database(future, "future-schema", schema_version=4)
+        with self.assertRaises(ValueError):
+            restore_database(future, target_path=self.live, backup_dir=self.backup_dir)
+        self.assertEqual(self.patient_codes(self.live), ["live-before"])
+
+
+if __name__ == "__main__":
+    unittest.main()
