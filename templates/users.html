@@ -15,7 +15,7 @@
   <section class="panel">
     <div class="panel-heading"><h2>فهرست حساب‌ها</h2></div>
     {% if users %}
-    <div class="table-wrap"><table><thead><tr><th>نام کاربری</th><th>نقش</th><th>وضعیت</th><th>تاریخ ایجاد</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>نام کاربری</th><th>نقش</th><th>وضعیت حساب</th><th>وضعیت گذرواژه</th><th>تاریخ ایجاد</th></tr></thead><tbody>
     {% for item in users %}<tr><td class="strong" dir="ltr">{{ item.username }}</td><td>
       {% if item.id == current_user.id %}<span>{{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(item.role, item.role) }}</span>
       {% else %}
@@ -26,7 +26,17 @@
         <button class="button secondary" type="submit">ذخیره</button>
       </form>
       {% endif %}
-      </td><td>{{ 'فعال' if item.is_active else 'غیرفعال' }}</td><td dir="ltr">{{ item.created_at }}</td></tr>{% endfor %}
+      </td><td>{{ 'فعال' if item.is_active else 'غیرفعال' }}</td>
+      <td>
+        {% if item.must_change_password %}<span class="badge warning">نیازمند تغییر</span>{% else %}<span>عادی</span>{% endif %}
+        {% if item.id != current_user.id %}
+        <form method="post" action="{{ url_for('reset_user_password', user_id=item.id) }}" class="user-access-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <input type="password" name="temporary_password" minlength="12" maxlength="128" placeholder="گذرواژهٔ موقت" required>
+          <button class="button secondary" type="submit">بازنشانی</button>
+        </form>
+        {% endif %}
+      </td><td dir="ltr">{{ item.created_at }}</td></tr>{% endfor %}
     </tbody></table></div>
     {% else %}<div class="empty">حسابی ثبت نشده است.</div>{% endif %}
   </section>
