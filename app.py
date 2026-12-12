@@ -1,5 +1,7 @@
 from datetime import date
+import ipaddress
 from pathlib import Path
+from urllib.parse import urlparse
 import math
 import hmac
 import os
@@ -71,6 +73,25 @@ def generate_csrf_token():
 @app.context_processor
 def inject_csrf_token():
     return {"csrf_token": generate_csrf_token}
+
+
+@app.before_request
+def enforce_local_only_access():
+    """Reject non-loopback clients and untrusted Host headers.
+
+    LabManager has no authentication/RBAC yet, so it must remain a
+    single-device application until those controls are implemented.
+    """
+    remote_addr = request.remote_addr or ""
+    try:
+        if not ipaddress.ip_address(remote_addr).is_loopback:
+            abort(403, description="دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است.")
+    except ValueError:
+        abort(403, description="مبدأ درخواست معتبر نیست.")
+
+    hostname = (urlparse("//" + request.host).hostname or "").lower()
+    if hostname not in {"localhost", "127.0.0.1", "::1"}:
+        abort(400, description="نام میزبان درخواست مجاز نیست.")
 
 
 @app.before_request
