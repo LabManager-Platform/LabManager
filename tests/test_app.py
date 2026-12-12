@@ -1,7 +1,6 @@
 import importlib.util
 import json
 import os
-import shutil
 import sqlite3
 import sys
 import tempfile
@@ -17,23 +16,27 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 class LabManagerTests(unittest.TestCase):
     def setUp(self):
         self.original_cwd = Path.cwd()
+        self.original_instance_dir = os.environ.get("LABMANAGER_INSTANCE_DIR")
         self.temporary_directory = tempfile.TemporaryDirectory(
             prefix=".labmanager-test-", dir=PROJECT_ROOT
         )
         self.app_directory = Path(self.temporary_directory.name)
-        shutil.copy2(PROJECT_ROOT / "app.py", self.app_directory / "app.py")
-        shutil.copy2(PROJECT_ROOT / "lab_agent.py", self.app_directory / "lab_agent.py")
-        shutil.copytree(PROJECT_ROOT / "templates", self.app_directory / "templates")
-        shutil.copytree(PROJECT_ROOT / "static", self.app_directory / "static")
+        os.chdir(self.app_directory)
+        os.environ["LABMANAGER_INSTANCE_DIR"] = str(self.app_directory / "instance")
 
         self.module_name = f"labmanager_test_app_{id(self)}"
         spec = importlib.util.spec_from_file_location(
-            self.module_name, self.app_directory / "app.py"
+            self.module_name, PROJECT_ROOT / "app.py"
         )
         self.app_module = importlib.util.module_from_spec(spec)
         sys.modules[self.module_name] = self.app_module
-        os.chdir(self.app_directory)
-        spec.loader.exec_module(self.app_module)
+        try:
+            spec.loader.exec_module(self.app_module)
+        finally:
+            if self.original_instance_dir is None:
+                os.environ.pop("LABMANAGER_INSTANCE_DIR", None)
+            else:
+                os.environ["LABMANAGER_INSTANCE_DIR"] = self.original_instance_dir
         self.app_module.app.config["TESTING"] = True
         with self.app_module.app.app_context():
             db = self.app_module.get_db()
@@ -73,6 +76,11 @@ class LabManagerTests(unittest.TestCase):
 
     def tearDown(self):
         self.client = None
+        log_path = str(self.app_module.INSTANCE_DIR / "labmanager.log")
+        for handler in list(self.app_module.app.logger.handlers):
+            if getattr(handler, "baseFilename", None) == log_path:
+                handler.close()
+                self.app_module.app.logger.removeHandler(handler)
         os.chdir(self.original_cwd)
         sys.modules.pop(self.module_name, None)
         self.temporary_directory.cleanup()
