@@ -3,11 +3,20 @@ import json
 import os
 from urllib.error import URLError
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
 class AgentUnavailable(RuntimeError):
     """The local language model could not complete a request."""
+
+
+class _RejectRedirects(HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
+def _open_local_request(request, timeout):
+    return build_opener(ProxyHandler({}), _RejectRedirects).open(request, timeout=timeout)
 
 
 SYSTEM_PROMPT = """تو دستیار داخلی LabManager هستی. فارسی و روشن پاسخ بده.
@@ -75,14 +84,19 @@ def _local_chat_url():
         "LABMANAGER_OLLAMA_URL", "http://127.0.0.1:11434"
     ).rstrip("/")
     parsed = urlparse(base_url)
-    if parsed.scheme != "http" or not parsed.hostname:
-        raise AgentUnavailable("نشانی Ollama باید یک نشانی محلی HTTP باشد.")
+    if parsed.scheme != "http" or not parsed.hostname or parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise AgentUnavailable("نشانی Ollama باید یک نشانی پایهٔ محلی HTTP باشد.")
     try:
         is_loopback = ipaddress.ip_address(parsed.hostname).is_loopback
     except ValueError:
         is_loopback = parsed.hostname.lower() == "localhost"
     if not is_loopback or parsed.username or parsed.password:
         raise AgentUnavailable("برای حفظ حریم خصوصی، فقط Ollama روی همین دستگاه مجاز است.")
+    try:
+        if parsed.port is not None and not 1 <= parsed.port <= 65535:
+            raise ValueError("invalid port")
+    except ValueError as error:
+        raise AgentUnavailable("درگاه Ollama معتبر نیست.") from error
     return base_url + "/api/chat"
 
 
@@ -181,7 +195,7 @@ def answer_question(db, question):
         return "پرسش باید حداکثر ۵۰۰ نویسه باشد."
 
     model = os.environ.get("LABMANAGER_OLLAMA_MODEL", "qwen2.5:7b").strip()
-    if not model or model.endswith((":cloud", "-cloud")):
+    if not model or len(model) > 100 or chr(0) in model or model.endswith((":cloud", "-cloud")):
         raise AgentUnavailable("یک مدل محلی Ollama معتبر تنظیم نشده است.")
 
     messages = [
@@ -205,8 +219,11 @@ def answer_question(db, question):
             method="POST",
         )
         try:
-            with urlopen(request, timeout=120) as response:
-                result = json.loads(response.read().decode("utf-8"))
+            with _open_local_request(request, timeout=60) as response:
+                raw_response = response.read(2 * 1024 * 1024 + 1)
+                if len(raw_response) > 2 * 1024 * 1024:
+                    raise AgentUnavailable("پاسخ مدل محلی بیش از حد بزرگ است.")
+                result = json.loads(raw_response.decode("utf-8"))
         except (URLError, TimeoutError, json.JSONDecodeError, UnicodeDecodeError) as error:
             raise AgentUnavailable(
                 "به مدل محلی Ollama وصل نشدم. مطمئن شو Ollama اجراست و مدل "
@@ -218,8 +235,8 @@ def answer_question(db, question):
         message = result["message"]
         messages.append(message)
         tool_calls = message.get("tool_calls") or []
-        if not isinstance(tool_calls, list):
-            raise AgentUnavailable("فراخوانی ابزار در پاسخ مدل معتبر نبود.")
+        if not isinstance(tool_calls, list) or len(tool_calls) > 5:
+            raise AgentUnavailable("تعداد فراخوانی ابزار در پاسخ مدل معتبر نیست.")
         if not tool_calls:
             content = message.get("content")
             if not isinstance(content, str):

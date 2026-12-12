@@ -17,8 +17,8 @@ class OllamaResponse:
     def __exit__(self, *args):
         return None
 
-    def read(self):
-        return self.payload
+    def read(self, size=-1):
+        return self.payload if size < 0 else self.payload[:size]
 
 
 class LabAgentTests(unittest.TestCase):
@@ -87,7 +87,7 @@ class LabAgentTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {"LABMANAGER_OLLAMA_URL": "http://127.0.0.1:11434"},
-        ), patch("lab_agent.urlopen", side_effect=responses) as ollama:
+        ), patch("lab_agent._open_local_request", side_effect=responses) as ollama:
             answer = answer_question(self.db, "آمار آزمایشگاه چیست؟")
 
         self.assertEqual(answer, "یک مراجع ثبت شده است.")
@@ -115,21 +115,49 @@ class LabAgentTests(unittest.TestCase):
         with patch.dict(
             os.environ,
             {"LABMANAGER_OLLAMA_URL": "https://example.com"},
-        ), patch("lab_agent.urlopen") as ollama:
+        ), patch("lab_agent._open_local_request") as ollama:
             with self.assertRaises(AgentUnavailable):
                 answer_question(self.db, "سلام")
         ollama.assert_not_called()
 
     def test_cloud_model_is_rejected(self):
         with patch.dict(os.environ, {"LABMANAGER_OLLAMA_MODEL": "qwen3:30b-cloud"}), patch(
-            "lab_agent.urlopen"
+            "lab_agent._open_local_request"
         ) as ollama:
             with self.assertRaises(AgentUnavailable):
                 answer_question(self.db, "سلام")
         ollama.assert_not_called()
 
+    def test_local_endpoint_rejects_paths_and_query_parameters(self):
+        for endpoint in (
+            "http://127.0.0.1:11434/redirect",
+            "http://127.0.0.1:11434/?next=http://example.com",
+            "http://127.0.0.1:11434/#fragment",
+        ):
+            with self.subTest(endpoint=endpoint), patch.dict(
+                os.environ, {"LABMANAGER_OLLAMA_URL": endpoint}
+            ), patch("lab_agent._open_local_request") as opener:
+                with self.assertRaises(AgentUnavailable):
+                    answer_question(self.db, "سلام")
+                opener.assert_not_called()
+
+    def test_model_response_size_is_bounded(self):
+        class OversizedResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return None
+
+            def read(self, size=-1):
+                return b"x" * (2 * 1024 * 1024 + 1)
+
+        with patch("lab_agent._open_local_request", return_value=OversizedResponse()):
+            with self.assertRaises(AgentUnavailable):
+                answer_question(self.db, "سلام")
+
     def test_empty_question_does_not_call_model(self):
-        with patch("lab_agent.urlopen") as ollama:
+        with patch("lab_agent._open_local_request") as ollama:
             self.assertIn("پرسشت", answer_question(self.db, "  "))
         ollama.assert_not_called()
 

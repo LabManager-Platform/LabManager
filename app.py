@@ -1,10 +1,14 @@
 from datetime import date
+import ipaddress
 from pathlib import Path
+from urllib.parse import urlparse
+import math
+import hmac
 import os
 import secrets
 import sqlite3
 
-from flask import Flask, flash, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 
 from lab_agent import AgentUnavailable, answer_question
 
@@ -14,16 +18,138 @@ INSTANCE_DIR.mkdir(exist_ok=True)
 DATABASE = INSTANCE_DIR / "labmanager.sqlite3"
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("LABMANAGER_SECRET_KEY") or secrets.token_hex(32)
+
+
+def load_secret_key():
+    """Load a stable secret from the environment or create a local instance key."""
+    configured_key = os.environ.get("LABMANAGER_SECRET_KEY")
+    if configured_key:
+        if len(configured_key) < 32:
+            raise RuntimeError("LABMANAGER_SECRET_KEY must contain at least 32 characters.")
+        return configured_key
+
+    key_path = INSTANCE_DIR / "secret_key"
+    try:
+        descriptor = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        key = key_path.read_text(encoding="utf-8").strip()
+        if len(key) < 64:
+            raise RuntimeError("The local session key file is invalid; restore a valid key before starting.")
+        return key
+    else:
+        key = secrets.token_hex(32)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as key_file:
+            key_file.write(key)
+        return key
+
+
+def env_flag(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+app.config.update(
+    SECRET_KEY=load_secret_key(),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=env_flag("LABMANAGER_COOKIE_SECURE", False),
+    MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+    MAX_FORM_MEMORY_SIZE=256 * 1024,
+    MAX_FORM_PARTS=50,
+    SESSION_COOKIE_PATH="/",
+)
+
+
+def generate_csrf_token():
+    token = session.get("_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return {"csrf_token": generate_csrf_token}
+
+
+@app.before_request
+def enforce_local_only_access():
+    """Reject non-loopback clients and untrusted Host headers.
+
+    LabManager has no authentication/RBAC yet, so it must remain a
+    single-device application until those controls are implemented.
+    """
+    remote_addr = request.remote_addr or ""
+    try:
+        if not ipaddress.ip_address(remote_addr).is_loopback:
+            abort(403, description="دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است.")
+    except ValueError:
+        abort(403, description="مبدأ درخواست معتبر نیست.")
+
+    hostname = (urlparse("//" + request.host).hostname or "").lower()
+    if hostname not in {"localhost", "127.0.0.1", "::1"}:
+        abort(400, description="نام میزبان درخواست مجاز نیست.")
+
+
+@app.before_request
+def protect_post_requests():
+    if request.method == "POST":
+        submitted_token = request.form.get("_csrf_token", "")
+        expected_token = session.get("_csrf_token", "")
+        if not expected_token or not submitted_token or not hmac.compare_digest(
+            expected_token, submitted_token
+        ):
+            abort(400, description="درخواست نامعتبر است؛ صفحه را تازه‌سازی و دوباره تلاش کن.")
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    response.headers.setdefault("Cache-Control", "no-store")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; object-src 'none'; base-uri 'self'; "
+        "frame-ancestors 'none'; form-action 'self'",
+    )
+    if app.config["SESSION_COOKIE_SECURE"]:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
 
 
 def get_db():
     if "db" not in g:
-        db = sqlite3.connect(DATABASE)
+        db = sqlite3.connect(DATABASE, timeout=10)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA busy_timeout = 10000")
         g.db = db
     return g.db
+
+
+def clean_text(value, max_length):
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value or len(value) > max_length or chr(0) in value:
+        return None
+    return value
+
+
+def valid_iso_date(value):
+    try:
+        date.fromisoformat(value)
+        return True
+    except (TypeError, ValueError):
+        return False
 
 
 @app.teardown_appcontext
@@ -147,10 +273,10 @@ def dashboard():
 @app.route("/patients", methods=["GET", "POST"])
 def patients():
     if request.method == "POST":
-        code = request.form.get("patient_code", "").strip()
-        name = request.form.get("full_name", "").strip()
+        code = clean_text(request.form.get("patient_code"), 50)
+        name = clean_text(request.form.get("full_name"), 120)
         if not code or not name:
-            flash("کد و نام نمونه را وارد کن.", "error")
+            flash("کد مراجع و نام معتبر وارد کن (حداکثر ۵۰ و ۱۲۰ نویسه).", "error")
         else:
             try:
                 with get_db() as db:
@@ -161,6 +287,8 @@ def patients():
             except sqlite3.IntegrityError:
                 flash("این کد قبلاً ثبت شده است؛ یک کد دیگر وارد کن.", "error")
     query = request.args.get("q", "").strip()
+    if len(query) > 100 or chr(0) in query:
+        abort(400, description="عبارت جست‌وجو معتبر نیست.")
     with get_db() as db:
         if query:
             rows = db.execute("SELECT * FROM patients WHERE patient_code LIKE ? OR full_name LIKE ? ORDER BY id DESC",
@@ -173,13 +301,13 @@ def patients():
 @app.route("/samples", methods=["GET", "POST"])
 def samples():
     if request.method == "POST":
-        code = request.form.get("sample_code", "").strip()
+        code = clean_text(request.form.get("sample_code"), 50)
         patient_id = request.form.get("patient_id", "").strip()
-        sample_type = request.form.get("sample_type", "").strip()
+        sample_type = clean_text(request.form.get("sample_type"), 80)
         collected = request.form.get("collected_at", "").strip() or date.today().isoformat()
         status = request.form.get("status", "دریافت‌شده").strip()
-        if not all([code, patient_id, sample_type]):
-            flash("کد نمونه، مراجع و نوع نمونه را تکمیل کن.", "error")
+        if not all([code, patient_id, sample_type]) or not valid_iso_date(collected) or status not in {"دریافت‌شده", "در حال انجام", "تکمیل‌شده"}:
+            flash("کد، مراجع، نوع نمونه، تاریخ یا وضعیت واردشده معتبر نیست.", "error")
         else:
             try:
                 with get_db() as db:
@@ -202,17 +330,21 @@ def samples():
 def results():
     if request.method == "POST":
         sample_id = request.form.get("sample_id", "").strip()
-        test_name = request.form.get("test_name", "").strip()
+        test_name = clean_text(request.form.get("test_name"), 120)
         value_text = request.form.get("value", "").strip()
         unit = request.form.get("unit", "").strip()
+        if len(unit) > 30 or chr(0) in unit:
+            unit = None
         low_text = request.form.get("reference_min", "").strip()
         high_text = request.form.get("reference_max", "").strip()
         try:
             value = float(value_text)
             low = float(low_text) if low_text else None
             high = float(high_text) if high_text else None
-            if not sample_id or not test_name:
+            if not sample_id or not test_name or unit is None:
                 raise ValueError("required")
+            if not all(math.isfinite(number) for number in (value, low, high) if number is not None):
+                raise ValueError("finite")
             if low is not None and high is not None and low > high:
                 raise ValueError("range")
             with get_db() as db:

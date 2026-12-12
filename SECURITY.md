@@ -1,0 +1,30 @@
+# Security Policy
+
+## Supported versions
+
+Security fixes are currently developed on the `v0.2.0-security-foundation` branch. No release is currently designated as production-supported.
+
+## Reporting a vulnerability
+
+Please do not report exploitable vulnerabilities in public issues, discussions, screenshots, or social media.
+
+Use GitHub's **Private vulnerability reporting** feature in the repository Security tab when it is available. If it is unavailable, contact the repository maintainer through the GitHub profile and request a private disclosure channel.
+
+Include:
+- A concise impact statement and affected commit or version.
+- Reproduction steps and the minimum proof of concept needed to validate the issue.
+- Any suggested mitigation.
+
+Do not include real patient information, credentials, API keys, session cookies, or other personal data. Use fictional test data.
+
+## Response expectations
+
+The maintainer will make a best effort to acknowledge a report, validate it, assess severity, coordinate a fix, and publish an advisory after a remediation is available. These are best-effort expectations, not a guaranteed service-level agreement.
+
+## Scope and safe harbor
+
+Only test systems and data you own or have explicit permission to assess. Do not access, modify, or delete other users' data, degrade service availability, or disclose a vulnerability before coordinated remediation.
+
+## Important limitation
+
+LabManager is an educational portfolio prototype. It is not approved for real patient data, clinical decisions, or public/network deployment. Reporting a vulnerability does not imply regulatory certification or production readiness.

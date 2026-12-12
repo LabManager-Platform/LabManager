@@ -19,6 +19,7 @@ class LabManagerTests(unittest.TestCase):
         )
         self.app_directory = Path(self.temporary_directory.name)
         shutil.copy2(PROJECT_ROOT / "app.py", self.app_directory / "app.py")
+        shutil.copy2(PROJECT_ROOT / "lab_agent.py", self.app_directory / "lab_agent.py")
         shutil.copytree(PROJECT_ROOT / "templates", self.app_directory / "templates")
         shutil.copytree(PROJECT_ROOT / "static", self.app_directory / "static")
 
@@ -32,6 +33,16 @@ class LabManagerTests(unittest.TestCase):
         spec.loader.exec_module(self.app_module)
         self.app_module.app.config["TESTING"] = True
         self.client = self.app_module.app.test_client()
+
+    def post_with_csrf(self, route, data):
+        import re
+        page = self.client.get(route)
+        self.assertEqual(page.status_code, 200)
+        match = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data)
+        self.assertIsNotNone(match, "CSRF token was not rendered")
+        payload = dict(data)
+        payload["_csrf_token"] = match.group(1).decode("utf-8")
+        return self.client.post(route, data=payload)
 
     def tearDown(self):
         self.client = None
@@ -51,9 +62,116 @@ class LabManagerTests(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
         self.assertEqual(self.client.get("/health").get_json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/").headers["X-Frame-Options"], "DENY")
+        self.assertEqual(self.client.get("/").headers["X-Content-Type-Options"], "nosniff")
+        self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
+        self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
+
+
+    def test_non_loopback_clients_are_rejected(self):
+        response = self.client.get("/", environ_base={"REMOTE_ADDR": "192.0.2.10"})
+        self.assertEqual(response.status_code, 403)
+
+    def test_untrusted_host_header_is_rejected(self):
+        response = self.client.get("/", headers={"Host": "attacker.example"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_localhost_host_header_is_accepted(self):
+        response = self.client.get("/", headers={"Host": "localhost:5000"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_secret_key_is_persisted_outside_source_tree(self):
+        key_file = self.app_module.INSTANCE_DIR / "secret_key"
+        self.assertTrue(key_file.exists())
+        self.assertEqual(self.app_module.app.config["SECRET_KEY"], key_file.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(self.app_module.app.config["SECRET_KEY"]), 64)
+
+    def test_additional_security_headers_and_no_store(self):
+        response = self.client.get("/")
+        self.assertEqual(response.headers["Cross-Origin-Opener-Policy"], "same-origin")
+        self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
+        self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_oversized_patient_fields_are_rejected(self):
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "P" * 51, "full_name": "Test"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM patients WHERE patient_code = ?", ("P" * 51,))[0][0],
+            0,
+        )
+
+    def test_invalid_sample_date_and_status_are_rejected(self):
+        patient_id = self.query(
+            "SELECT id FROM patients WHERE patient_code = ?", ("DEMO-001",)
+        )[0][0]
+        for field, value in (("collected_at", "not-a-date"), ("status", "admin")):
+            data = {
+                "sample_code": "INVALID-SAMPLE",
+                "patient_id": str(patient_id),
+                "sample_type": "blood",
+                "collected_at": "2026-01-01",
+                "status": "دریافت‌شده",
+            }
+            data[field] = value
+            response = self.post_with_csrf("/samples", data=data)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                self.query("SELECT COUNT(*) FROM samples WHERE sample_code = ?", ("INVALID-SAMPLE",))[0][0],
+                0,
+            )
+
+    def test_non_finite_result_values_are_rejected(self):
+        sample_id = self.query(
+            "SELECT id FROM samples WHERE sample_code = ?", ("S-1001",)
+        )[0][0]
+        response = self.post_with_csrf(
+            "/results",
+            data={
+                "sample_id": str(sample_id),
+                "test_name": "Invalid infinity",
+                "value": "inf",
+                "unit": "g/dL",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM results WHERE test_name = ?", ("Invalid infinity",))[0][0],
+            0,
+        )
+
+    def test_patient_output_is_html_escaped(self):
+        payload = "<script>alert(1)</script>"
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "XSS-001", "full_name": payload},
+        )
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get("/patients")
+        self.assertIn(b"&lt;script&gt;alert(1)&lt;/script&gt;", page.data)
+        self.assertNotIn(payload.encode("utf-8"), page.data)
+
+    def test_patient_search_treats_sql_payload_as_plain_text(self):
+        response = self.client.get("/patients", query_string={"q": "' OR 1=1 --"})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b"DEMO-002", response.data)
+
+    def test_post_without_csrf_token_is_rejected(self):
+        response = self.client.post(
+            "/patients",
+            data={"patient_code": "NO-CSRF", "full_name": "Blocked"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM patients WHERE patient_code = ?", ("NO-CSRF",))[0][0],
+            0,
+        )
 
     def test_patient_creation_and_duplicate_code_validation(self):
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/patients",
             data={"patient_code": "TEST-P-001", "full_name": "Test patient"},
         )
@@ -63,7 +181,7 @@ class LabManagerTests(unittest.TestCase):
             1,
         )
 
-        duplicate = self.client.post(
+        duplicate = self.post_with_csrf(
             "/patients",
             data={"patient_code": "TEST-P-001", "full_name": "Duplicate"},
         )
@@ -77,7 +195,7 @@ class LabManagerTests(unittest.TestCase):
         patient_id = self.query(
             "SELECT id FROM patients WHERE patient_code = ?", ("DEMO-001",)
         )[0][0]
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/samples",
             data={
                 "sample_code": "TEST-S-001",
@@ -90,7 +208,7 @@ class LabManagerTests(unittest.TestCase):
             "SELECT id FROM samples WHERE sample_code = ?", ("TEST-S-001",)
         )[0][0]
 
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/results",
             data={
                 "sample_id": str(sample_id),
@@ -113,7 +231,7 @@ class LabManagerTests(unittest.TestCase):
 
     def test_invalid_reference_range_is_not_saved(self):
         sample_id = self.query("SELECT id FROM samples WHERE sample_code = ?", ("S-1001",))[0][0]
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/results",
             data={
                 "sample_id": str(sample_id),

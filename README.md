@@ -2,6 +2,7 @@
 
 > **Project status:** Initial educational prototype; actively being refined.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
 
 **English | [فارسی](#فارسی) | [راهنمای فارسی کامل](README_FA.md)**
@@ -69,9 +70,11 @@ GitHub Actions runs the same test suite on pushes and pull requests.
 
 ### Note
 
-Language direction follows the language: English content and technical values are left-to-right (LTR), while Persian interface text is right-to-left (RTL). Mixed-language fields use automatic direction where appropriate.
+This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical decisions.
 
-This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical use.
+**License:** LabManager is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the license notice and disclaimer requirements.
+
+Security review and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
 ### Roadmap
 
@@ -139,3 +142,6 @@ GitHub Actions همین آزمون‌ها را پس از هر push و برای p
 
 برای راهنمای کامل‌تر نصب و اجرا، [README_FA.md](README_FA.md) را ببینید.
 
+
+
+> **Security boundary:** LabManager is a single-device prototype. Do not expose it through a reverse proxy, tunnel, LAN, or the public internet until authentication and authorization are implemented and independently assessed.

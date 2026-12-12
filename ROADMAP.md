@@ -1,34 +1,56 @@
 # LabManager Roadmap
 
-LabManager is an initial educational prototype. This roadmap describes possible next steps; planned items are not implemented features or delivery commitments.
+This roadmap distinguishes implemented work from planned work.
 
-## Current baseline — v0.1.0
+## Foundation — v0.1.0
 
-- Local laboratory-management demo for learning and portfolio use
-- Patient and sample registration, result entry, and reference-range status
-- Persian right-to-left interface with separate English and Persian documentation
-- Automated tests run by GitHub Actions
-- Fictional sample records; local-only use; no clinical purpose
+- Patient, sample, and result registration
+- Initial dashboard and reference-range comparison
+- Local Persian assistant powered by Ollama with read-only tools
+- Persian RTL interface and automated tests
 
-## Planned improvements
+## Current development — v0.2.0-security-foundation
 
-### v0.2 — Usability and data quality
+### Implemented
+- Persistent session secret stored locally outside source control, with environment-variable override
+- CSRF protection on all POST requests
+- HttpOnly and SameSite=Lax session cookies, with an optional Secure flag for HTTPS
+- Baseline security headers and request-size limit
+- Automated tests for CSRF rejection, persistent secret, core routes, and security defaults
+- Persian security review and implementation documentation
 
-- Add practical search and filtering
-- Improve validation and feedback for incomplete or invalid form entries
-- Review accessible labels, keyboard navigation, and empty states
+### Remaining work
+- Centralized validation and field length/type constraints
+- Authentication and role-based authorization before any multi-user mode
+- Privacy-conscious audit logging
+- Structured operational logging and error handling
+- Controlled database schema migrations
+- Backup and restore with an actual restore test
+- Complete installation, configuration, and recovery documentation
 
-### v0.3 — Reports and trends
+**Deployment boundary:** The application remains bound to loopback. Do not expose it to a public network or enter real patient information until authentication, authorization, and a separate security review are complete.
 
-- Explore visual summaries of fictional results over time
-- Evaluate CSV, PDF, or spreadsheet exports with clear privacy boundaries
+## v0.3 — Reporting and analytics
 
-### v0.4 — Reliability and distribution
+- Result-trend charts and operational metrics
+- Advanced search and filtering
+- CSV/Excel exports, followed by PDF
+- Access controls and sensitive-data minimization in exports
 
-- Plan safe backup and restore behavior
-- Add database migrations before schema changes grow
-- Improve setup and packaging for local use
+## v0.4 — Reliability and user experience
 
-## Longer-term evaluation
+- Refined data layer and schema migrations
+- Scheduled backups and tested recovery
+- Accessibility, mobile layout, and form improvements
+- Improved local Windows packaging
 
-Multi-user access, network deployment, and real health data would require a separate security, privacy, and clinical-suitability review. They are outside the current prototype's scope.
+## v1.0 — Deployable product
+
+- Documented web deployment architecture and secure configuration
+- Monitoring, logging, secrets management, and data-retention policy
+- Security and privacy assessment before multi-user operation
+- Technical documentation, user guide, and synthetic demo dataset for the portfolio
+
+## Intended use
+
+LabManager is currently an educational portfolio project. It is not a diagnostic, treatment recommendation, or validated system for storing real health records. Clinical use or real health data would require separate design, evaluation, applicable legal and security controls, and validation for the intended use.
