@@ -1,5 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 import ipaddress
+import json
+import logging
 from pathlib import Path
 from urllib.parse import urlparse
 import math
@@ -8,6 +10,7 @@ import os
 import re
 import secrets
 import sqlite3
+from logging.handlers import RotatingFileHandler
 import time
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
@@ -66,6 +69,43 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
     SESSION_REFRESH_EACH_REQUEST=True,
 )
+
+
+class JsonLogFormatter(logging.Formatter):
+    """Emit operational metadata only; never serialize request data or identities."""
+
+    def format(self, record):
+        payload = {
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "level": record.levelname,
+            "logger": record.name,
+            "message": record.getMessage(),
+        }
+        for field in (
+            "request_id",
+            "method",
+            "endpoint",
+            "status_code",
+            "duration_ms",
+        ):
+            if hasattr(record, field):
+                payload[field] = getattr(record, field)
+        if record.exc_info:
+            payload["exception"] = self.formatException(record.exc_info)
+        return json.dumps(payload, ensure_ascii=False)
+
+
+def configure_logging():
+    log_path = INSTANCE_DIR / "labmanager.log"
+    handler = RotatingFileHandler(
+        log_path, maxBytes=1_048_576, backupCount=3, encoding="utf-8"
+    )
+    handler.setFormatter(JsonLogFormatter())
+    app.logger.addHandler(handler)
+    app.logger.setLevel(logging.INFO)
+
+
+configure_logging()
 
 
 def generate_csrf_token():
@@ -311,6 +351,12 @@ def update_user(user_id):
 
 
 @app.before_request
+def start_request_context():
+    g.request_id = secrets.token_hex(8)
+    g.request_started_at = time.perf_counter()
+
+
+@app.before_request
 def enforce_local_only_access():
     """Reject non-loopback clients and untrusted Host headers.
 
@@ -381,6 +427,22 @@ def add_security_headers(response):
     response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
     response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     response.headers.setdefault("Cache-Control", "no-store")
+    request_id = getattr(g, "request_id", None)
+    if request_id:
+        response.headers["X-Request-ID"] = request_id
+        duration_ms = round(
+            (time.perf_counter() - g.request_started_at) * 1000, 2
+        )
+        app.logger.info(
+            "http_request",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "endpoint": request.endpoint or "unknown",
+                "status_code": response.status_code,
+                "duration_ms": duration_ms,
+            },
+        )
     response.headers.setdefault(
         "Content-Security-Policy",
         "default-src 'self'; object-src 'none'; base-uri 'self'; "
@@ -711,6 +773,22 @@ def results():
         """).fetchall()
     return render_template("results.html", results=rows, samples=sample_list,
                            result_status=result_status)
+
+
+@app.errorhandler(500)
+def internal_server_error(error):
+    request_id = getattr(g, "request_id", "unknown")
+    original = getattr(error, "original_exception", None) or error
+    app.logger.error(
+        "unhandled_application_error",
+        extra={
+            "request_id": request_id,
+            "method": request.method,
+            "endpoint": request.endpoint or "unknown",
+        },
+        exc_info=(type(original), original, original.__traceback__),
+    )
+    return render_template("500.html", request_id=request_id), 500
 
 
 @app.route("/health")
