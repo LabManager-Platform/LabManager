@@ -107,6 +107,18 @@ class LabManagerTests(unittest.TestCase):
                 {"id", "actor_user_id", "event_type", "entity_type", "entity_id", "created_at"},
             )
 
+    def test_legacy_schema_is_upgraded_without_losing_existing_rows(self):
+        before_patients = self.query("SELECT COUNT(*) FROM patients")[0][0]
+        before_users = self.query("SELECT COUNT(*) FROM users")[0][0]
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute("PRAGMA user_version = 0")
+            db.commit()
+        self.app_module.initialize_database()
+        self.assertEqual(self.query("PRAGMA user_version")[0][0], 3)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM patients")[0][0], before_patients)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM users")[0][0], before_users)
+
     def test_audit_log_records_patient_creation_without_patient_details(self):
         response = self.post_with_csrf(
             "/patients",
