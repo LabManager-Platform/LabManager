@@ -206,9 +206,9 @@ class LabManagerTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 302)
         row = self.query(
-            "SELECT role, is_active FROM users WHERE username = ?", ("newtech",)
+            "SELECT role, is_active, must_change_password FROM users WHERE username = ?", ("newtech",)
         )[0]
-        self.assertEqual(row, ("technician", 1))
+        self.assertEqual(row, ("technician", 1, 1))
 
     def test_last_active_administrator_cannot_be_demoted_or_disabled(self):
         response = self.post_with_csrf(
@@ -244,6 +244,60 @@ class LabManagerTests(unittest.TestCase):
             self.query("SELECT is_active FROM users WHERE id = ?", (user_id,))[0][0],
             0,
         )
+
+    def test_temporary_password_forces_change_before_app_access(self):
+        self.post_with_csrf(
+            "/users",
+            data={
+                "username": "tempuser",
+                "password": "Temporary-Password-123",
+                "role": "viewer",
+            },
+        )
+        user = self.app_module.app.test_client()
+        self.assertEqual(
+            self.login(user, "tempuser", "Temporary-Password-123").status_code,
+            302,
+        )
+        response = user.get("/patients")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/account/password", response.headers["Location"])
+        self.assertEqual(user.get("/account/password").status_code, 200)
+
+    def test_admin_password_reset_revokes_existing_sessions(self):
+        self.post_with_csrf(
+            "/users",
+            data={
+                "username": "resetuser",
+                "password": "Initial-Password-123",
+                "role": "technician",
+            },
+        )
+        user = self.app_module.app.test_client()
+        self.login(user, "resetuser", "Initial-Password-123")
+        response = self.post_with_csrf(
+            "/users/2/reset-password",
+            data={"temporary_password": "Reset-Temporary-Password-123"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(user.get("/patients").status_code, 302)
+        self.assertIn("/login", user.get("/patients").headers["Location"])
+        self.assertEqual(
+            self.login(user, "resetuser", "Reset-Temporary-Password-123").status_code,
+            302,
+        )
+        self.assertIn("/account/password", user.get("/patients").headers["Location"])
+
+    def test_idle_session_expires(self):
+        from datetime import timedelta
+        original_lifetime = self.app_module.app.config["PERMANENT_SESSION_LIFETIME"]
+        self.app_module.app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(seconds=-1)
+        try:
+            response = self.client.get("/patients")
+        finally:
+            self.app_module.app.config["PERMANENT_SESSION_LIFETIME"] = original_lifetime
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.headers["Location"])
 
     def test_password_change_requires_current_password_and_reauthenticates(self):
         response = self.post_with_csrf(
