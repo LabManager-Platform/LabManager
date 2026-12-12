@@ -60,9 +60,9 @@ class LabManagerTests(unittest.TestCase):
             },
         )
 
-    def post_with_csrf(self, route, data):
+    def post_with_csrf(self, route, data, csrf_route=None):
         import re
-        page = self.client.get(route)
+        page = self.client.get(csrf_route or route)
         self.assertEqual(page.status_code, 200)
         match = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data)
         self.assertIsNotNone(match, "CSRF token was not rendered")
@@ -155,6 +155,7 @@ class LabManagerTests(unittest.TestCase):
         response = self.post_with_csrf(
             "/users/1/update",
             data={"role": "viewer", "is_active": "0"},
+            csrf_route="/users",
         )
         self.assertEqual(response.status_code, 302)
         row = self.query(
@@ -177,6 +178,7 @@ class LabManagerTests(unittest.TestCase):
         response = self.post_with_csrf(
             f"/users/{user_id}/update",
             data={"role": "viewer", "is_active": "0"},
+            csrf_route="/users",
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
