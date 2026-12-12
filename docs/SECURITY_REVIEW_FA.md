@@ -29,7 +29,7 @@ LabManager یک نمونهٔ آموزشی/پورتفولیو با Flask و SQLit
 - audit log، migration کنترل‌شده و backup/restore آزموده‌شده وجود ندارد.
 - audit log، migration کنترل‌شده و backup/restore آزموده‌شده وجود ندارد.
 - Ruleset فعال `main-protection` الزام PR، حل گفتگوها و موفقیت `test`، `security` و `license-inventory` را اعمال می‌کند.
-- CodeQL و SBOM به‌عنوان workflow در مخزن ادغام شده‌اند؛ نتیجهٔ اسکن پیش‌فرض CodeQL و افزودن کنترل‌های آن به Ruleset باید جداگانه تأیید شود.
+- workflowهای CodeQL و SBOM ادغام شده‌اند و تحلیل پیش‌فرض CodeQL برای Python و GitHub Actions و تولید SBOM روی `main` موفق بوده است؛ الزام CodeQL و SBOM در Ruleset هنوز فعال نشده است.
 - وضعیت GitHub Secret Scanning و Code Scanning بومی از اتصال فعلی قابل تأیید نیست؛ Gitleaks در workflow پروژه اجرا می‌شود.
 - تست نفوذ مستقل، ارزیابی محیط استقرار، بررسی ACL فایل‌های میزبان و ارزیابی انطباق حقوقی انجام نشده‌اند.
 
