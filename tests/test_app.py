@@ -169,6 +169,7 @@ class LabManagerTests(unittest.TestCase):
         )
         self.assertEqual(viewer.get("/patients").status_code, 200)
         self.assertEqual(viewer.get("/users").status_code, 403)
+        self.assertEqual(viewer.get("/audit").status_code, 403)
         import re
         page = viewer.get("/patients")
         token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
