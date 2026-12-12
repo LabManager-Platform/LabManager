@@ -84,7 +84,7 @@ class LabManagerTests(unittest.TestCase):
             connection.close()
 
     def test_pages_and_health_check(self):
-        for route in ("/", "/patients", "/samples", "/results", "/health"):
+        for route in ("/", "/patients", "/samples", "/results", "/health", "/audit"):
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
         self.assertEqual(self.client.get("/health").get_json(), {"status": "ok"})
@@ -93,6 +93,51 @@ class LabManagerTests(unittest.TestCase):
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
+
+    def test_database_migrations_are_versioned_and_audit_table_exists(self):
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            columns = {
+                row["name"]
+                for row in db.execute("PRAGMA table_info(audit_events)").fetchall()
+            }
+            self.assertEqual(
+                columns,
+                {"id", "actor_user_id", "event_type", "entity_type", "entity_id", "created_at"},
+            )
+
+    def test_legacy_schema_is_upgraded_without_losing_existing_rows(self):
+        before_patients = self.query("SELECT COUNT(*) FROM patients")[0][0]
+        before_users = self.query("SELECT COUNT(*) FROM users")[0][0]
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute("PRAGMA user_version = 0")
+            db.commit()
+        self.app_module.initialize_database()
+        self.assertEqual(self.query("PRAGMA user_version")[0][0], 3)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM patients")[0][0], before_patients)
+        self.assertEqual(self.query("SELECT COUNT(*) FROM users")[0][0], before_users)
+
+    def test_audit_log_records_patient_creation_without_patient_details(self):
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "AUDIT-001", "full_name": "Private Test Person"},
+        )
+        self.assertEqual(response.status_code, 302)
+        event = self.query(
+            "SELECT actor_user_id, event_type, entity_type, entity_id "
+            "FROM audit_events WHERE event_type = ? ORDER BY id DESC LIMIT 1",
+            ("patient_created",),
+        )[0]
+        self.assertEqual(event[0], 1)
+        self.assertEqual(event[1], "patient_created")
+        self.assertEqual(event[2], "patient")
+        self.assertIsNotNone(event[3])
+        self.assertEqual(self.client.get("/audit").status_code, 200)
+        schema = self.query("SELECT sql FROM sqlite_master WHERE name = ?", ("audit_events",))[0][0]
+        self.assertNotIn("full_name", schema)
+        self.assertNotIn("patient_code", schema)
 
     def test_unauthenticated_users_are_redirected_to_login(self):
         anonymous = self.app_module.app.test_client()
@@ -136,6 +181,7 @@ class LabManagerTests(unittest.TestCase):
         )
         self.assertEqual(viewer.get("/patients").status_code, 200)
         self.assertEqual(viewer.get("/users").status_code, 403)
+        self.assertEqual(viewer.get("/audit").status_code, 403)
         import re
         page = viewer.get("/patients")
         token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()

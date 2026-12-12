@@ -16,7 +16,7 @@
       <a href="{{ url_for('samples') }}">نمونه‌ها</a>
       <a href="{{ url_for('results') }}">نتایج</a>
       <a href="{{ url_for('assistant') }}">دستیار</a>
-      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">حساب‌ها</a>{% endif %}
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">حساب‌ها</a><a href="{{ url_for('audit_log') }}">گزارش رویدادها</a>{% endif %}
     </nav>
     <div class="account">
       <span>{{ current_user.username }} · {{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(current_user.role, current_user.role) }}</span>
