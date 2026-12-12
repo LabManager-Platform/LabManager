@@ -2,6 +2,7 @@
 
 > **Project status:** Initial educational prototype; actively being refined.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
 
 **English | [فارسی](#فارسی) | [راهنمای فارسی کامل](README_FA.md)**
@@ -71,7 +72,7 @@ GitHub Actions runs the same test suite on pushes and pull requests.
 
 This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical decisions.
 
-The repository is public, but it does not yet include a LICENSE file. Until the project owner selects and adds a license, do not assume standard open-source permissions to use, modify, or redistribute the code.
+**License:** LabManager is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the license notice and disclaimer requirements.
 
 Security review and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
