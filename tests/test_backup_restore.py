@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.db_utils import backup_database, restore_database, validate_database
+from scripts.db_utils import backup_database, prune_backups, restore_database, validate_database
 
 
 class DatabaseBackupRestoreTests(unittest.TestCase):
@@ -106,6 +106,34 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             backup_database(self.live, destination)
         self.assertEqual(self.patient_codes(destination), ["live-before"])
+
+    def test_backup_retention_keeps_newest_routine_and_safety_snapshots(self):
+        self.backup_dir.mkdir(parents=True, exist_ok=True)
+        for index in range(5):
+            path = self.backup_dir / f"labmanager-{index}.sqlite3"
+            backup_database(self.live, path)
+            path.touch()
+            import os
+            os.utime(path, (index + 1, index + 1))
+        for index in range(3):
+            path = self.backup_dir / f"pre-restore-{index}.sqlite3"
+            backup_database(self.live, path)
+            path.touch()
+            import os
+            os.utime(path, (index + 1, index + 1))
+
+        removed = prune_backups(self.backup_dir, keep=2, keep_safety=1)
+        routine = list(self.backup_dir.glob("labmanager-*.sqlite3"))
+        safety = list(self.backup_dir.glob("pre-restore-*.sqlite3"))
+        self.assertEqual(len(routine), 2)
+        self.assertEqual(len(safety), 1)
+        self.assertEqual(len(removed), 5)
+
+    def test_backup_retention_rejects_zero_or_negative_limits(self):
+        with self.assertRaises(ValueError):
+            prune_backups(self.backup_dir, keep=0)
+        with self.assertRaises(ValueError):
+            prune_backups(self.backup_dir, keep=1, keep_safety=0)
 
     def test_restore_replaces_database_and_keeps_pre_restore_safety_copy(self):
         source = self.root / "source.sqlite3"
