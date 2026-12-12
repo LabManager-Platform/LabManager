@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}گزارش رویدادها | LabManager{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">پایش و پاسخ‌گویی</p><h1>گزارش رویدادها</h1><p class="muted">آخرین ۱۰۰ رویداد مهم سامانه؛ بدون ثبت نام، کد یا مقدار اطلاعات آزمایشگاهی.</p></div></section>
+<section class="panel">
+  {% if events %}
+  <div class="table-wrap"><table><thead><tr><th>زمان (UTC)</th><th>کاربر</th><th>رویداد</th><th>نوع رکورد</th><th>شناسهٔ رکورد</th></tr></thead><tbody>
+  {% for event in events %}<tr><td dir="ltr">{{ event.created_at }}</td><td dir="ltr">{{ event.actor or 'سامانه' }}</td><td class="strong">{{ event.event_type }}</td><td>{{ event.entity_type or '—' }}</td><td dir="ltr">{{ event.entity_id if event.entity_id is not none else '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty">هنوز رویدادی ثبت نشده است.</div>{% endif %}
+</section>
+<p class="muted audit-meta">این گزارش برای ثبت رویدادهای کاربردی است و به‌تنهایی گزارش تغییرناپذیر یا ممیزی مستقل محسوب نمی‌شود.</p>
+{% endblock %}
