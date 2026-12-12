@@ -19,6 +19,7 @@ class LabManagerTests(unittest.TestCase):
         )
         self.app_directory = Path(self.temporary_directory.name)
         shutil.copy2(PROJECT_ROOT / "app.py", self.app_directory / "app.py")
+        shutil.copy2(PROJECT_ROOT / "lab_agent.py", self.app_directory / "lab_agent.py")
         shutil.copytree(PROJECT_ROOT / "templates", self.app_directory / "templates")
         shutil.copytree(PROJECT_ROOT / "static", self.app_directory / "static")
 
@@ -32,6 +33,16 @@ class LabManagerTests(unittest.TestCase):
         spec.loader.exec_module(self.app_module)
         self.app_module.app.config["TESTING"] = True
         self.client = self.app_module.app.test_client()
+
+    def post_with_csrf(self, route, data):
+        import re
+        page = self.client.get(route)
+        self.assertEqual(page.status_code, 200)
+        match = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data)
+        self.assertIsNotNone(match, "CSRF token was not rendered")
+        payload = dict(data)
+        payload["_csrf_token"] = match.group(1).decode("utf-8")
+        return self.client.post(route, data=payload)
 
     def tearDown(self):
         self.client = None
@@ -51,9 +62,24 @@ class LabManagerTests(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertEqual(self.client.get(route).status_code, 200)
         self.assertEqual(self.client.get("/health").get_json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/").headers["X-Frame-Options"], "DENY")
+        self.assertEqual(self.client.get("/").headers["X-Content-Type-Options"], "nosniff")
+        self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
+        self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
+
+    def test_post_without_csrf_token_is_rejected(self):
+        response = self.client.post(
+            "/patients",
+            data={"patient_code": "NO-CSRF", "full_name": "Blocked"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM patients WHERE patient_code = ?", ("NO-CSRF",))[0][0],
+            0,
+        )
 
     def test_patient_creation_and_duplicate_code_validation(self):
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/patients",
             data={"patient_code": "TEST-P-001", "full_name": "Test patient"},
         )
@@ -63,7 +89,7 @@ class LabManagerTests(unittest.TestCase):
             1,
         )
 
-        duplicate = self.client.post(
+        duplicate = self.post_with_csrf(
             "/patients",
             data={"patient_code": "TEST-P-001", "full_name": "Duplicate"},
         )
@@ -77,7 +103,7 @@ class LabManagerTests(unittest.TestCase):
         patient_id = self.query(
             "SELECT id FROM patients WHERE patient_code = ?", ("DEMO-001",)
         )[0][0]
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/samples",
             data={
                 "sample_code": "TEST-S-001",
@@ -90,7 +116,7 @@ class LabManagerTests(unittest.TestCase):
             "SELECT id FROM samples WHERE sample_code = ?", ("TEST-S-001",)
         )[0][0]
 
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/results",
             data={
                 "sample_id": str(sample_id),
@@ -113,7 +139,7 @@ class LabManagerTests(unittest.TestCase):
 
     def test_invalid_reference_range_is_not_saved(self):
         sample_id = self.query("SELECT id FROM samples WHERE sample_code = ?", ("S-1001",))[0][0]
-        response = self.client.post(
+        response = self.post_with_csrf(
             "/results",
             data={
                 "sample_id": str(sample_id),
