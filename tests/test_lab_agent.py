@@ -122,7 +122,7 @@ class LabAgentTests(unittest.TestCase):
 
     def test_cloud_model_is_rejected(self):
         with patch.dict(os.environ, {"LABMANAGER_OLLAMA_MODEL": "qwen3:30b-cloud"}), patch(
-            "lab_agent.urlopen"
+            "lab_agent._open_local_request"
         ) as ollama:
             with self.assertRaises(AgentUnavailable):
                 answer_question(self.db, "سلام")
