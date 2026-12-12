@@ -81,6 +81,23 @@ def inject_csrf_token():
     }
 
 
+def record_audit_event(db, event_type, entity_type=None, entity_id=None, actor_id=None):
+    """Write a minimal audit event; never include names, codes, values, or passwords."""
+    if actor_id is None:
+        actor_id = session.get("user_id")
+    db.execute(
+        "INSERT INTO audit_events (actor_user_id, event_type, entity_type, entity_id, created_at) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (
+            actor_id,
+            event_type,
+            entity_type,
+            entity_id,
+            datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        ),
+    )
+
+
 def valid_password(password):
     return isinstance(password, str) and 12 <= len(password) <= 128 and chr(0) not in password
 
@@ -118,6 +135,9 @@ def login():
         if user and user["is_active"] and check_password_hash(user["password_hash"], password):
             with get_db() as db:
                 db.execute("DELETE FROM login_attempts WHERE username = ?", (username,))
+                record_audit_event(
+                    db, "login_success", "user", user["id"], actor_id=user["id"]
+                )
             session.clear()
             session["user_id"] = user["id"]
             flash("با موفقیت وارد شدی.", "success")
@@ -141,12 +161,15 @@ def login():
                     "attempts = excluded.attempts, window_started_at = excluded.window_started_at",
                     (username, count, started),
                 )
+                record_audit_event(db, "login_failure")
         flash("نام کاربری یا گذرواژه نادرست است؛ در صورت تکرار تلاش ناموفق، ورود برای مدتی محدود می‌شود.", "error")
     return render_template("login.html")
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
+    with get_db() as db:
+        record_audit_event(db, "logout", "user", session.get("user_id"))
     session.clear()
     flash("از حساب خارج شدی.", "success")
     return redirect(url_for("login"))
@@ -170,6 +193,7 @@ def account_password():
                     "UPDATE users SET password_hash = ? WHERE id = ?",
                     (generate_password_hash(new_password), g.user["id"]),
                 )
+                record_audit_event(db, "password_changed", "user", g.user["id"])
             session.clear()
             flash("گذرواژه تغییر کرد؛ دوباره وارد شو.", "success")
             return redirect(url_for("login"))
@@ -191,7 +215,7 @@ def users():
         else:
             try:
                 with get_db() as db:
-                    db.execute(
+                    cursor = db.execute(
                         "INSERT INTO users (username, password_hash, role, is_active, created_at) "
                         "VALUES (?, ?, ?, 1, ?)",
                         (
@@ -201,6 +225,7 @@ def users():
                             datetime.now(timezone.utc).isoformat(timespec="seconds"),
                         ),
                     )
+                    record_audit_event(db, "user_created", "user", cursor.lastrowid)
                 flash("حساب کاربری ایجاد شد.", "success")
                 return redirect(url_for("users"))
             except sqlite3.IntegrityError:
@@ -209,6 +234,17 @@ def users():
         "SELECT id, username, role, is_active, created_at FROM users ORDER BY id"
     ).fetchall()
     return render_template("users.html", users=rows)
+
+
+@app.route("/audit")
+def audit_log():
+    rows = get_db().execute(
+        """SELECT a.id, a.event_type, a.entity_type, a.entity_id, a.created_at,
+                  u.username AS actor
+           FROM audit_events a LEFT JOIN users u ON u.id = a.actor_user_id
+           ORDER BY a.id DESC LIMIT 100"""
+    ).fetchall()
+    return render_template("audit_log.html", events=rows)
 
 
 @app.route("/users/<int:user_id>/update", methods=["POST"])
@@ -241,6 +277,7 @@ def update_user(user_id):
             "UPDATE users SET role = ?, is_active = ? WHERE id = ?",
             (role, is_active, user_id),
         )
+        record_audit_event(db, "user_updated", "user", user_id)
     flash("نقش و وضعیت حساب به‌روزرسانی شد.", "success")
     return redirect(url_for("users"))
 
@@ -279,7 +316,7 @@ def require_authenticated_user():
         session.clear()
         return redirect(url_for("login"))
     g.user = user
-    if request.endpoint in {"users", "update_user"} and user["role"] != "admin":
+    if request.endpoint in {"users", "update_user", "audit_log"} and user["role"] != "admin":
         abort(403, description="مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است.")
     if (
         request.method == "POST"
@@ -381,8 +418,10 @@ def initialize_database():
 
 
 def _initialize_database_schema():
-    with get_db() as db:
-        db.executescript("""
+    migrations = [
+        (
+            1,
+            """
             CREATE TABLE IF NOT EXISTS patients (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 patient_code TEXT NOT NULL UNIQUE,
@@ -409,6 +448,11 @@ def _initialize_database_schema():
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(sample_id) REFERENCES samples(id)
             );
+            """,
+        ),
+        (
+            2,
+            """
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 username TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -422,7 +466,50 @@ def _initialize_database_schema():
                 attempts INTEGER NOT NULL,
                 window_started_at INTEGER NOT NULL
             );
-        """)
+            """,
+        ),
+        (
+            3,
+            """
+            CREATE TABLE IF NOT EXISTS audit_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                actor_user_id INTEGER,
+                event_type TEXT NOT NULL,
+                entity_type TEXT,
+                entity_id INTEGER,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(actor_user_id) REFERENCES users(id) ON DELETE SET NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_audit_events_created_at
+                ON audit_events(created_at);
+            CREATE INDEX IF NOT EXISTS idx_audit_events_actor
+                ON audit_events(actor_user_id);
+            """,
+        ),
+    ]
+
+    with get_db() as db:
+        current_version = db.execute("PRAGMA user_version").fetchone()[0]
+        latest_version = migrations[-1][0]
+        if current_version > latest_version:
+            raise RuntimeError(
+                "Database schema is newer than this LabManager version; "
+                "refusing to start with an older application build."
+            )
+        for version, sql in migrations:
+            if version <= current_version:
+                continue
+            try:
+                db.executescript(
+                    "BEGIN IMMEDIATE;\n"
+                    + sql
+                    + f"\nPRAGMA user_version = {version};\nCOMMIT;"
+                )
+            except sqlite3.Error:
+                if db.in_transaction:
+                    db.rollback()
+                raise
+
         # Fictional starter records make the first launch easier to explore.
         if db.execute("SELECT COUNT(*) FROM patients").fetchone()[0] == 0:
             today = date.today().isoformat()
@@ -488,8 +575,9 @@ def patients():
         else:
             try:
                 with get_db() as db:
-                    db.execute("INSERT INTO patients (patient_code, full_name, created_at) VALUES (?, ?, ?)",
-                               (code, name, date.today().isoformat()))
+                    cursor = db.execute("INSERT INTO patients (patient_code, full_name, created_at) VALUES (?, ?, ?)",
+                                        (code, name, date.today().isoformat()))
+                    record_audit_event(db, "patient_created", "patient", cursor.lastrowid)
                 flash("مراجع با موفقیت ثبت شد.", "success")
                 return redirect(url_for("patients"))
             except sqlite3.IntegrityError:
@@ -519,8 +607,9 @@ def samples():
         else:
             try:
                 with get_db() as db:
-                    db.execute("INSERT INTO samples (sample_code, patient_id, sample_type, collected_at, status) VALUES (?, ?, ?, ?, ?)",
-                               (code, int(patient_id), sample_type, collected, status))
+                    cursor = db.execute("INSERT INTO samples (sample_code, patient_id, sample_type, collected_at, status) VALUES (?, ?, ?, ?, ?)",
+                                        (code, int(patient_id), sample_type, collected, status))
+                    record_audit_event(db, "sample_created", "sample", cursor.lastrowid)
                 flash("نمونه با موفقیت ثبت شد.", "success")
                 return redirect(url_for("samples"))
             except (sqlite3.IntegrityError, ValueError):
@@ -556,9 +645,10 @@ def results():
             if low is not None and high is not None and low > high:
                 raise ValueError("range")
             with get_db() as db:
-                db.execute("INSERT INTO results (sample_id, test_name, value, unit, reference_min, reference_max, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                           (int(sample_id), test_name, value, unit, low, high, date.today().isoformat()))
+                cursor = db.execute("INSERT INTO results (sample_id, test_name, value, unit, reference_min, reference_max, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                                    (int(sample_id), test_name, value, unit, low, high, date.today().isoformat()))
                 db.execute("UPDATE samples SET status = ? WHERE id = ?", ("تکمیل‌شده", int(sample_id)))
+                record_audit_event(db, "result_created", "result", cursor.lastrowid)
             flash("نتیجه با موفقیت ثبت شد.", "success")
             return redirect(url_for("results"))
         except ValueError as error:
