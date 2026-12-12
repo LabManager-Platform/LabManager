@@ -18,7 +18,7 @@ LabManager is a small educational laboratory-management demo with a Persian righ
 ### Features
 
 - Dashboard with counts and recent results
-- Local authentication, role-based permissions, and privacy-minimal administrator audit log
+- Local authentication, role-based permissions, privacy-minimal audit log, and rotating structured operational logs
 - Patient and sample registration
 - Lab result entry with reference-range status
 - Persian AI assistant powered by a local Ollama model, with read-only lab data tools
@@ -64,7 +64,9 @@ Stop LabManager before restoring. Restore validates the backup, creates a pre-re
 .venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
 ~~~
 
-Backups are stored under the ignored `backups/` directory by default. Keep backup files in a secure location; they contain the database records. Restore only backups you trust.
+Backups are stored under the ignored `backups/` directory by default. The newest seven routine snapshots and five pre-restore safety copies are retained. Keep backup files in a secure location; they contain the database records. Restore only backups you trust.
+
+To install a daily Windows backup task (02:00, while your user is logged on), run `powershell -ExecutionPolicy Bypass -File scripts/install_backup_task.ps1`. Remove it with `scripts/remove_backup_task.ps1`. On macOS/Linux, schedule `python -m scripts.backup_database --keep 7` with the operating system scheduler.
 
 ### Local AI assistant
 
