@@ -87,6 +87,7 @@ class JsonLogFormatter(logging.Formatter):
             "endpoint",
             "status_code",
             "duration_ms",
+            "exception_type",
         ):
             if hasattr(record, field):
                 payload[field] = getattr(record, field)
@@ -497,7 +498,7 @@ def assistant():
         try:
             answer = answer_question(get_db(), question)
         except AgentUnavailable as error:
-            app.logger.warning("Local assistant unavailable: %s", error)
+            app.logger.warning("Local assistant unavailable")
             answer = (
                 "مدل محلی در دسترس نیست. Ollama را اجرا و مدل تنظیم‌شده را "
                 "دانلود کن؛ راه‌اندازی در README توضیح داده شده است."
@@ -785,8 +786,8 @@ def internal_server_error(error):
             "request_id": request_id,
             "method": request.method,
             "endpoint": request.endpoint or "unknown",
+            "exception_type": type(original).__name__,
         },
-        exc_info=(type(original), original, original.__traceback__),
     )
     return render_template("500.html", request_id=request_id), 500
 
