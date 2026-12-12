@@ -19,12 +19,17 @@ This roadmap distinguishes implemented work from planned work.
 - Automated tests for CSRF rejection, persistent secret, core routes, and security defaults
 - Persian security review and implementation documentation
 
+### Implemented after the security baseline
+- Local username/password authentication with password hashing and session rotation on login
+- Three roles: administrator, technician, and read-only viewer
+- Administrator-only local account creation and self-service password change
+- Role checks on write operations; unauthenticated access redirects to login
+
 ### Remaining work
-- Centralized validation and field length/type constraints
-- Authentication and role-based authorization before any multi-user mode
+- Login rate limiting and account deactivation/password-reset administration
 - Privacy-conscious audit logging
 - Structured operational logging and error handling
-- Controlled database schema migrations
+- Controlled database schema migrations (including a versioned migration framework)
 - Backup and restore with an actual restore test
 - Complete installation, configuration, and recovery documentation
 
