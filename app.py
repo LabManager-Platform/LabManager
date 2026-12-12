@@ -1,16 +1,18 @@
-from datetime import date
+from datetime import date, datetime, timezone
 import ipaddress
 from pathlib import Path
 from urllib.parse import urlparse
 import math
 import hmac
 import os
+import re
 import secrets
 import sqlite3
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 
 from lab_agent import AgentUnavailable, answer_question
+from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = BASE_DIR / "instance"
@@ -72,7 +74,132 @@ def generate_csrf_token():
 
 @app.context_processor
 def inject_csrf_token():
-    return {"csrf_token": generate_csrf_token}
+    return {
+        "csrf_token": generate_csrf_token,
+        "current_user": getattr(g, "user", None),
+    }
+
+
+def valid_password(password):
+    return isinstance(password, str) and 12 <= len(password) <= 128 and chr(0) not in password
+
+
+def valid_username(username):
+    return isinstance(username, str) and re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username) is not None
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if session.get("user_id"):
+        return redirect(url_for("dashboard"))
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip().lower()
+        password = request.form.get("password") or ""
+        user = None
+        if valid_username(username) and password and len(password) <= 128:
+            user = get_db().execute(
+                "SELECT id, username, password_hash, role, is_active FROM users "
+                "WHERE username = ? COLLATE NOCASE",
+                (username,),
+            ).fetchone()
+        if user and user["is_active"] and check_password_hash(user["password_hash"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            flash("با موفقیت وارد شدی.", "success")
+            return redirect(url_for("dashboard"))
+        flash("نام کاربری یا گذرواژه نادرست است.", "error")
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    flash("از حساب خارج شدی.", "success")
+    return redirect(url_for("login"))
+
+
+@app.route("/account/password", methods=["GET", "POST"])
+def account_password():
+    if request.method == "POST":
+        current_password = request.form.get("current_password") or ""
+        new_password = request.form.get("new_password") or ""
+        confirm_password = request.form.get("confirm_password") or ""
+        if not check_password_hash(g.user["password_hash"], current_password):
+            flash("گذرواژهٔ فعلی درست نیست.", "error")
+        elif not valid_password(new_password):
+            flash("گذرواژهٔ جدید باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+        elif new_password != confirm_password:
+            flash("تکرار گذرواژه با گذرواژهٔ جدید یکسان نیست.", "error")
+        else:
+            with get_db() as db:
+                db.execute(
+                    "UPDATE users SET password_hash = ? WHERE id = ?",
+                    (generate_password_hash(new_password), g.user["id"]),
+                )
+            session.clear()
+            flash("گذرواژه تغییر کرد؛ دوباره وارد شو.", "success")
+            return redirect(url_for("login"))
+    return render_template("account_password.html")
+
+
+@app.route("/users", methods=["GET", "POST"])
+def users():
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip().lower()
+        password = request.form.get("password") or ""
+        role = request.form.get("role") or ""
+        if not valid_username(username):
+            flash("نام کاربری باید ۳ تا ۳۲ نویسه و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.", "error")
+        elif not valid_password(password):
+            flash("گذرواژه باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+        elif role not in {"admin", "technician", "viewer"}:
+            flash("نقش انتخاب‌شده معتبر نیست.", "error")
+        else:
+            try:
+                with get_db() as db:
+                    db.execute(
+                        "INSERT INTO users (username, password_hash, role, is_active, created_at) "
+                        "VALUES (?, ?, ?, 1, ?)",
+                        (
+                            username,
+                            generate_password_hash(password),
+                            role,
+                            datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        ),
+                    )
+                flash("حساب کاربری ایجاد شد.", "success")
+                return redirect(url_for("users"))
+            except sqlite3.IntegrityError:
+                flash("این نام کاربری قبلاً ثبت شده است.", "error")
+    rows = get_db().execute(
+        "SELECT id, username, role, is_active, created_at FROM users ORDER BY id"
+    ).fetchall()
+    return render_template("users.html", users=rows)
+
+
+@app.before_request
+def require_authenticated_user():
+    if request.endpoint in {"login", "health", "static"}:
+        return
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    user = get_db().execute(
+        "SELECT id, username, password_hash, role, is_active FROM users WHERE id = ?",
+        (user_id,),
+    ).fetchone()
+    if user is None or not user["is_active"]:
+        session.clear()
+        return redirect(url_for("login"))
+    g.user = user
+    if request.endpoint == "users" and user["role"] != "admin":
+        abort(403, description="مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است.")
+    if (
+        request.method == "POST"
+        and request.endpoint in {"patients", "samples", "results"}
+        and user["role"] not in {"admin", "technician"}
+    ):
+        abort(403, description="نقش شما اجازهٔ ثبت یا تغییر اطلاعات را ندارد.")
 
 
 @app.before_request
@@ -213,6 +340,14 @@ def _initialize_database_schema():
                 reference_max REAL,
                 created_at TEXT NOT NULL,
                 FOREIGN KEY(sample_id) REFERENCES samples(id)
+            );
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('admin', 'technician', 'viewer')),
+                is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)),
+                created_at TEXT NOT NULL
             );
         """)
         # Fictional starter records make the first launch easier to explore.
