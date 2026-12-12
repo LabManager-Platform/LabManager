@@ -1,5 +1,6 @@
 from datetime import date
 from pathlib import Path
+import math
 import hmac
 import os
 import secrets
@@ -29,7 +30,10 @@ def load_secret_key():
     try:
         descriptor = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     except FileExistsError:
-        return key_path.read_text(encoding="utf-8").strip()
+        key = key_path.read_text(encoding="utf-8").strip()
+        if len(key) < 64:
+            raise RuntimeError("The local session key file is invalid; restore a valid key before starting.")
+        return key
     else:
         key = secrets.token_hex(32)
         with os.fdopen(descriptor, "w", encoding="utf-8") as key_file:
@@ -50,6 +54,9 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=env_flag("LABMANAGER_COOKIE_SECURE", False),
     MAX_CONTENT_LENGTH=1 * 1024 * 1024,
+    MAX_FORM_MEMORY_SIZE=256 * 1024,
+    MAX_FORM_PARTS=50,
+    SESSION_COOKIE_PATH="/",
 )
 
 
@@ -81,8 +88,12 @@ def protect_post_requests():
 def add_security_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+    response.headers.setdefault("Cache-Control", "no-store")
     response.headers.setdefault(
         "Content-Security-Policy",
         "default-src 'self'; object-src 'none'; base-uri 'self'; "
@@ -95,11 +106,29 @@ def add_security_headers(response):
 
 def get_db():
     if "db" not in g:
-        db = sqlite3.connect(DATABASE)
+        db = sqlite3.connect(DATABASE, timeout=10)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA busy_timeout = 10000")
         g.db = db
     return g.db
+
+
+def clean_text(value, max_length):
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value or len(value) > max_length or chr(0) in value:
+        return None
+    return value
+
+
+def valid_iso_date(value):
+    try:
+        date.fromisoformat(value)
+        return True
+    except (TypeError, ValueError):
+        return False
 
 
 @app.teardown_appcontext
@@ -223,10 +252,10 @@ def dashboard():
 @app.route("/patients", methods=["GET", "POST"])
 def patients():
     if request.method == "POST":
-        code = request.form.get("patient_code", "").strip()
-        name = request.form.get("full_name", "").strip()
+        code = clean_text(request.form.get("patient_code"), 50)
+        name = clean_text(request.form.get("full_name"), 120)
         if not code or not name:
-            flash("کد و نام نمونه را وارد کن.", "error")
+            flash("کد مراجع و نام معتبر وارد کن (حداکثر ۵۰ و ۱۲۰ نویسه).", "error")
         else:
             try:
                 with get_db() as db:
@@ -237,6 +266,8 @@ def patients():
             except sqlite3.IntegrityError:
                 flash("این کد قبلاً ثبت شده است؛ یک کد دیگر وارد کن.", "error")
     query = request.args.get("q", "").strip()
+    if len(query) > 100 or chr(0) in query:
+        abort(400, description="عبارت جست‌وجو معتبر نیست.")
     with get_db() as db:
         if query:
             rows = db.execute("SELECT * FROM patients WHERE patient_code LIKE ? OR full_name LIKE ? ORDER BY id DESC",
@@ -249,13 +280,13 @@ def patients():
 @app.route("/samples", methods=["GET", "POST"])
 def samples():
     if request.method == "POST":
-        code = request.form.get("sample_code", "").strip()
+        code = clean_text(request.form.get("sample_code"), 50)
         patient_id = request.form.get("patient_id", "").strip()
-        sample_type = request.form.get("sample_type", "").strip()
+        sample_type = clean_text(request.form.get("sample_type"), 80)
         collected = request.form.get("collected_at", "").strip() or date.today().isoformat()
         status = request.form.get("status", "دریافت‌شده").strip()
-        if not all([code, patient_id, sample_type]):
-            flash("کد نمونه، مراجع و نوع نمونه را تکمیل کن.", "error")
+        if not all([code, patient_id, sample_type]) or not valid_iso_date(collected) or status not in {"دریافت‌شده", "در حال انجام", "تکمیل‌شده"}:
+            flash("کد، مراجع، نوع نمونه، تاریخ یا وضعیت واردشده معتبر نیست.", "error")
         else:
             try:
                 with get_db() as db:
@@ -278,17 +309,21 @@ def samples():
 def results():
     if request.method == "POST":
         sample_id = request.form.get("sample_id", "").strip()
-        test_name = request.form.get("test_name", "").strip()
+        test_name = clean_text(request.form.get("test_name"), 120)
         value_text = request.form.get("value", "").strip()
         unit = request.form.get("unit", "").strip()
+        if len(unit) > 30 or chr(0) in unit:
+            unit = None
         low_text = request.form.get("reference_min", "").strip()
         high_text = request.form.get("reference_max", "").strip()
         try:
             value = float(value_text)
             low = float(low_text) if low_text else None
             high = float(high_text) if high_text else None
-            if not sample_id or not test_name:
+            if not sample_id or not test_name or unit is None:
                 raise ValueError("required")
+            if not all(math.isfinite(number) for number in (value, low, high) if number is not None):
+                raise ValueError("finite")
             if low is not None and high is not None and low > high:
                 raise ValueError("range")
             with get_db() as db:
