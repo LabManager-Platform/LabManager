@@ -151,6 +151,39 @@ class LabManagerTests(unittest.TestCase):
         )[0]
         self.assertEqual(row, ("technician", 1))
 
+    def test_last_active_administrator_cannot_be_demoted_or_disabled(self):
+        response = self.post_with_csrf(
+            "/users/1/update",
+            data={"role": "viewer", "is_active": "0"},
+        )
+        self.assertEqual(response.status_code, 302)
+        row = self.query(
+            "SELECT role, is_active FROM users WHERE username = ?", ("admin",)
+        )[0]
+        self.assertEqual(row, ("admin", 1))
+
+    def test_administrator_can_disable_another_account(self):
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute(
+                "INSERT INTO users (username, password_hash, role, is_active, created_at) "
+                "VALUES (?, ?, 'viewer', 1, '2026-12-13T00:00:00+00:00')",
+                ("tempviewer", generate_password_hash("Viewer-Temporary-Password-123")),
+            )
+            db.commit()
+        user_id = self.query(
+            "SELECT id FROM users WHERE username = ?", ("tempviewer",)
+        )[0][0]
+        response = self.post_with_csrf(
+            f"/users/{user_id}/update",
+            data={"role": "viewer", "is_active": "0"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self.query("SELECT is_active FROM users WHERE id = ?", (user_id,))[0][0],
+            0,
+        )
+
     def test_password_change_requires_current_password_and_reauthenticates(self):
         response = self.post_with_csrf(
             "/account/password",
