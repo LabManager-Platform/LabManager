@@ -27,7 +27,7 @@ LabManager is a small educational laboratory-management demo with a Persian righ
 ### Quick start on Windows
 
 1. Install Python 3 and extract the ZIP.
-2. Double-click <code>run.bat</code>. On first launch, it creates a virtual environment and installs Flask, so an internet connection is needed.
+2. Double-click <code>run.bat</code>. It creates the virtual environment if needed, installs dependencies, and prompts you to create the first administrator account when no account exists.
 3. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
 Keep the command window open while using the app. Press <code>Ctrl+C</code> there to stop it.
@@ -37,10 +37,11 @@ To start it from PowerShell instead:
 ~~~powershell
 py -3 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
 ~~~
 
-On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code> and <code>.venv/bin/python app.py</code>.
+On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code>, <code>.venv/bin/python -m scripts.create_admin --if-needed</code>, and <code>.venv/bin/python app.py</code>.
 
 ### Local accounts and roles
 
