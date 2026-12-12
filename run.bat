@@ -22,6 +22,11 @@ echo در حال نصب کتابخانه‌های موردنیاز، فقط در
 if errorlevel 1 goto failed
 
 echo.
+echo بررسی حساب مدیر اولیه...
+".venv\Scripts\python.exe" -m scripts.create_admin --if-needed
+if errorlevel 1 goto failed
+
+echo.
 echo برنامه در http://127.0.0.1:5000 باز می‌شود.
 echo برای بستن برنامه، در همین پنجره Ctrl+C را بزن.
 start "" "http://127.0.0.1:5000"
