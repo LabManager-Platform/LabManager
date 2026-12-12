@@ -1,5 +1,6 @@
 """Safe SQLite backup and restore helpers for the local LabManager instance."""
 from datetime import datetime, timezone
+from contextlib import closing
 import os
 from pathlib import Path
 import sqlite3
@@ -18,7 +19,7 @@ def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
         raise ValueError(f"Database file does not exist: {path}")
 
     try:
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db:
             integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
             if integrity != "ok":
                 raise ValueError(f"SQLite integrity check failed: {integrity}")
@@ -56,12 +57,14 @@ def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
 
 def _copy_database(source_path, destination_path):
     source = sqlite3.connect(source_path, timeout=10)
-    destination = sqlite3.connect(destination_path, timeout=10)
     try:
-        source.backup(destination)
-        destination.commit()
+        destination = sqlite3.connect(destination_path, timeout=10)
+        try:
+            source.backup(destination)
+            destination.commit()
+        finally:
+            destination.close()
     finally:
-        destination.close()
         source.close()
 
 
