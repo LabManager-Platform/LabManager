@@ -107,6 +107,19 @@ class LabManagerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(anonymous.get("/patients").status_code, 302)
 
+    def test_login_is_rate_limited_after_five_failed_attempts(self):
+        anonymous = self.app_module.app.test_client()
+        for _ in range(5):
+            response = self.login(anonymous, "admin", "incorrect-password")
+            self.assertEqual(response.status_code, 200)
+        blocked = self.login(anonymous, "admin", "Strong-Test-Password-123")
+        self.assertEqual(blocked.status_code, 200)
+        self.assertEqual(anonymous.get("/patients").status_code, 302)
+        attempts = self.query(
+            "SELECT attempts FROM login_attempts WHERE username = ?", ("admin",)
+        )[0][0]
+        self.assertGreaterEqual(attempts, 5)
+
     def test_viewer_has_read_only_access(self):
         with self.app_module.app.app_context():
             db = self.app_module.get_db()
