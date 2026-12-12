@@ -67,6 +67,12 @@ class LabManagerTests(unittest.TestCase):
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
+    def test_secret_key_is_persisted_outside_source_tree(self):
+        key_file = self.app_module.INSTANCE_DIR / "secret_key"
+        self.assertTrue(key_file.exists())
+        self.assertEqual(self.app_module.app.config["SECRET_KEY"], key_file.read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(self.app_module.app.config["SECRET_KEY"]), 64)
+
     def test_post_without_csrf_token_is_rejected(self):
         response = self.client.post(
             "/patients",
