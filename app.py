@@ -337,7 +337,8 @@ def require_authenticated_user():
     if not user_id:
         return redirect(url_for("login"))
     user = get_db().execute(
-        "SELECT id, username, password_hash, role, is_active FROM users WHERE id = ?",
+        "SELECT id, username, password_hash, role, is_active, session_version, must_change_password "
+        "FROM users WHERE id = ?",
         (user_id,),
     ).fetchone()
     if user is None or not user["is_active"]:
