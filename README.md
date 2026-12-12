@@ -141,3 +141,6 @@ GitHub Actions همین آزمون‌ها را پس از هر push و برای p
 
 برای راهنمای کامل‌تر نصب و اجرا، [README_FA.md](README_FA.md) را ببینید.
 
+
+
+> **Security boundary:** LabManager is a single-device prototype. Do not expose it through a reverse proxy, tunnel, LAN, or the public internet until authentication and authorization are implemented and independently assessed.
