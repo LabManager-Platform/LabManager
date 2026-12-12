@@ -31,16 +31,22 @@ def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
                     "SELECT name FROM sqlite_master WHERE type = 'table'"
                 ).fetchall()
             }
-            missing = REQUIRED_TABLES - tables
-            if missing:
-                raise ValueError(
-                    "Database is missing required tables: " + ", ".join(sorted(missing))
-                )
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version > max_schema_version:
                 raise ValueError(
                     f"Database schema version {version} is newer than supported "
                     f"version {max_schema_version}."
+                )
+            required = set(REQUIRED_TABLES)
+            if version >= 2:
+                required.update({"users", "login_attempts"})
+            if version >= 3:
+                required.add("audit_events")
+            missing = required - tables
+            if missing:
+                raise ValueError(
+                    "Database is missing required tables for its schema version: "
+                    + ", ".join(sorted(missing))
                 )
     except sqlite3.DatabaseError as error:
         raise ValueError(f"Invalid SQLite database: {error}") from error
