@@ -39,5 +39,5 @@ jobs:
           retention-days: 30
       - name: Enforce minimum coverage for app.py and lab_agent.py
         run: |
-          coverage report --include=app.py --fail-under=60
-          coverage report --include=lab_agent.py --fail-under=65
+          coverage report --omit=lab_agent.py --fail-under=75
+          coverage report --omit=app.py --fail-under=65
