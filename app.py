@@ -8,6 +8,7 @@ import os
 import re
 import secrets
 import sqlite3
+import time
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 
@@ -95,19 +96,52 @@ def login():
     if request.method == "POST":
         username = (request.form.get("username") or "").strip().lower()
         password = request.form.get("password") or ""
+        now = int(time.time())
         user = None
-        if valid_username(username) and password and len(password) <= 128:
+        attempts = None
+        if valid_username(username):
+            attempts = get_db().execute(
+                "SELECT attempts, window_started_at FROM login_attempts WHERE username = ?",
+                (username,),
+            ).fetchone()
+        locked = bool(
+            attempts
+            and now - attempts["window_started_at"] < 900
+            and attempts["attempts"] >= 5
+        )
+        if not locked and valid_username(username) and password and len(password) <= 128:
             user = get_db().execute(
                 "SELECT id, username, password_hash, role, is_active FROM users "
                 "WHERE username = ? COLLATE NOCASE",
                 (username,),
             ).fetchone()
         if user and user["is_active"] and check_password_hash(user["password_hash"], password):
+            with get_db() as db:
+                db.execute("DELETE FROM login_attempts WHERE username = ?", (username,))
             session.clear()
             session["user_id"] = user["id"]
             flash("با موفقیت وارد شدی.", "success")
             return redirect(url_for("dashboard"))
-        flash("نام کاربری یا گذرواژه نادرست است.", "error")
+
+        if valid_username(username):
+            with get_db() as db:
+                row = db.execute(
+                    "SELECT attempts, window_started_at FROM login_attempts WHERE username = ?",
+                    (username,),
+                ).fetchone()
+                if row and now - row["window_started_at"] < 900:
+                    count = row["attempts"] + 1
+                    started = row["window_started_at"]
+                else:
+                    count = 1
+                    started = now
+                db.execute(
+                    "INSERT INTO login_attempts (username, attempts, window_started_at) "
+                    "VALUES (?, ?, ?) ON CONFLICT(username) DO UPDATE SET "
+                    "attempts = excluded.attempts, window_started_at = excluded.window_started_at",
+                    (username, count, started),
+                )
+        flash("نام کاربری یا گذرواژه نادرست است؛ در صورت تکرار تلاش ناموفق، ورود برای مدتی محدود می‌شود.", "error")
     return render_template("login.html")
 
 
@@ -382,6 +416,11 @@ def _initialize_database_schema():
                 role TEXT NOT NULL CHECK(role IN ('admin', 'technician', 'viewer')),
                 is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)),
                 created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS login_attempts (
+                username TEXT PRIMARY KEY COLLATE NOCASE,
+                attempts INTEGER NOT NULL,
+                window_started_at INTEGER NOT NULL
             );
         """)
         # Fictional starter records make the first launch easier to explore.
