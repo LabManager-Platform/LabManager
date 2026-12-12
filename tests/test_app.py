@@ -110,14 +110,28 @@ class LabManagerTests(unittest.TestCase):
     def test_legacy_schema_is_upgraded_without_losing_existing_rows(self):
         before_patients = self.query("SELECT COUNT(*) FROM patients")[0][0]
         before_users = self.query("SELECT COUNT(*) FROM users")[0][0]
-        with self.app_module.app.app_context():
-            db = self.app_module.get_db()
-            db.execute("PRAGMA user_version = 0")
-            db.commit()
-        self.app_module.initialize_database()
-        self.assertEqual(self.query("PRAGMA user_version")[0][0], 4)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM patients")[0][0], before_patients)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM users")[0][0], before_users)
+        legacy_path = self.app_directory / "legacy-v3.sqlite3"
+        with sqlite3.connect(self.app_module.DATABASE) as source:
+            with sqlite3.connect(legacy_path) as destination:
+                source.backup(destination)
+        with sqlite3.connect(legacy_path) as legacy:
+            legacy.execute("ALTER TABLE users DROP COLUMN session_version")
+            legacy.execute("ALTER TABLE users DROP COLUMN must_change_password")
+            legacy.execute("PRAGMA user_version = 3")
+        original_database = self.app_module.DATABASE
+        self.app_module.DATABASE = legacy_path
+        try:
+            self.app_module.initialize_database()
+        finally:
+            self.app_module.DATABASE = original_database
+        with sqlite3.connect(legacy_path) as upgraded:
+            self.assertEqual(upgraded.execute("PRAGMA user_version").fetchone()[0], 4)
+            columns = {
+                row[1] for row in upgraded.execute("PRAGMA table_info(users)").fetchall()
+            }
+            self.assertTrue({"session_version", "must_change_password"}.issubset(columns))
+            self.assertEqual(upgraded.execute("SELECT COUNT(*) FROM patients").fetchone()[0], before_patients)
+            self.assertEqual(upgraded.execute("SELECT COUNT(*) FROM users").fetchone()[0], before_users)
 
     def test_audit_log_records_patient_creation_without_patient_details(self):
         response = self.post_with_csrf(
