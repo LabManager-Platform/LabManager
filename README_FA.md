@@ -1,6 +1,6 @@
 # راهنمای فارسی LabManager
 
- > **وضعیت پروژه:** نمونهٔ آموزشی و پورتفولیو؛ نسخهٔ 0.2.0 در حال توسعه.
+> **وضعیت پروژه:** نمونهٔ آموزشی و پورتفولیو؛ نسخهٔ 0.2.0 در حال توسعه.
 
 [![آزمون‌ها](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
 
