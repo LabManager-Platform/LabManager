@@ -25,11 +25,15 @@ This roadmap distinguishes implemented work from planned work.
 - Administrator-only local account creation and self-service password change
 - Role checks on write operations; unauthenticated access redirects to login
 
+### Implemented reliability controls
+- Versioned SQLite migrations with legacy-schema upgrade tests
+- Consistent SQLite backup, integrity validation, and guarded restore with automatic pre-restore safety backup
+
 ### Remaining work
 - Administrative password reset and idle-session expiration
 - Tested backup and restore workflow
 - Structured operational logging and error handling
-- Backup and restore with an actual restore test
+- Administrative password reset and idle-session expiration
 - Backup and restore with an actual restore test
 - Complete installation, configuration, and recovery documentation
 
