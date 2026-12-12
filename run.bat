@@ -17,8 +17,13 @@ if not exist ".venv\Scripts\python.exe" (
     if errorlevel 1 goto failed
 )
 
-echo در حال نصب کتابخانه‌های موردنیاز، فقط در اجرای اول...
+echo در حال بررسی و نصب کتابخانه‌های موردنیاز...
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if errorlevel 1 goto failed
+
+echo.
+echo بررسی حساب مدیر اولیه...
+".venv\Scripts\python.exe" -m scripts.create_admin --if-needed
 if errorlevel 1 goto failed
 
 echo.

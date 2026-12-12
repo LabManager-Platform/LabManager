@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are currently developed on the `v0.2.0-security-foundation` branch. No release is currently designated as production-supported.
+Security fixes are developed through pull requests targeting `main`. No release is currently designated as production-supported.
 
 ## Reporting a vulnerability
 
@@ -27,4 +27,4 @@ Only test systems and data you own or have explicit permission to assess. Do not
 
 ## Important limitation
 
-LabManager is an educational portfolio prototype. It is not approved for real patient data, clinical decisions, or public/network deployment. Reporting a vulnerability does not imply regulatory certification or production readiness.
+LabManager is an educational portfolio prototype with local authentication and role-based access controls. It is not approved for real patient data, clinical decisions, or public/network deployment. Authentication does not replace a production deployment review, tested backups, rate limiting, or an independent security assessment. Reporting a vulnerability does not imply regulatory certification or production readiness.

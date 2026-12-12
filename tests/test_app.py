@@ -5,6 +5,8 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+
+from werkzeug.security import generate_password_hash
 from pathlib import Path
 
 
@@ -32,11 +34,35 @@ class LabManagerTests(unittest.TestCase):
         os.chdir(self.app_directory)
         spec.loader.exec_module(self.app_module)
         self.app_module.app.config["TESTING"] = True
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute(
+                "INSERT INTO users (username, password_hash, role, is_active, created_at) "
+                "VALUES (?, ?, 'admin', 1, '2026-12-13T00:00:00+00:00')",
+                ("admin", generate_password_hash("Strong-Test-Password-123")),
+            )
+            db.commit()
         self.client = self.app_module.app.test_client()
+        self.login(self.client, "admin", "Strong-Test-Password-123")
 
-    def post_with_csrf(self, route, data):
+    def login(self, client, username, password):
         import re
-        page = self.client.get(route)
+        page = client.get("/login")
+        self.assertEqual(page.status_code, 200)
+        match = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data)
+        self.assertIsNotNone(match, "CSRF token was not rendered on login")
+        return client.post(
+            "/login",
+            data={
+                "username": username,
+                "password": password,
+                "_csrf_token": match.group(1).decode("utf-8"),
+            },
+        )
+
+    def post_with_csrf(self, route, data, csrf_route=None):
+        import re
+        page = self.client.get(csrf_route or route)
         self.assertEqual(page.status_code, 200)
         match = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data)
         self.assertIsNotNone(match, "CSRF token was not rendered")
@@ -67,6 +93,127 @@ class LabManagerTests(unittest.TestCase):
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
+
+    def test_unauthenticated_users_are_redirected_to_login(self):
+        anonymous = self.app_module.app.test_client()
+        response = anonymous.get("/patients")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.headers["Location"])
+        self.assertEqual(anonymous.get("/health").status_code, 200)
+
+    def test_invalid_login_does_not_create_authenticated_session(self):
+        anonymous = self.app_module.app.test_client()
+        response = self.login(anonymous, "admin", "incorrect-password")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(anonymous.get("/patients").status_code, 302)
+
+    def test_login_is_rate_limited_after_five_failed_attempts(self):
+        anonymous = self.app_module.app.test_client()
+        for _ in range(5):
+            response = self.login(anonymous, "admin", "incorrect-password")
+            self.assertEqual(response.status_code, 200)
+        blocked = self.login(anonymous, "admin", "Strong-Test-Password-123")
+        self.assertEqual(blocked.status_code, 200)
+        self.assertEqual(anonymous.get("/patients").status_code, 302)
+        attempts = self.query(
+            "SELECT attempts FROM login_attempts WHERE username = ?", ("admin",)
+        )[0][0]
+        self.assertGreaterEqual(attempts, 5)
+
+    def test_viewer_has_read_only_access(self):
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute(
+                "INSERT INTO users (username, password_hash, role, is_active, created_at) "
+                "VALUES (?, ?, 'viewer', 1, '2026-12-13T00:00:00+00:00')",
+                ("viewer", generate_password_hash("Viewer-Test-Password-123")),
+            )
+            db.commit()
+        viewer = self.app_module.app.test_client()
+        self.assertEqual(
+            self.login(viewer, "viewer", "Viewer-Test-Password-123").status_code,
+            302,
+        )
+        self.assertEqual(viewer.get("/patients").status_code, 200)
+        self.assertEqual(viewer.get("/users").status_code, 403)
+        import re
+        page = viewer.get("/patients")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        blocked = viewer.post(
+            "/patients",
+            data={"patient_code": "VIEWER-001", "full_name": "Viewer", "_csrf_token": token},
+        )
+        self.assertEqual(blocked.status_code, 403)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM patients WHERE patient_code = ?", ("VIEWER-001",))[0][0],
+            0,
+        )
+
+    def test_admin_can_create_a_role_scoped_user(self):
+        response = self.post_with_csrf(
+            "/users",
+            data={
+                "username": "newtech",
+                "password": "New-Strong-Password-123",
+                "role": "technician",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        row = self.query(
+            "SELECT role, is_active FROM users WHERE username = ?", ("newtech",)
+        )[0]
+        self.assertEqual(row, ("technician", 1))
+
+    def test_last_active_administrator_cannot_be_demoted_or_disabled(self):
+        response = self.post_with_csrf(
+            "/users/1/update",
+            data={"role": "viewer", "is_active": "0"},
+            csrf_route="/users",
+        )
+        self.assertEqual(response.status_code, 302)
+        row = self.query(
+            "SELECT role, is_active FROM users WHERE username = ?", ("admin",)
+        )[0]
+        self.assertEqual(row, ("admin", 1))
+
+    def test_administrator_can_disable_another_account(self):
+        with self.app_module.app.app_context():
+            db = self.app_module.get_db()
+            db.execute(
+                "INSERT INTO users (username, password_hash, role, is_active, created_at) "
+                "VALUES (?, ?, 'viewer', 1, '2026-12-13T00:00:00+00:00')",
+                ("tempviewer", generate_password_hash("Viewer-Temporary-Password-123")),
+            )
+            db.commit()
+        user_id = self.query(
+            "SELECT id FROM users WHERE username = ?", ("tempviewer",)
+        )[0][0]
+        response = self.post_with_csrf(
+            f"/users/{user_id}/update",
+            data={"role": "viewer", "is_active": "0"},
+            csrf_route="/users",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            self.query("SELECT is_active FROM users WHERE id = ?", (user_id,))[0][0],
+            0,
+        )
+
+    def test_password_change_requires_current_password_and_reauthenticates(self):
+        response = self.post_with_csrf(
+            "/account/password",
+            data={
+                "current_password": "Strong-Test-Password-123",
+                "new_password": "Changed-Strong-Password-456",
+                "confirm_password": "Changed-Strong-Password-456",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.client.get("/patients").status_code, 302)
+        self.assertEqual(
+            self.login(self.client, "admin", "Changed-Strong-Password-456").status_code,
+            302,
+        )
 
     def test_non_loopback_clients_are_rejected(self):
         response = self.client.get("/", environ_base={"REMOTE_ADDR": "192.0.2.10"})

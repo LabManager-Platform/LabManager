@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}ورود | LabManager{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">احراز هویت</p><h1>ورود به LabManager</h1><p class="muted">برای دسترسی به اطلاعات آزمایشگاه وارد حساب کاربری خود شو.</p></div></section>
+<section class="panel form-panel auth-panel">
+  <form method="post" autocomplete="on">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <label>نام کاربری<input name="username" autocomplete="username" dir="ltr" maxlength="32" required autofocus></label>
+    <label>گذرواژه<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+    <button class="button primary" type="submit">ورود</button>
+  </form>
+  <p class="muted">اگر این نخستین اجرای برنامه است، ابتدا حساب مدیر را با ابزار راه‌اندازی در ترمینال ایجاد کن.</p>
+</section>
+{% endblock %}

@@ -27,7 +27,7 @@ LabManager is a small educational laboratory-management demo with a Persian righ
 ### Quick start on Windows
 
 1. Install Python 3 and extract the ZIP.
-2. Double-click <code>run.bat</code>. On first launch, it creates a virtual environment and installs Flask, so an internet connection is needed.
+2. Double-click <code>run.bat</code>. It creates the virtual environment if needed, installs dependencies, and prompts you to create the first administrator account when no account exists.
 3. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
 Keep the command window open while using the app. Press <code>Ctrl+C</code> there to stop it.
@@ -37,10 +37,17 @@ To start it from PowerShell instead:
 ~~~powershell
 py -3 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
 ~~~
 
-On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code> and <code>.venv/bin/python app.py</code>.
+On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code>, <code>.venv/bin/python -m scripts.create_admin --if-needed</code>, and <code>.venv/bin/python app.py</code>.
+
+### Local accounts and roles
+
+The first launch creates no default credentials. The Windows launcher prompts you to create the first administrator account; on other platforms run `python -m scripts.create_admin` before starting the app. Passwords are stored as password hashes, not plaintext.
+
+The login endpoint limits repeated failures to five attempts per username in a 15-minute window. Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. The app remains loopback-only; authentication does not make public or network deployment safe.
 
 ### Local AI assistant
 
