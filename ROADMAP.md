@@ -27,9 +27,9 @@ This roadmap distinguishes implemented work from planned work.
 
 ### Remaining work
 - Administrative password reset and idle-session expiration
-- Privacy-conscious audit logging
+- Tested backup and restore workflow
 - Structured operational logging and error handling
-- Controlled database schema migrations (including a versioned migration framework)
+- Backup and restore with an actual restore test
 - Backup and restore with an actual restore test
 - Complete installation, configuration, and recovery documentation
 
