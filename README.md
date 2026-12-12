@@ -50,6 +50,22 @@ The first launch creates no default credentials. The Windows launcher prompts yo
 
 The login endpoint limits repeated failures to five attempts per username in a 15-minute window. Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. The app remains loopback-only; authentication does not make public or network deployment safe.
 
+### Database backup and restore
+
+Create a consistent, integrity-checked backup with:
+
+~~~powershell
+.venv/Scripts/python.exe -m scripts.backup_database
+~~~
+
+Stop LabManager before restoring. Restore validates the backup, creates a pre-restore safety copy automatically, then replaces the database:
+
+~~~powershell
+.venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
+~~~
+
+Backups are stored under the ignored `backups/` directory by default. Keep backup files in a secure location; they contain the database records. Restore only backups you trust.
+
 ### Local AI assistant
 
 The assistant uses Ollama on the same machine; it does not send questions or lab data to an external AI service. Install Ollama, then download the default model and start the Ollama service:
