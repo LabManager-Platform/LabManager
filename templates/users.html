@@ -16,7 +16,17 @@
     <div class="panel-heading"><h2>فهرست حساب‌ها</h2></div>
     {% if users %}
     <div class="table-wrap"><table><thead><tr><th>نام کاربری</th><th>نقش</th><th>وضعیت</th><th>تاریخ ایجاد</th></tr></thead><tbody>
-    {% for item in users %}<tr><td class="strong" dir="ltr">{{ item.username }}</td><td>{{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(item.role, item.role) }}</td><td>{{ 'فعال' if item.is_active else 'غیرفعال' }}</td><td dir="ltr">{{ item.created_at }}</td></tr>{% endfor %}
+    {% for item in users %}<tr><td class="strong" dir="ltr">{{ item.username }}</td><td>
+      {% if item.id == current_user.id %}<span>{{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(item.role, item.role) }}</span>
+      {% else %}
+      <form method="post" action="{{ url_for('update_user', user_id=item.id) }}" class="user-access-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <select name="role"><option value="admin" {% if item.role == 'admin' %}selected{% endif %}>مدیر</option><option value="technician" {% if item.role == 'technician' %}selected{% endif %}>کارشناس</option><option value="viewer" {% if item.role == 'viewer' %}selected{% endif %}>مشاهده‌گر</option></select>
+        <select name="is_active"><option value="1" {% if item.is_active %}selected{% endif %}>فعال</option><option value="0" {% if not item.is_active %}selected{% endif %}>غیرفعال</option></select>
+        <button class="button secondary" type="submit">ذخیره</button>
+      </form>
+      {% endif %}
+      </td><td>{{ 'فعال' if item.is_active else 'غیرفعال' }}</td><td dir="ltr">{{ item.created_at }}</td></tr>{% endfor %}
     </tbody></table></div>
     {% else %}<div class="empty">حسابی ثبت نشده است.</div>{% endif %}
   </section>
