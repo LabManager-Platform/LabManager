@@ -9,7 +9,7 @@ import tempfile
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATABASE_PATH = PROJECT_ROOT / "instance" / "labmanager.sqlite3"
 BACKUP_DIR = PROJECT_ROOT / "backups"
-LATEST_SCHEMA_VERSION = 3
+LATEST_SCHEMA_VERSION = 4
 REQUIRED_TABLES = {"patients", "samples", "results"}
 
 
@@ -100,6 +100,16 @@ def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
                     "Database is missing required tables for its schema version: "
                     + ", ".join(sorted(missing))
                 )
+            if version >= 4:
+                user_columns = {
+                    row[1] for row in db.execute("PRAGMA table_info(users)").fetchall()
+                }
+                missing_columns = {"session_version", "must_change_password"} - user_columns
+                if missing_columns:
+                    raise ValueError(
+                        "Database is missing required user columns for schema version 4: "
+                        + ", ".join(sorted(missing_columns))
+                    )
     except sqlite3.DatabaseError as error:
         raise ValueError(f"Invalid SQLite database: {error}") from error
 

@@ -97,7 +97,7 @@ class LabManagerTests(unittest.TestCase):
     def test_database_migrations_are_versioned_and_audit_table_exists(self):
         with self.app_module.app.app_context():
             db = self.app_module.get_db()
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 4)
             columns = {
                 row["name"]
                 for row in db.execute("PRAGMA table_info(audit_events)").fetchall()
@@ -110,14 +110,28 @@ class LabManagerTests(unittest.TestCase):
     def test_legacy_schema_is_upgraded_without_losing_existing_rows(self):
         before_patients = self.query("SELECT COUNT(*) FROM patients")[0][0]
         before_users = self.query("SELECT COUNT(*) FROM users")[0][0]
-        with self.app_module.app.app_context():
-            db = self.app_module.get_db()
-            db.execute("PRAGMA user_version = 0")
-            db.commit()
-        self.app_module.initialize_database()
-        self.assertEqual(self.query("PRAGMA user_version")[0][0], 3)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM patients")[0][0], before_patients)
-        self.assertEqual(self.query("SELECT COUNT(*) FROM users")[0][0], before_users)
+        legacy_path = self.app_directory / "legacy-v3.sqlite3"
+        with sqlite3.connect(self.app_module.DATABASE) as source:
+            with sqlite3.connect(legacy_path) as destination:
+                source.backup(destination)
+        with sqlite3.connect(legacy_path) as legacy:
+            legacy.execute("ALTER TABLE users DROP COLUMN session_version")
+            legacy.execute("ALTER TABLE users DROP COLUMN must_change_password")
+            legacy.execute("PRAGMA user_version = 3")
+        original_database = self.app_module.DATABASE
+        self.app_module.DATABASE = legacy_path
+        try:
+            self.app_module.initialize_database()
+        finally:
+            self.app_module.DATABASE = original_database
+        with sqlite3.connect(legacy_path) as upgraded:
+            self.assertEqual(upgraded.execute("PRAGMA user_version").fetchone()[0], 4)
+            columns = {
+                row[1] for row in upgraded.execute("PRAGMA table_info(users)").fetchall()
+            }
+            self.assertTrue({"session_version", "must_change_password"}.issubset(columns))
+            self.assertEqual(upgraded.execute("SELECT COUNT(*) FROM patients").fetchone()[0], before_patients)
+            self.assertEqual(upgraded.execute("SELECT COUNT(*) FROM users").fetchone()[0], before_users)
 
     def test_audit_log_records_patient_creation_without_patient_details(self):
         response = self.post_with_csrf(
@@ -206,9 +220,9 @@ class LabManagerTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 302)
         row = self.query(
-            "SELECT role, is_active FROM users WHERE username = ?", ("newtech",)
+            "SELECT role, is_active, must_change_password FROM users WHERE username = ?", ("newtech",)
         )[0]
-        self.assertEqual(row, ("technician", 1))
+        self.assertEqual(row, ("technician", 1, 1))
 
     def test_last_active_administrator_cannot_be_demoted_or_disabled(self):
         response = self.post_with_csrf(
@@ -244,6 +258,61 @@ class LabManagerTests(unittest.TestCase):
             self.query("SELECT is_active FROM users WHERE id = ?", (user_id,))[0][0],
             0,
         )
+
+    def test_temporary_password_forces_change_before_app_access(self):
+        self.post_with_csrf(
+            "/users",
+            data={
+                "username": "tempuser",
+                "password": "Temporary-Password-123",
+                "role": "viewer",
+            },
+        )
+        user = self.app_module.app.test_client()
+        self.assertEqual(
+            self.login(user, "tempuser", "Temporary-Password-123").status_code,
+            302,
+        )
+        response = user.get("/patients")
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/account/password", response.headers["Location"])
+        self.assertEqual(user.get("/account/password").status_code, 200)
+
+    def test_admin_password_reset_revokes_existing_sessions(self):
+        self.post_with_csrf(
+            "/users",
+            data={
+                "username": "resetuser",
+                "password": "Initial-Password-123",
+                "role": "technician",
+            },
+        )
+        user = self.app_module.app.test_client()
+        self.login(user, "resetuser", "Initial-Password-123")
+        response = self.post_with_csrf(
+            "/users/2/reset-password",
+            data={"temporary_password": "Reset-Temporary-Password-123"},
+            csrf_route="/users",
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(user.get("/patients").status_code, 302)
+        self.assertIn("/login", user.get("/patients").headers["Location"])
+        self.assertEqual(
+            self.login(user, "resetuser", "Reset-Temporary-Password-123").status_code,
+            302,
+        )
+        self.assertIn("/account/password", user.get("/patients").headers["Location"])
+
+    def test_idle_session_expires(self):
+        from datetime import timedelta
+        original_lifetime = self.app_module.app.config["PERMANENT_SESSION_LIFETIME"]
+        self.app_module.app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(seconds=-1)
+        try:
+            response = self.client.get("/patients")
+        finally:
+            self.app_module.app.config["PERMANENT_SESSION_LIFETIME"] = original_lifetime
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/login", response.headers["Location"])
 
     def test_password_change_requires_current_password_and_reauthenticates(self):
         response = self.post_with_csrf(

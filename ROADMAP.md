@@ -30,7 +30,7 @@ This roadmap distinguishes implemented work from planned work.
 - Consistent SQLite backup, integrity validation, and guarded restore with automatic pre-restore safety backup
 
 ### Remaining work
-- Administrative password reset and idle-session expiration
+- Backup retention/rotation policy and scheduled backup automation
 - Structured operational logging and error handling
 - Backup retention/rotation policy and scheduled backup automation
 - Complete installation, configuration, and recovery documentation

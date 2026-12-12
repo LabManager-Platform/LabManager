@@ -13,7 +13,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
         self.live = self.root / "instance" / "labmanager.sqlite3"
         self.live.parent.mkdir(parents=True)
         self.backup_dir = self.root / "backups"
-        self.create_database(self.live, "live-before", schema_version=3)
+        self.create_database(self.live, "live-before", schema_version=4)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -73,6 +73,13 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
                 "INSERT INTO patients (patient_code, full_name, created_at) VALUES (?, ?, ?)",
                 (patient_code, "Synthetic Person", "2026-12-13"),
             )
+            if schema_version >= 4:
+                db.execute(
+                    "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0"
+                )
+                db.execute(
+                    "ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0"
+                )
             db.execute(f"PRAGMA user_version = {schema_version}")
 
     def patient_codes(self, path):
@@ -89,7 +96,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
         result = backup_database(self.live, destination)
         self.assertEqual(result, destination.resolve())
         info = validate_database(result)
-        self.assertEqual(info["schema_version"], 3)
+        self.assertEqual(info["schema_version"], 4)
         self.assertEqual(info["integrity"], "ok")
         self.assertEqual(self.patient_codes(result), ["live-before"])
 
@@ -102,7 +109,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
 
     def test_restore_replaces_database_and_keeps_pre_restore_safety_copy(self):
         source = self.root / "source.sqlite3"
-        self.create_database(source, "from-backup", schema_version=3)
+        self.create_database(source, "from-backup", schema_version=4)
         backup = self.backup_dir / "restore-source.sqlite3"
         backup_database(source, backup)
 
@@ -125,7 +132,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
 
     def test_restore_rejects_a_database_from_a_newer_schema(self):
         future = self.root / "future.sqlite3"
-        self.create_database(future, "future-schema", schema_version=4)
+        self.create_database(future, "future-schema", schema_version=5)
         with self.assertRaises(ValueError):
             restore_database(future, target_path=self.live, backup_dir=self.backup_dir)
         self.assertEqual(self.patient_codes(self.live), ["live-before"])

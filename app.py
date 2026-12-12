@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import ipaddress
 from pathlib import Path
 from urllib.parse import urlparse
@@ -63,6 +63,8 @@ app.config.update(
     MAX_FORM_MEMORY_SIZE=256 * 1024,
     MAX_FORM_PARTS=50,
     SESSION_COOKIE_PATH="/",
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+    SESSION_REFRESH_EACH_REQUEST=True,
 )
 
 
@@ -129,7 +131,7 @@ def login():
         )
         if not locked and valid_username(username) and password and len(password) <= 128:
             user = get_db().execute(
-                "SELECT id, username, password_hash, role, is_active FROM users "
+                "SELECT id, username, password_hash, role, is_active, session_version, must_change_password FROM users "
                 "WHERE username = ? COLLATE NOCASE",
                 (username,),
             ).fetchone()
@@ -140,7 +142,9 @@ def login():
                     db, "login_success", "user", user["id"], actor_id=user["id"]
                 )
             session.clear()
+            session.permanent = True
             session["user_id"] = user["id"]
+            session["session_version"] = user["session_version"]
             flash("با موفقیت وارد شدی.", "success")
             return redirect(url_for("dashboard"))
 
@@ -191,7 +195,8 @@ def account_password():
         else:
             with get_db() as db:
                 db.execute(
-                    "UPDATE users SET password_hash = ? WHERE id = ?",
+                    "UPDATE users SET password_hash = ?, session_version = session_version + 1, "
+                    "must_change_password = 0 WHERE id = ?",
                     (generate_password_hash(new_password), g.user["id"]),
                 )
                 record_audit_event(db, "password_changed", "user", g.user["id"])
@@ -217,8 +222,8 @@ def users():
             try:
                 with get_db() as db:
                     cursor = db.execute(
-                        "INSERT INTO users (username, password_hash, role, is_active, created_at) "
-                        "VALUES (?, ?, ?, 1, ?)",
+                        "INSERT INTO users (username, password_hash, role, is_active, created_at, "
+                        "session_version, must_change_password) VALUES (?, ?, ?, 1, ?, 0, 1)",
                         (
                             username,
                             generate_password_hash(password),
@@ -232,7 +237,7 @@ def users():
             except sqlite3.IntegrityError:
                 flash("این نام کاربری قبلاً ثبت شده است.", "error")
     rows = get_db().execute(
-        "SELECT id, username, role, is_active, created_at FROM users ORDER BY id"
+        "SELECT id, username, role, is_active, must_change_password, created_at FROM users ORDER BY id"
     ).fetchall()
     return render_template("users.html", users=rows)
 
@@ -246,6 +251,28 @@ def audit_log():
            ORDER BY a.id DESC LIMIT 100"""
     ).fetchall()
     return render_template("audit_log.html", events=rows)
+
+
+@app.route("/users/<int:user_id>/reset-password", methods=["POST"])
+def reset_user_password(user_id):
+    temporary_password = request.form.get("temporary_password") or ""
+    if not valid_password(temporary_password):
+        flash("گذرواژهٔ موقت باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+        return redirect(url_for("users"))
+    with get_db() as db:
+        target = db.execute(
+            "SELECT id FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if target is None:
+            abort(404)
+        db.execute(
+            "UPDATE users SET password_hash = ?, session_version = session_version + 1, "
+            "must_change_password = 1 WHERE id = ?",
+            (generate_password_hash(temporary_password), user_id),
+        )
+        record_audit_event(db, "password_reset_by_admin", "user", user_id)
+    flash("گذرواژهٔ موقت تنظیم شد؛ کاربر در ورود بعدی باید آن را تغییر دهد.", "success")
+    return redirect(url_for("users"))
 
 
 @app.route("/users/<int:user_id>/update", methods=["POST"])
@@ -310,14 +337,20 @@ def require_authenticated_user():
     if not user_id:
         return redirect(url_for("login"))
     user = get_db().execute(
-        "SELECT id, username, password_hash, role, is_active FROM users WHERE id = ?",
+        "SELECT id, username, password_hash, role, is_active, session_version, must_change_password "
+        "FROM users WHERE id = ?",
         (user_id,),
     ).fetchone()
     if user is None or not user["is_active"]:
         session.clear()
         return redirect(url_for("login"))
+    if session.get("session_version") != user["session_version"]:
+        session.clear()
+        return redirect(url_for("login"))
     g.user = user
-    if request.endpoint in {"users", "update_user", "audit_log"} and user["role"] != "admin":
+    if user["must_change_password"] and request.endpoint not in {"account_password", "logout"}:
+        return redirect(url_for("account_password"))
+    if request.endpoint in {"users", "update_user", "reset_user_password", "audit_log"} and user["role"] != "admin":
         abort(403, description="مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است.")
     if (
         request.method == "POST"
@@ -485,6 +518,13 @@ def _initialize_database_schema():
                 ON audit_events(created_at);
             CREATE INDEX IF NOT EXISTS idx_audit_events_actor
                 ON audit_events(actor_user_id);
+            """,
+        ),
+        (
+            4,
+            """
+            ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0;
             """,
         ),
     ]
