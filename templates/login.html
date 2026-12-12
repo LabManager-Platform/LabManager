@@ -2,7 +2,7 @@
 {% block title %}ورود | LabManager{% endblock %}
 {% block content %}
 <section class="page-heading"><div><p class="eyebrow">احراز هویت</p><h1>ورود به LabManager</h1><p class="muted">برای دسترسی به اطلاعات آزمایشگاه وارد حساب کاربری خود شو.</p></div></section>
-<section class="panel form-panel" style="max-width:520px;margin-inline:auto">
+<section class="panel form-panel auth-panel">
   <form method="post" autocomplete="on">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
     <label>نام کاربری<input name="username" autocomplete="username" dir="ltr" maxlength="32" required autofocus></label>
