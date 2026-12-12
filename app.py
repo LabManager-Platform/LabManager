@@ -526,8 +526,6 @@ def _initialize_database_schema():
             ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0;
             """,
         ),
-            """,
-        ),
     ]
 
     with get_db() as db:
