@@ -73,6 +73,63 @@ class LabManagerTests(unittest.TestCase):
         self.assertEqual(self.app_module.app.config["SECRET_KEY"], key_file.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(self.app_module.app.config["SECRET_KEY"]), 64)
 
+    def test_additional_security_headers_and_no_store(self):
+        response = self.client.get("/")
+        self.assertEqual(response.headers["Cross-Origin-Opener-Policy"], "same-origin")
+        self.assertEqual(response.headers["Cross-Origin-Resource-Policy"], "same-origin")
+        self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response.headers["Cache-Control"], "no-store")
+
+    def test_oversized_patient_fields_are_rejected(self):
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "P" * 51, "full_name": "Test"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM patients WHERE patient_code = ?", ("P" * 51,))[0][0],
+            0,
+        )
+
+    def test_invalid_sample_date_and_status_are_rejected(self):
+        patient_id = self.query(
+            "SELECT id FROM patients WHERE patient_code = ?", ("DEMO-001",)
+        )[0][0]
+        for field, value in (("collected_at", "not-a-date"), ("status", "admin")):
+            data = {
+                "sample_code": "INVALID-SAMPLE",
+                "patient_id": str(patient_id),
+                "sample_type": "blood",
+                "collected_at": "2026-01-01",
+                "status": "دریافت‌شده",
+            }
+            data[field] = value
+            response = self.post_with_csrf("/samples", data=data)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(
+                self.query("SELECT COUNT(*) FROM samples WHERE sample_code = ?", ("INVALID-SAMPLE",))[0][0],
+                0,
+            )
+
+    def test_non_finite_result_values_are_rejected(self):
+        sample_id = self.query(
+            "SELECT id FROM samples WHERE sample_code = ?", ("S-1001",)
+        )[0][0]
+        response = self.post_with_csrf(
+            "/results",
+            data={
+                "sample_id": str(sample_id),
+                "test_name": "Invalid infinity",
+                "value": "inf",
+                "unit": "g/dL",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            self.query("SELECT COUNT(*) FROM results WHERE test_name = ?", ("Invalid infinity",))[0][0],
+            0,
+        )
+
     def test_post_without_csrf_token_is_rejected(self):
         response = self.client.post(
             "/patients",
