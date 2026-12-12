@@ -17,8 +17,8 @@ class OllamaResponse:
     def __exit__(self, *args):
         return None
 
-    def read(self):
-        return self.payload
+    def read(self, size=-1):
+        return self.payload if size < 0 else self.payload[:size]
 
 
 class LabAgentTests(unittest.TestCase):
