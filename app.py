@@ -212,6 +212,25 @@ def update_user(user_id):
 
 
 @app.before_request
+def enforce_local_only_access():
+    """Reject non-loopback clients and untrusted Host headers.
+
+    Authentication does not make network exposure safe; this guard remains
+    an independent boundary for the local-only application.
+    """
+    remote_addr = request.remote_addr or ""
+    try:
+        if not ipaddress.ip_address(remote_addr).is_loopback:
+            abort(403, description="دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است.")
+    except ValueError:
+        abort(403, description="مبدأ درخواست معتبر نیست.")
+
+    hostname = (urlparse("//" + request.host).hostname or "").lower()
+    if hostname not in {"localhost", "127.0.0.1", "::1"}:
+        abort(400, description="نام میزبان درخواست مجاز نیست.")
+
+
+@app.before_request
 def require_authenticated_user():
     if request.endpoint in {"login", "health", "static"}:
         return
@@ -234,25 +253,6 @@ def require_authenticated_user():
         and user["role"] not in {"admin", "technician"}
     ):
         abort(403, description="نقش شما اجازهٔ ثبت یا تغییر اطلاعات را ندارد.")
-
-
-@app.before_request
-def enforce_local_only_access():
-    """Reject non-loopback clients and untrusted Host headers.
-
-    LabManager has no authentication/RBAC yet, so it must remain a
-    single-device application until those controls are implemented.
-    """
-    remote_addr = request.remote_addr or ""
-    try:
-        if not ipaddress.ip_address(remote_addr).is_loopback:
-            abort(403, description="دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است.")
-    except ValueError:
-        abort(403, description="مبدأ درخواست معتبر نیست.")
-
-    hostname = (urlparse("//" + request.host).hostname or "").lower()
-    if hostname not in {"localhost", "127.0.0.1", "::1"}:
-        abort(400, description="نام میزبان درخواست مجاز نیست.")
 
 
 @app.before_request
