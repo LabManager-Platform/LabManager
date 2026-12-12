@@ -177,6 +177,40 @@ def users():
     return render_template("users.html", users=rows)
 
 
+@app.route("/users/<int:user_id>/update", methods=["POST"])
+def update_user(user_id):
+    role = request.form.get("role") or ""
+    is_active_value = request.form.get("is_active") or ""
+    if role not in {"admin", "technician", "viewer"} or is_active_value not in {"0", "1"}:
+        abort(400, description="نقش یا وضعیت حساب معتبر نیست.")
+    is_active = int(is_active_value)
+    with get_db() as db:
+        target = db.execute(
+            "SELECT id, role, is_active FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
+        if target is None:
+            abort(404)
+        if user_id == g.user["id"] and (role != "admin" or not is_active):
+            flash("برای جلوگیری از قفل‌شدن سامانه، نمی‌توانی نقش یا وضعیت حساب مدیر خودت را تغییر بدهی.", "error")
+            return redirect(url_for("users"))
+        if target["role"] == "admin" and target["is_active"] and (
+            role != "admin" or not is_active
+        ):
+            other_admins = db.execute(
+                "SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1 AND id != ?",
+                (user_id,),
+            ).fetchone()[0]
+            if other_admins == 0:
+                flash("حداقل یک حساب مدیر فعال باید باقی بماند.", "error")
+                return redirect(url_for("users"))
+        db.execute(
+            "UPDATE users SET role = ?, is_active = ? WHERE id = ?",
+            (role, is_active, user_id),
+        )
+    flash("نقش و وضعیت حساب به‌روزرسانی شد.", "success")
+    return redirect(url_for("users"))
+
+
 @app.before_request
 def require_authenticated_user():
     if request.endpoint in {"login", "health", "static"}:
@@ -192,7 +226,7 @@ def require_authenticated_user():
         session.clear()
         return redirect(url_for("login"))
     g.user = user
-    if request.endpoint == "users" and user["role"] != "admin":
+    if request.endpoint in {"users", "update_user"} and user["role"] != "admin":
         abort(403, description="مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است.")
     if (
         request.method == "POST"
