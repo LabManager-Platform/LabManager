@@ -3,7 +3,7 @@ import json
 import os
 from urllib.error import URLError
 from urllib.parse import urlparse
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 
 class AgentUnavailable(RuntimeError):
@@ -16,7 +16,7 @@ class _RejectRedirects(HTTPRedirectHandler):
 
 
 def _open_local_request(request, timeout):
-    return build_opener(_RejectRedirects).open(request, timeout=timeout)
+    return build_opener(ProxyHandler({}), _RejectRedirects).open(request, timeout=timeout)
 
 
 SYSTEM_PROMPT = """تو دستیار داخلی LabManager هستی. فارسی و روشن پاسخ بده.
