@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import shutil
 import sqlite3
@@ -93,6 +94,31 @@ class LabManagerTests(unittest.TestCase):
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
+
+    def test_request_logs_are_structured_and_exclude_form_values(self):
+        marker = "LOG_PRIVATE_MARKER_91827"
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "LOG-001", "full_name": marker},
+        )
+        self.assertEqual(response.status_code, 302)
+        request_id = response.headers.get("X-Request-ID")
+        self.assertIsNotNone(request_id)
+        self.assertEqual(len(request_id), 16)
+
+        log_path = self.app_module.INSTANCE_DIR / "labmanager.log"
+        self.assertTrue(log_path.is_file())
+        raw_logs = log_path.read_text(encoding="utf-8")
+        self.assertNotIn(marker, raw_logs)
+        entries = [json.loads(line) for line in raw_logs.splitlines() if line.strip()]
+        self.assertTrue(
+            any(
+                entry.get("endpoint") == "patients"
+                and entry.get("status_code") == 302
+                and entry.get("request_id") == request_id
+                for entry in entries
+            )
+        )
 
     def test_database_migrations_are_versioned_and_audit_table_exists(self):
         with self.app_module.app.app_context():
