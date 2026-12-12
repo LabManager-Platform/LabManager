@@ -1,15 +1,31 @@
 # Branch Protection Standard
 
-The default branch is `main`. Repository administrators should configure the following GitHub ruleset or branch protection rule for `main`:
+The default branch is `main`. The repository owner has created an active repository ruleset named `main-protection` targeting the default branch.
 
-- Require a pull request before merging.
-- Require the `test`, `security`, and `license-inventory` status checks to pass.
-- Require branches to be up to date before merging, where supported.
-- Block force pushes.
-- Block branch deletion.
-- Do not require an approving review from another person while the project has a single maintainer; enable reviews when additional maintainers are appointed.
-- Do not grant bypass permissions except to a documented emergency administrator.
+## Verified active controls
 
-The repository integration used for automated maintenance may not have GitHub Administration permission. In that case, the owner must apply the settings in **Settings → Branches** or **Settings → Rules → Rulesets** and verify that the rule is active.
+The ruleset was inspected through the GitHub API on 2026-12-13. It currently enforces:
 
-A workflow existing in the repository does not mean branch protection is enabled. Verify the rule in GitHub settings after configuration.
+- Pull requests before changes can be merged.
+- Required status checks: `test`, `security`, and `license-inventory`.
+- Branches must be up to date before merging.
+- Deletion protection.
+- Non-fast-forward protection (blocks force pushes).
+- Review-thread resolution before merging.
+- No bypass actors; the current user cannot bypass the ruleset.
+
+The project has one maintainer, so the required approving review count is intentionally zero. Add independent review requirements when another trusted maintainer is available.
+
+## Additional hardening to enable after the related workflows are merged
+
+- **Require signed commits** under Commit metadata. Ensure the maintainer's Git signing key is configured and commits show as Verified before enabling this rule.
+- **Require code scanning results** and select CodeQL after the CodeQL workflow has been merged to `main` and a successful default-branch analysis is visible.
+- Optionally add the `CodeQL` status check as a required check after confirming the exact check name in GitHub.
+
+These two settings are not currently present in the active ruleset. Do not describe them as enabled until the ruleset has been updated and re-read from GitHub.
+
+## Verification
+
+Open **Settings → Rules → Rulesets → main-protection**. Confirm that the target is the default branch and the enforcement status is Active. After editing, verify the rule again in GitHub settings.
+
+The repository integration used for automated maintenance can read rulesets but does not have permission to update repository administration settings. If the owner changes the ruleset in the UI, re-check it through GitHub before considering the work complete.
