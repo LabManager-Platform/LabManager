@@ -31,13 +31,11 @@ This roadmap distinguishes implemented work from planned work.
 
 ### Remaining work
 - Administrative password reset and idle-session expiration
-- Tested backup and restore workflow
 - Structured operational logging and error handling
-- Administrative password reset and idle-session expiration
-- Backup and restore with an actual restore test
+- Backup retention/rotation policy and scheduled backup automation
 - Complete installation, configuration, and recovery documentation
 
-**Deployment boundary:** The application remains bound to loopback. Do not expose it to a public network or enter real patient information until authentication, authorization, and a separate security review are complete.
+**Deployment boundary:** The application remains bound to loopback. Do not expose it to a public network or enter real patient information until idle-session controls, operational hardening, privacy review, and an independent deployment security assessment are complete.
 
 ## v0.3 — Reporting and analytics
 
@@ -48,8 +46,8 @@ This roadmap distinguishes implemented work from planned work.
 
 ## v0.4 — Reliability and user experience
 
-- Refined data layer and schema migrations
-- Scheduled backups and tested recovery
+- Backup retention and scheduled rotation policy
+- Data-layer observability and operational recovery improvements
 - Accessibility, mobile layout, and form improvements
 - Improved local Windows packaging
 
