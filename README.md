@@ -48,7 +48,7 @@ On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/
 
 The first launch creates no default credentials. The Windows launcher prompts you to create the first administrator account; on other platforms run `python -m scripts.create_admin` before starting the app. Passwords are stored as password hashes, not plaintext.
 
-The login endpoint limits repeated failures to five attempts per username in a 15-minute window. Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. The app remains loopback-only; authentication does not make public or network deployment safe.
+The login endpoint limits repeated failures to five attempts per username in a 15-minute window. Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. New and reset accounts must replace their temporary password before using the app. Sessions expire after 30 minutes of inactivity, and password resets revoke existing sessions. The app remains loopback-only; authentication does not make public or network deployment safe.
 
 ### Database backup and restore
 
