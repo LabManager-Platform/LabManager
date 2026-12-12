@@ -20,7 +20,8 @@ The project has one maintainer, so the required approving review count is intent
 
 - **Require signed commits** under Commit metadata. Ensure the maintainer's Git signing key is configured and commits show as Verified before enabling this rule.
 - **Require code scanning results** and select CodeQL after the CodeQL workflow has been merged to `main` and a successful default-branch analysis is visible.
-- Optionally add the `CodeQL` status check as a required check after confirming the exact check name in GitHub.
+- Add the `CodeQL` status check as a required check after confirming it appears following the CodeQL workflow merge.
+- Add `generate-sbom` as a required check after the CycloneDX workflow is merged and its successful check appears.
 
 These two settings are not currently present in the active ruleset. Do not describe them as enabled until the ruleset has been updated and re-read from GitHub.
 
