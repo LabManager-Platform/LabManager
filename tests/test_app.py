@@ -35,11 +35,13 @@ class LabManagerTests(unittest.TestCase):
         spec.loader.exec_module(self.app_module)
         self.app_module.app.config["TESTING"] = True
         with self.app_module.app.app_context():
-            self.app_module.get_db().execute(
+            db = self.app_module.get_db()
+            db.execute(
                 "INSERT INTO users (username, password_hash, role, is_active, created_at) "
                 "VALUES (?, ?, 'admin', 1, '2026-12-13T00:00:00+00:00')",
                 ("admin", generate_password_hash("Strong-Test-Password-123")),
             )
+            db.commit()
         self.client = self.app_module.app.test_client()
         self.login(self.client, "admin", "Strong-Test-Password-123")
 
@@ -107,11 +109,13 @@ class LabManagerTests(unittest.TestCase):
 
     def test_viewer_has_read_only_access(self):
         with self.app_module.app.app_context():
-            self.app_module.get_db().execute(
+            db = self.app_module.get_db()
+            db.execute(
                 "INSERT INTO users (username, password_hash, role, is_active, created_at) "
                 "VALUES (?, ?, 'viewer', 1, '2026-12-13T00:00:00+00:00')",
                 ("viewer", generate_password_hash("Viewer-Test-Password-123")),
             )
+            db.commit()
         viewer = self.app_module.app.test_client()
         self.assertEqual(
             self.login(viewer, "viewer", "Viewer-Test-Password-123").status_code,
