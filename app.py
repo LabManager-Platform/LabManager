@@ -678,11 +678,12 @@ def health():
     return {"status": "ok"}
 
 
-initialize_database()
-
 if __name__ == "__main__":
     try:
         with instance_lock():
+            initialize_database()
             app.run(host="127.0.0.1", port=5000, debug=False)
     except RuntimeError as error:
         raise SystemExit(str(error))
+else:
+    initialize_database()
