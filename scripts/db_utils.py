@@ -1,6 +1,6 @@
 """Safe SQLite backup and restore helpers for the local LabManager instance."""
 from datetime import datetime, timezone
-from contextlib import closing
+from contextlib import closing, contextmanager
 import os
 from pathlib import Path
 import sqlite3
@@ -11,6 +11,57 @@ DATABASE_PATH = PROJECT_ROOT / "instance" / "labmanager.sqlite3"
 BACKUP_DIR = PROJECT_ROOT / "backups"
 LATEST_SCHEMA_VERSION = 3
 REQUIRED_TABLES = {"patients", "samples", "results"}
+
+
+@contextmanager
+def instance_lock(lock_path=None):
+    """Acquire a non-blocking process lock shared by the app and restore command."""
+    if lock_path is None:
+        lock_path = PROJECT_ROOT / "instance" / ".labmanager.lock"
+    lock_path = Path(lock_path).expanduser().resolve()
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_file = open(lock_path, "a+b")
+
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            lock_file.seek(0, os.SEEK_END)
+            if lock_file.tell() == 0:
+                lock_file.write(b"0")
+                lock_file.flush()
+            lock_file.seek(0)
+            try:
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as error:
+                raise RuntimeError(
+                    "LabManager is running. Stop it before restoring the database."
+                ) from error
+        else:
+            import fcntl
+
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as error:
+                raise RuntimeError(
+                    "LabManager is running. Stop it before restoring the database."
+                ) from error
+
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lock_file.seek(0)
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        lock_file.close()
 
 
 def validate_database(path, max_schema_version=LATEST_SCHEMA_VERSION):
