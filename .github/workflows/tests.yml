@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   test:
+    name: test
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -18,7 +19,23 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Run tests
-        run: python -m unittest discover -s tests -v
-
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install "coverage>=7.6,<8"
+      - name: Run tests with branch coverage (lab_agent.py)
+        run: coverage run --rcfile=.coveragerc -m unittest discover -s tests -v
+      - name: Generate coverage report
+        if: always()
+        run: |
+          coverage report --show-missing || true
+          coverage xml -o coverage.xml || true
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-test-coverage
+          path: coverage.xml
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Enforce minimum coverage for lab_agent.py
+        run: coverage report --fail-under=65
