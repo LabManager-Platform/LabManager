@@ -26,7 +26,7 @@ This roadmap distinguishes implemented work from planned work.
 - Role checks on write operations; unauthenticated access redirects to login
 
 ### Remaining work
-- Login rate limiting and account deactivation/password-reset administration
+- Administrative password reset and idle-session expiration
 - Privacy-conscious audit logging
 - Structured operational logging and error handling
 - Controlled database schema migrations (including a versioned migration framework)
