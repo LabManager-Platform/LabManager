@@ -27,12 +27,18 @@ jobs:
           python -m pip install pip-licenses==5.0.0
       - name: Generate dependency license inventory
         run: pip-licenses --format=json --with-urls --with-description --output-file=dependency-licenses.json
-      - name: Upload license inventory for audit
+      - name: Validate metadata and reviewed overrides
+        run: >-
+          python scripts/validate_license_inventory.py dependency-licenses.json
+          --overrides config/license-overrides.json
+          --output dependency-licenses-reviewed.json
+      - name: Upload raw and reviewed license inventories
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: python-dependency-license-inventory
-          path: dependency-licenses.json
+          path: |
+            dependency-licenses.json
+            dependency-licenses-reviewed.json
           if-no-files-found: error
           retention-days: 30
-      - name: Validate license metadata completeness
-        run: python scripts/validate_license_inventory.py dependency-licenses.json
