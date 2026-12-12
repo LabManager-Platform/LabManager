@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from scripts.db_utils import DATABASE_PATH, restore_database, validate_database
+from scripts.db_utils import DATABASE_PATH, instance_lock, restore_database, validate_database
 
 
 def main():
@@ -32,8 +32,9 @@ def main():
             return 1
 
     try:
-        safety_backup = restore_database(backup, DATABASE_PATH)
-    except (OSError, ValueError) as error:
+        with instance_lock():
+            safety_backup = restore_database(backup, DATABASE_PATH)
+    except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"Restore failed: {error}\n")
 
     print(f"Database restored from: {backup}")
