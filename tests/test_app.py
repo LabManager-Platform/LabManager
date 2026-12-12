@@ -130,6 +130,22 @@ class LabManagerTests(unittest.TestCase):
             0,
         )
 
+    def test_patient_output_is_html_escaped(self):
+        payload = "<script>alert(1)</script>"
+        response = self.post_with_csrf(
+            "/patients",
+            data={"patient_code": "XSS-001", "full_name": payload},
+        )
+        self.assertEqual(response.status_code, 302)
+        page = self.client.get("/patients")
+        self.assertIn(b"&lt;script&gt;alert(1)&lt;/script&gt;", page.data)
+        self.assertNotIn(payload.encode("utf-8"), page.data)
+
+    def test_patient_search_treats_sql_payload_as_plain_text(self):
+        response = self.client.get("/patients", query_string={"q": "' OR 1=1 --"})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(b"DEMO-002", response.data)
+
     def test_post_without_csrf_token_is_rejected(self):
         response = self.client.post(
             "/patients",
