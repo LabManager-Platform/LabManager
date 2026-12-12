@@ -69,9 +69,11 @@ GitHub Actions runs the same test suite on pushes and pull requests.
 
 ### Note
 
-Language direction follows the language: English content and technical values are left-to-right (LTR), while Persian interface text is right-to-left (RTL). Mixed-language fields use automatic direction where appropriate.
+This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical decisions.
 
-This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical use.
+The repository is public, but it does not yet include a LICENSE file. Until the project owner selects and adds a license, do not assume standard open-source permissions to use, modify, or redistribute the code.
+
+Security review and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md).
 
 ### Roadmap
 
