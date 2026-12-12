@@ -1,4 +1,5 @@
 [run]
 branch = True
 include =
+    app.py
     lab_agent.py
