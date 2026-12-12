@@ -18,6 +18,7 @@ LabManager is a small educational laboratory-management demo with a Persian righ
 ### Features
 
 - Dashboard with counts and recent results
+- Local authentication, role-based permissions, and privacy-minimal administrator audit log
 - Patient and sample registration
 - Lab result entry with reference-range status
 - Persian AI assistant powered by a local Ollama model, with read-only lab data tools
