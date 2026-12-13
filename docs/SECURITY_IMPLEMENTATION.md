@@ -1,5 +1,7 @@
 # LabManager Security Implementation Guide
 
+[Persian version](SECURITY_IMPLEMENTATION_FA.md)
+
 This document describes security controls implemented on the default branch, main.
 
 ## Implemented controls
