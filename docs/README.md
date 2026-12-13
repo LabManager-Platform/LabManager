@@ -9,6 +9,7 @@ LabManager documentation is maintained in English and Persian. Each Markdown doc
 - [Project overview and quick start](../README.md) · [Persian](../README_FA.md)
 - [Development roadmap](../ROADMAP.md) · [Persian](../ROADMAP_FA.md)
 - [Changelog](../CHANGELOG.md) · [Persian](../CHANGELOG_FA.md)
+- [Draft v0.2.0 release notes](../RELEASE_NOTES_0.2.0.md) · [Persian](../RELEASE_NOTES_0.2.0_FA.md)
 - [Documentation policy](DOCUMENTATION_POLICY.md) · [Persian](DOCUMENTATION_POLICY_FA.md)
 - [Open-source guide](../OPEN_SOURCE.md) · [Persian](../OPEN_SOURCE_FA.md)
 - [Contribution guide](../CONTRIBUTING.md) · [Persian](../CONTRIBUTING_FA.md)

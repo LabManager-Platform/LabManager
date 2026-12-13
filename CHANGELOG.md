@@ -4,6 +4,7 @@ All notable project changes are documented here. Each dated entry must have a se
 
 ## 2026-12-13
 
+- Prepared bilingual draft release notes for v0.2.0, including the English interface, real localized dashboard screenshots, security and supply-chain controls, verified CI evidence, and explicit release blockers and limitations. The notes remain unpublished pending manual Windows and repository-settings sign-off.
 - Completed repository-wide documentation parity: every tracked Markdown document now has a matching Persian/English counterpart, including security, operations, licensing, SBOM, contribution guidance, and GitHub templates. The automated checker now fails when any counterpart is missing and rejects dashboard screenshots whose locale-specific filename does not match the document language.
 - Added the complete Persian/English application interface: a language selector on the login and authenticated pages, persistent locale selection, RTL/LTR layout, translated navigation and validation, localized display statuses without changing stored values, and language-aware local-assistant instructions. Regression tests cover the supported locales and language-switching behavior.
 - Established a bilingual documentation governance policy covering product behavior, architecture, security, operations, dependencies, and project planning.
