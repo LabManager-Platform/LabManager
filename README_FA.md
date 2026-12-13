@@ -64,6 +64,8 @@ powershell -ExecutionPolicy Bypass -File scripts/remove_backup_task.ps1
 
 در macOS و Linux می‌توان دستور `python -m scripts.backup_database --keep 7` را با زمان‌بند سیستم اجرا کرد.
 
+برای چک‌لیست نصب، اجرای آزمایشی وظیفهٔ Windows، تمرین بازیابی و نگهداری جداگانهٔ کلید نشست، [راهنمای عملیاتی Windows](docs/WINDOWS_OPERATIONS_FA.md) را ببین.
+
 ## راه‌اندازی دستیار هوشمند
 
 دستیار از مدل زبانی Ollama روی همان دستگاه استفاده می‌کند و پرسش یا اطلاعات آزمایشگاه را به سرویس هوش مصنوعی بیرونی نمی‌فرستد. Ollama را نصب کن، سپس مدل پیش‌فرض را دریافت کن:
