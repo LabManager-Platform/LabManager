@@ -105,6 +105,10 @@ class LabManagerTests(unittest.TestCase):
         self.assertIn("object-src 'none'", csp)
         self.assertIn("frame-ancestors 'none'", csp)
         self.assertIn("script-src 'self'", csp)
+        self.assertEqual(
+            len(self.client.get("/").headers.getlist("Content-Security-Policy")),
+            1,
+        )
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
