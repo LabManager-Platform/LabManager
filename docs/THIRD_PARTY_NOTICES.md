@@ -8,7 +8,7 @@ LabManager's original code and project-authored documentation are licensed under
 
 ## Python runtime dependencies
 
-The direct runtime requirement is Flask. Its resolved transitive dependencies must also be considered. The latest inspected CI inventory for this repository contained seven installed packages. The table below records the exact versions and license identifiers reported by the reviewed inventory:
+The runtime dependency set is explicitly pinned in `requirements.txt`: Flask 3.1.3 and six transitive packages. The latest inspected CI inventory for this repository contained the same seven installed packages. Exact version pins stabilize dependency resolution, but package artifact hashes are not currently pinned. The table below records the exact versions and license identifiers reported by the reviewed inventory:
 
 | Component | Reviewed version | License reported by inventory | Upstream source |
 |---|---:|---|---|
