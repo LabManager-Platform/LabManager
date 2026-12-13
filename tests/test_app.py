@@ -648,7 +648,7 @@ class LabManagerTests(unittest.TestCase):
         token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
         switched = self.client.post(
             "/language/en",
-            data={"_csrf_token": token, "next": "/"},
+            data={"_csrf_token": token, "return_to": "dashboard"},
         )
         self.assertEqual(switched.status_code, 302)
         english = self.client.get("/")
@@ -673,7 +673,7 @@ class LabManagerTests(unittest.TestCase):
         self.assertIn(b"Laboratory dashboard", self.client.get("/").data)
 
     def test_language_switch_requires_csrf_and_rejects_external_redirect(self):
-        response = self.client.post("/language/en", data={"next": "//example.com"})
+        response = self.client.post("/language/en", data={"return_to": "//example.com"})
         self.assertEqual(response.status_code, 400)
 
         import re
@@ -681,14 +681,14 @@ class LabManagerTests(unittest.TestCase):
         token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
         response = self.client.post(
             "/language/en",
-            data={"_csrf_token": token, "next": "//example.com"},
+            data={"_csrf_token": token, "return_to": "//example.com"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/")
 
         response = self.client.post(
             "/language/en",
-            data={"_csrf_token": token, "next": "/\\\\example.com"},
+            data={"_csrf_token": token, "return_to": "/\\\\example.com"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/")
@@ -699,7 +699,7 @@ class LabManagerTests(unittest.TestCase):
         token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
         response = self.client.post(
             "/language/fr",
-            data={"_csrf_token": token, "next": "/"},
+            data={"_csrf_token": token, "return_to": "dashboard"},
         )
         self.assertEqual(response.status_code, 404)
 
