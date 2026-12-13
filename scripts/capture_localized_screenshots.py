@@ -82,7 +82,10 @@ def capture() -> None:
         page.locator('input[name="password"]').press("Enter")
         page.wait_for_url(f"{BASE_URL}/")
         page.wait_for_load_state("networkidle")
+        # Consume the one-time sign-in flash, then capture the clean dashboard state.
+        page.reload(wait_until="networkidle")
 
+        assert page.locator(".flash-list").count() == 0
         assert page.locator("html").get_attribute("lang") == "en"
         assert page.locator("html").get_attribute("dir") == "ltr"
         assert page.locator("h1").inner_text() == "Laboratory dashboard"
