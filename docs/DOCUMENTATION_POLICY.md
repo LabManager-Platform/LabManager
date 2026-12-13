@@ -18,6 +18,8 @@ LabManager is a bilingual project. English and Persian documentation are maintai
 6. Commands, environment variables, file paths, version numbers, security settings, defaults, and limitations must match exactly across languages.
 7. Do not claim a test, deployment, backup, restore, security review, or repository setting succeeded unless there is verifiable evidence.
 8. Update links and the documentation index whenever documents are added, renamed, or removed.
+9. Screenshots are localized documentation assets: English documents may embed only screenshots captured with the English UI selected; Persian documents may embed only screenshots captured with the Persian UI selected. Never reuse one language's screenshot in the other language's section, and never fake a localized screenshot by placing translated text over an image. If a correctly localized capture is not available, omit the image until the application can be captured in that language.
+10. Store paired screenshots with explicit locale names (for example, docs/screenshots/dashboard-en.png and docs/screenshots/dashboard-fa.png) and update both language documents when a screenshot illustrates a shared feature.
 
 ## Pull-request checklist
 
@@ -27,6 +29,7 @@ LabManager is a bilingual project. English and Persian documentation are maintai
 - [ ] Both changelogs updated with the same date and equivalent scope.
 - [ ] Roadmaps updated if project status or planned work changed.
 - [ ] Commands, versions, configuration, limitations, and links cross-checked.
+- [ ] Every embedded screenshot matches the language of its document and was captured from the actual application UI.
 - [ ] Automated bilingual documentation check passes.
 
 ## Automation and limits
