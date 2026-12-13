@@ -1,5 +1,7 @@
 # بازبینی مجوز وابستگی‌های Python
 
+[English version](DEPENDENCY_LICENSE_REVIEW.md)
+
 **تاریخ بازبینی:** ۱۳ دسامبر ۲۰۲۶
 
 هفت وابستگی runtime در requirements.in با نسخهٔ دقیق تعریف شده‌اند. فایل requirements-lock.txt نسخه‌ها و هش‌های SHA-256 مجاز را نگهداری می‌کند و CI نصب را با گزینهٔ --require-hashes انجام می‌دهد.
