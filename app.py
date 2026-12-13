@@ -16,6 +16,7 @@ import time
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 
 from lab_agent import AgentUnavailable, answer_question
+from translations import translate
 from werkzeug.security import check_password_hash, generate_password_hash
 from scripts.db_utils import instance_lock
 from scripts.validators import (
@@ -130,12 +131,36 @@ def generate_csrf_token():
     return token
 
 
+@app.before_request
+def load_locale():
+    locale = session.get("locale", "fa")
+    g.locale = locale if locale in {"fa", "en"} else "fa"
+
+
+def tr(message):
+    return translate(message, getattr(g, "locale", "fa"))
+
+
 @app.context_processor
 def inject_csrf_token():
     return {
         "csrf_token": generate_csrf_token,
         "current_user": getattr(g, "user", None),
+        "locale": getattr(g, "locale", "fa"),
+        "direction": "rtl" if getattr(g, "locale", "fa") == "fa" else "ltr",
+        "t": tr,
     }
+
+
+@app.route("/language/<locale>", methods=["POST"])
+def set_language(locale):
+    if locale not in {"fa", "en"}:
+        abort(404)
+    session["locale"] = locale
+    target = request.form.get("next", "")
+    if not target.startswith("/") or target.startswith("//") or urlparse(target).netloc:
+        target = url_for("dashboard") if session.get("user_id") else url_for("login")
+    return redirect(target)
 
 
 def record_audit_event(db, event_type, entity_type=None, entity_id=None, actor_id=None):
@@ -205,11 +230,13 @@ def login():
                 record_audit_event(
                     db, "login_success", "user", user["id"], actor_id=user["id"]
                 )
+            selected_locale = g.locale
             session.clear()
+            session["locale"] = selected_locale
             session.permanent = True
             session["user_id"] = user["id"]
             session["session_version"] = user["session_version"]
-            flash("با موفقیت وارد شدی.", "success")
+            flash(tr("با موفقیت وارد شدی."), "success")
             return redirect(url_for("dashboard"))
 
         if valid_username(username):
@@ -231,7 +258,7 @@ def login():
                     (username, count, started),
                 )
                 record_audit_event(db, "login_failure")
-        flash("نام کاربری یا گذرواژه نادرست است؛ در صورت تکرار تلاش ناموفق، ورود برای مدتی محدود می‌شود.", "error")
+        flash(tr("نام کاربری یا گذرواژه نادرست است؛ در صورت تکرار تلاش ناموفق، ورود برای مدتی محدود می‌شود."), "error")
     return render_template("login.html")
 
 
@@ -239,8 +266,10 @@ def login():
 def logout():
     with get_db() as db:
         record_audit_event(db, "logout", "user", session.get("user_id"))
+    selected_locale = g.locale
     session.clear()
-    flash("از حساب خارج شدی.", "success")
+    session["locale"] = selected_locale
+    flash(tr("از حساب خارج شدی."), "success")
     return redirect(url_for("login"))
 
 
@@ -251,11 +280,11 @@ def account_password():
         new_password = request.form.get("new_password") or ""
         confirm_password = request.form.get("confirm_password") or ""
         if not check_password_hash(g.user["password_hash"], current_password):
-            flash("گذرواژهٔ فعلی درست نیست.", "error")
+            flash(tr("گذرواژهٔ فعلی درست نیست."), "error")
         elif not valid_password(new_password):
-            flash("گذرواژهٔ جدید باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+            flash(tr("گذرواژهٔ جدید باید بین ۱۲ تا ۱۲۸ نویسه باشد."), "error")
         elif new_password != confirm_password:
-            flash("تکرار گذرواژه با گذرواژهٔ جدید یکسان نیست.", "error")
+            flash(tr("تکرار گذرواژه با گذرواژهٔ جدید یکسان نیست."), "error")
         else:
             with get_db() as db:
                 db.execute(
@@ -264,8 +293,10 @@ def account_password():
                     (generate_password_hash(new_password), g.user["id"]),
                 )
                 record_audit_event(db, "password_changed", "user", g.user["id"])
+            selected_locale = g.locale
             session.clear()
-            flash("گذرواژه تغییر کرد؛ دوباره وارد شو.", "success")
+            session["locale"] = selected_locale
+            flash(tr("گذرواژه تغییر کرد؛ دوباره وارد شو."), "success")
             return redirect(url_for("login"))
     return render_template("account_password.html")
 
@@ -277,11 +308,11 @@ def users():
         password = request.form.get("password") or ""
         role = request.form.get("role") or ""
         if not valid_username(username):
-            flash("نام کاربری باید ۳ تا ۳۲ نویسه و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.", "error")
+            flash(tr("نام کاربری باید ۳ تا ۳۲ نویسه و فقط شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد."), "error")
         elif not valid_password(password):
-            flash("گذرواژه باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+            flash(tr("گذرواژه باید بین ۱۲ تا ۱۲۸ نویسه باشد."), "error")
         elif role not in {"admin", "technician", "viewer"}:
-            flash("نقش انتخاب‌شده معتبر نیست.", "error")
+            flash(tr("نقش انتخاب‌شده معتبر نیست."), "error")
         else:
             try:
                 with get_db() as db:
@@ -296,10 +327,10 @@ def users():
                         ),
                     )
                     record_audit_event(db, "user_created", "user", cursor.lastrowid)
-                flash("حساب کاربری ایجاد شد.", "success")
+                flash(tr("حساب کاربری ایجاد شد."), "success")
                 return redirect(url_for("users"))
             except sqlite3.IntegrityError:
-                flash("این نام کاربری قبلاً ثبت شده است.", "error")
+                flash(tr("این نام کاربری قبلاً ثبت شده است."), "error")
     rows = get_db().execute(
         "SELECT id, username, role, is_active, must_change_password, created_at FROM users ORDER BY id"
     ).fetchall()
@@ -321,7 +352,7 @@ def audit_log():
 def reset_user_password(user_id):
     temporary_password = request.form.get("temporary_password") or ""
     if not valid_password(temporary_password):
-        flash("گذرواژهٔ موقت باید بین ۱۲ تا ۱۲۸ نویسه باشد.", "error")
+        flash(tr("گذرواژهٔ موقت باید بین ۱۲ تا ۱۲۸ نویسه باشد."), "error")
         return redirect(url_for("users"))
     with get_db() as db:
         target = db.execute(
@@ -335,7 +366,7 @@ def reset_user_password(user_id):
             (generate_password_hash(temporary_password), user_id),
         )
         record_audit_event(db, "password_reset_by_admin", "user", user_id)
-    flash("گذرواژهٔ موقت تنظیم شد؛ کاربر در ورود بعدی باید آن را تغییر دهد.", "success")
+    flash(tr("گذرواژهٔ موقت تنظیم شد؛ کاربر در ورود بعدی باید آن را تغییر دهد."), "success")
     return redirect(url_for("users"))
 
 
@@ -344,7 +375,7 @@ def update_user(user_id):
     role = request.form.get("role") or ""
     is_active_value = request.form.get("is_active") or ""
     if role not in {"admin", "technician", "viewer"} or is_active_value not in {"0", "1"}:
-        abort(400, description="نقش یا وضعیت حساب معتبر نیست.")
+        abort(400, description=tr("نقش یا وضعیت حساب معتبر نیست."))
     is_active = int(is_active_value)
     with get_db() as db:
         target = db.execute(
@@ -353,7 +384,7 @@ def update_user(user_id):
         if target is None:
             abort(404)
         if user_id == g.user["id"] and (role != "admin" or not is_active):
-            flash("برای جلوگیری از قفل‌شدن سامانه، نمی‌توانی نقش یا وضعیت حساب مدیر خودت را تغییر بدهی.", "error")
+            flash(tr("برای جلوگیری از قفل‌شدن سامانه، نمی‌توانی نقش یا وضعیت حساب مدیر خودت را تغییر بدهی."), "error")
             return redirect(url_for("users"))
         if target["role"] == "admin" and target["is_active"] and (
             role != "admin" or not is_active
@@ -363,14 +394,14 @@ def update_user(user_id):
                 (user_id,),
             ).fetchone()[0]
             if other_admins == 0:
-                flash("حداقل یک حساب مدیر فعال باید باقی بماند.", "error")
+                flash(tr("حداقل یک حساب مدیر فعال باید باقی بماند."), "error")
                 return redirect(url_for("users"))
         db.execute(
             "UPDATE users SET role = ?, is_active = ? WHERE id = ?",
             (role, is_active, user_id),
         )
         record_audit_event(db, "user_updated", "user", user_id)
-    flash("نقش و وضعیت حساب به‌روزرسانی شد.", "success")
+    flash(tr("نقش و وضعیت حساب به‌روزرسانی شد."), "success")
     return redirect(url_for("users"))
 
 
@@ -390,18 +421,18 @@ def enforce_local_only_access():
     remote_addr = request.remote_addr or ""
     try:
         if not ipaddress.ip_address(remote_addr).is_loopback:
-            abort(403, description="دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است.")
+            abort(403, description=tr("دسترسی شبکه‌ای غیرفعال است؛ برنامه فقط محلی است."))
     except ValueError:
-        abort(403, description="مبدأ درخواست معتبر نیست.")
+        abort(403, description=tr("مبدأ درخواست معتبر نیست."))
 
     hostname = (urlparse("//" + request.host).hostname or "").lower()
     if hostname not in {"localhost", "127.0.0.1", "::1"}:
-        abort(400, description="نام میزبان درخواست مجاز نیست.")
+        abort(400, description=tr("نام میزبان درخواست مجاز نیست."))
 
 
 @app.before_request
 def require_authenticated_user():
-    if request.endpoint in {"login", "health", "static"}:
+    if request.endpoint in {"login", "health", "static", "set_language"}:
         return
     user_id = session.get("user_id")
     if not user_id:
@@ -421,13 +452,13 @@ def require_authenticated_user():
     if user["must_change_password"] and request.endpoint not in {"account_password", "logout"}:
         return redirect(url_for("account_password"))
     if request.endpoint in {"users", "update_user", "reset_user_password", "audit_log"} and user["role"] != "admin":
-        abort(403, description="مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است.")
+        abort(403, description=tr("مدیریت حساب‌ها فقط برای مدیر سامانه مجاز است."))
     if (
         request.method == "POST"
         and request.endpoint in {"patients", "samples", "results"}
         and user["role"] not in {"admin", "technician"}
     ):
-        abort(403, description="نقش شما اجازهٔ ثبت یا تغییر اطلاعات را ندارد.")
+        abort(403, description=tr("نقش شما اجازهٔ ثبت یا تغییر اطلاعات را ندارد."))
 
 
 @app.before_request
@@ -438,7 +469,7 @@ def protect_post_requests():
         if not expected_token or not submitted_token or not hmac.compare_digest(
             expected_token, submitted_token
         ):
-            abort(400, description="درخواست نامعتبر است؛ صفحه را تازه‌سازی و دوباره تلاش کن.")
+            abort(400, description=tr("درخواست نامعتبر است؛ صفحه را تازه‌سازی و دوباره تلاش کن."))
 
 
 @app.after_request
@@ -504,13 +535,10 @@ def assistant():
     if request.method == "POST":
         question = request.form.get("question", "").strip()
         try:
-            answer = answer_question(get_db(), question)
+            answer = answer_question(get_db(), question, language=g.locale)
         except AgentUnavailable as error:
             app.logger.warning("Local assistant unavailable")
-            answer = (
-                "مدل محلی در دسترس نیست. Ollama را اجرا و مدل تنظیم‌شده را "
-                "دانلود کن؛ راه‌اندازی در README توضیح داده شده است."
-            )
+            answer = tr("مدل محلی در دسترس نیست. Ollama را اجرا و مدل تنظیم‌شده را دانلود کن؛ راه‌اندازی در README توضیح داده شده است.")
             agent_error = True
     return render_template(
         "assistant.html", question=question, answer=answer, agent_error=agent_error
@@ -683,20 +711,20 @@ def patients():
         code = clean_text(request.form.get("patient_code"), 50)
         name = clean_text(request.form.get("full_name"), 120)
         if not code or not name:
-            flash("کد مراجع و نام معتبر وارد کن (حداکثر ۵۰ و ۱۲۰ نویسه).", "error")
+            flash(tr("کد مراجع و نام معتبر وارد کن (حداکثر ۵۰ و ۱۲۰ نویسه)."), "error")
         else:
             try:
                 with get_db() as db:
                     cursor = db.execute("INSERT INTO patients (patient_code, full_name, created_at) VALUES (?, ?, ?)",
                                         (code, name, date.today().isoformat()))
                     record_audit_event(db, "patient_created", "patient", cursor.lastrowid)
-                flash("مراجع با موفقیت ثبت شد.", "success")
+                flash(tr("مراجع با موفقیت ثبت شد."), "success")
                 return redirect(url_for("patients"))
             except sqlite3.IntegrityError:
-                flash("این کد قبلاً ثبت شده است؛ یک کد دیگر وارد کن.", "error")
+                flash(tr("این کد قبلاً ثبت شده است؛ یک کد دیگر وارد کن."), "error")
     query = request.args.get("q", "").strip()
     if len(query) > 100 or chr(0) in query:
-        abort(400, description="عبارت جست‌وجو معتبر نیست.")
+        abort(400, description=tr("عبارت جست‌وجو معتبر نیست."))
     with get_db() as db:
         if query:
             rows = db.execute("SELECT * FROM patients WHERE patient_code LIKE ? OR full_name LIKE ? ORDER BY id DESC",
@@ -719,17 +747,17 @@ def samples():
         except ValueError:
             patient_id = None
         if not all([code, patient_id, sample_type]) or not valid_iso_date(collected) or status not in {"دریافت‌شده", "در حال انجام", "تکمیل‌شده"}:
-            flash("کد، مراجع، نوع نمونه، تاریخ یا وضعیت واردشده معتبر نیست.", "error")
+            flash(tr("کد، مراجع، نوع نمونه، تاریخ یا وضعیت واردشده معتبر نیست."), "error")
         else:
             try:
                 with get_db() as db:
                     cursor = db.execute("INSERT INTO samples (sample_code, patient_id, sample_type, collected_at, status) VALUES (?, ?, ?, ?, ?)",
                                         (code, patient_id, sample_type, collected, status))
                     record_audit_event(db, "sample_created", "sample", cursor.lastrowid)
-                flash("نمونه با موفقیت ثبت شد.", "success")
+                flash(tr("نمونه با موفقیت ثبت شد."), "success")
                 return redirect(url_for("samples"))
             except sqlite3.IntegrityError:
-                flash("کد نمونه تکراری است یا مراجع انتخاب‌شده معتبر نیست.", "error")
+                flash(tr("کد نمونه تکراری است یا مراجع انتخاب‌شده معتبر نیست."), "error")
     with get_db() as db:
         people = db.execute("SELECT * FROM patients ORDER BY full_name").fetchall()
         rows = db.execute("""
@@ -765,11 +793,11 @@ def results():
             return redirect(url_for("results"))
         except ValueError as error:
             if str(error) == "range":
-                flash("حد پایین محدودهٔ مرجع نباید از حد بالاتر بیشتر باشد.", "error")
+                flash(tr("حد پایین محدودهٔ مرجع نباید از حد بالاتر بیشتر باشد."), "error")
             else:
-                flash("اطلاعات نتیجه را بررسی کن و مقدار عددی معتبر وارد کن.", "error")
+                flash(tr("اطلاعات نتیجه را بررسی کن و مقدار عددی معتبر وارد کن."), "error")
         except sqlite3.IntegrityError:
-            flash("نمونهٔ انتخاب‌شده معتبر نیست.", "error")
+            flash(tr("نمونهٔ انتخاب‌شده معتبر نیست."), "error")
     with get_db() as db:
         sample_list = db.execute("""
             SELECT s.id, s.sample_code, p.full_name
@@ -782,6 +810,24 @@ def results():
         """).fetchall()
     return render_template("results.html", results=rows, samples=sample_list,
                            result_status=result_status)
+
+
+@app.errorhandler(400)
+def bad_request(error):
+    message = getattr(error, "description", None) or tr("درخواست قابل پردازش نیست.")
+    return render_template("error.html", error_title=tr("درخواست قابل پردازش نیست."), error_message=message), 400
+
+
+@app.errorhandler(403)
+def forbidden(error):
+    message = getattr(error, "description", None) or tr("دسترسی مجاز نیست.")
+    return render_template("error.html", error_title=tr("دسترسی مجاز نیست."), error_message=message), 403
+
+
+@app.errorhandler(404)
+def not_found(error):
+    message = getattr(error, "description", None) or tr("درخواست پیدا نشد.")
+    return render_template("error.html", error_title=tr("درخواست پیدا نشد."), error_message=message), 404
 
 
 @app.errorhandler(500)
