@@ -1,175 +1,163 @@
 # LabManager
 
-> **Project status:** v0.2.0 security foundation; educational portfolio project under active development.
+> **An educational laboratory-management application and software-engineering portfolio project.**  
+> Built with Python, Flask, and SQLite, with a Persian right-to-left interface and an optional local AI assistant.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
 
-**English | [فارسی](#فارسی) | [راهنمای فارسی کامل](README_FA.md)**
-
-## English
-
-LabManager is a small educational laboratory-management demo with a Persian right-to-left interface, built with Python, Flask, and SQLite.
-
-### Preview
+**English** · [فارسی](README_FA.md) · [Open-source guide](OPEN_SOURCE.md)
 
 ![LabManager Persian RTL dashboard](https://github.com/user-attachments/assets/5b3906cc-8c47-41a6-a1d1-cdc3419b7d65)
 
-### Features
+## Overview
 
-- Dashboard with counts and recent results
-- Local authentication, role-based permissions, privacy-minimal audit log, and rotating structured operational logs
-- Patient and sample registration
-- Lab result entry with reference-range status
-- Persian AI assistant powered by a local Ollama model, with read-only lab data tools
-- SQLite storage created automatically on first run
-- Fictional starter records for exploring the app
+LabManager is a local-first demonstration of a laboratory workflow. It brings together basic record management, sample tracking, result entry, role-based access, audit events, database recovery, and an optional AI assistant that runs through Ollama on the same machine.
 
-### Quick start on Windows
+The project demonstrates application architecture, security-conscious development, testing, and documentation. It includes fictional starter records so you can explore the workflow without using real personal or clinical information.
 
-1. Install Python 3 and extract the ZIP.
-2. Double-click <code>run.bat</code>. It creates the virtual environment if needed, installs dependencies, and prompts you to create the first administrator account when no account exists.
-3. Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+## Features
 
-Keep the command window open while using the app. Press <code>Ctrl+C</code> there to stop it.
+- **Dashboard:** overview counts and recent laboratory results.
+- **Record management:** register fictional patients and laboratory samples.
+- **Result entry:** record test results and display status against configured reference ranges.
+- **Access control:** local login and three roles — administrator, technician, and read-only viewer.
+- **Security controls:** password hashing, CSRF protection, session controls, login throttling, request validation, and privacy-minimal audit events.
+- **Operational logging:** structured, rotating logs designed to avoid recording request bodies, query strings, or laboratory values.
+- **Database resilience:** SQLite initialization, integrity-checked backups, and guarded restore with a pre-restore safety copy.
+- **Optional local AI:** a Persian-language assistant using Ollama and narrowly scoped, read-only laboratory tools.
 
-To start it from PowerShell instead:
+## Quick start
 
-~~~powershell
+### Windows
+
+1. Install Python 3.
+2. Download or clone this repository and extract it if you downloaded a ZIP archive.
+3. Run `run.bat`.
+4. On first launch, follow the terminal prompt to create the initial administrator account.
+5. Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
+
+Keep the terminal window open while using the application. Press `Ctrl+C` in that window to stop it. The first run creates a virtual environment and installs the required Python packages, so an internet connection is needed during initial setup.
+
+### Manual setup
+
+From the repository root:
+
+```powershell
 py -3 -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
 .venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
-~~~
+```
 
-On macOS or Linux, use <code>python3 -m venv .venv</code>, then <code>.venv/bin/python -m pip install -r requirements.txt</code>, <code>.venv/bin/python -m scripts.create_admin --if-needed</code>, and <code>.venv/bin/python app.py</code>.
+On macOS or Linux:
 
-### Local accounts and roles
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m scripts.create_admin --if-needed
+.venv/bin/python app.py
+```
 
-The first launch creates no default credentials. The Windows launcher prompts you to create the first administrator account; on other platforms run `python -m scripts.create_admin` before starting the app. Passwords are stored as password hashes, not plaintext.
+Then visit [http://127.0.0.1:5000](http://127.0.0.1:5000). The application is configured for loopback access only.
 
-The login endpoint limits repeated failures to five attempts per username in a 15-minute window. Administrators can create accounts with one of three roles: **admin** (full access and account management), **technician** (view and enter laboratory records), and **viewer** (read-only access). Every user can change their own password. New and reset accounts must replace their temporary password before using the app. Sessions expire after 30 minutes of inactivity, and password resets revoke existing sessions. The app remains loopback-only; authentication does not make public or network deployment safe.
+## Accounts and roles
 
-### Database backup and restore
+LabManager does not ship with default credentials. Create the first administrator during the Windows launcher flow or by running the account-creation command above.
 
-Create a consistent, integrity-checked backup with:
+| Role | Permissions |
+| --- | --- |
+| **Administrator** | Full application access and account management |
+| **Technician** | View and enter laboratory records |
+| **Viewer** | Read-only access |
 
-~~~powershell
-.venv/Scripts/python.exe -m scripts.backup_database
-~~~
+Passwords are stored as hashes. Repeated failed login attempts are throttled per username. Sessions expire after 30 minutes of inactivity; password resets revoke existing sessions. New or reset accounts must replace their temporary password before accessing the rest of the application.
 
-Stop LabManager before restoring. Restore validates the backup, creates a pre-restore safety copy automatically, then replaces the database:
+## Optional local AI assistant
 
-~~~powershell
-.venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
-~~~
+The assistant can connect to an Ollama service running on the same computer. Install Ollama, then download the default model:
 
-Backups are stored under the ignored `backups/` directory by default. The newest seven routine snapshots and five pre-restore safety copies are retained. Keep backup files in a secure location; they contain the database records. Restore only backups you trust.
-
-To install a daily Windows backup task (02:00, while your user is logged on), run `powershell -ExecutionPolicy Bypass -File scripts/install_backup_task.ps1`. Remove it with `scripts/remove_backup_task.ps1`. On macOS/Linux, schedule `python -m scripts.backup_database --keep 7` with the operating system scheduler.
-
-For a Windows Task Scheduler verification checklist, restore rehearsal, and separate session-key backup guidance, see [Windows operations (Persian)](docs/WINDOWS_OPERATIONS_FA.md).
-
-### Local AI assistant
-
-The assistant uses Ollama on the same machine; it does not send questions or lab data to an external AI service. Install Ollama, then download the default model and start the Ollama service:
-
-~~~sh
+```bash
 ollama pull qwen2.5:7b
-~~~
+```
 
-Ollama normally starts its local service automatically. If needed, start it with <code>ollama serve</code> in a separate terminal, then run LabManager. The assistant uses <code>http://127.0.0.1:11434</code> and the <code>qwen2.5:7b</code> model by default. Override these with <code>LABMANAGER_OLLAMA_URL</code> (loopback only) and <code>LABMANAGER_OLLAMA_MODEL</code>. Questions are answered by a language model that can call narrowly scoped, read-only tools for lab statistics, pending samples, out-of-range results, and lookups. The assistant cannot change records and is not for clinical decisions. The app itself remains usable when Ollama is unavailable; assistant requests show an availability error.
+Ollama usually starts its local service automatically. If it is not running, start it in a separate terminal with `ollama serve`. LabManager uses these defaults:
 
-### Run tests
+- Ollama URL: `http://127.0.0.1:11434`
+- Model: `qwen2.5:7b`
 
-After installing the requirements, run the automated checks with:
+You can override them with `LABMANAGER_OLLAMA_URL` (loopback addresses only) and `LABMANAGER_OLLAMA_MODEL`. The assistant's tools are read-only and limited to selected laboratory summaries and lookups. It cannot modify records and must not be used for diagnosis or clinical decisions. The core application remains usable when Ollama is unavailable.
 
-~~~powershell
+## Backups and restore
+
+Create an integrity-checked database backup:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.backup_database
+```
+
+Before restoring, stop LabManager. Then provide the backup file path:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
+```
+
+Restore validates the backup and creates a safety copy of the current database before replacing it. By default, routine backups are stored in the ignored `backups/` directory; the newest seven routine snapshots and five pre-restore safety copies are retained. Backup files contain database records and must be protected accordingly.
+
+To install the daily Windows backup task (02:00, while the current user is logged on):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/install_backup_task.ps1
+```
+
+Remove it with `scripts/remove_backup_task.ps1`. See the [Windows operations checklist](docs/WINDOWS_OPERATIONS_FA.md) for task verification, restore rehearsal, and separate session-key backup guidance.
+
+## Configuration and data location
+
+- Default database: `instance/labmanager.sqlite3`.
+- Set `LABMANAGER_INSTANCE_DIR` to move the application data directory. The database, backups, restore workflow, process lock, and persistent session key use this configured location.
+- If `LABMANAGER_SECRET_KEY` is not set, LabManager generates a random key and stores it in the instance directory (by default, `instance/secret_key`) for reuse across restarts.
+- Keep the instance directory private. Never commit or share the session key, database, or backup files.
+
+## Run tests
+
+Install the requirements, then run:
+
+```powershell
 .venv/Scripts/python.exe -m unittest discover -s tests -v
-~~~
+```
 
-GitHub Actions runs the same test suite on pushes and pull requests.
+GitHub Actions runs the automated test suite for pushes and pull requests.
 
-### Data and configuration
+## Security and intended use
 
-- The default SQLite path is <code>instance/labmanager.sqlite3</code>. Set <code>LABMANAGER_INSTANCE_DIR</code> to use another data directory; the app, backup, restore, and process lock share that location.
-- The app listens only on <code>127.0.0.1</code> and is intended for local learning and portfolio demos.
-- <code>LABMANAGER_SECRET_KEY</code> is optional. If unset, LabManager generates a random key once and stores it in <code>instance/secret_key</code> (or the configured instance directory) for reuse across restarts. Keep the instance directory private and include the key in secure backups; never commit or share it.
+> **Important:** LabManager is a local educational and portfolio project, not a validated laboratory information system.
 
-### Note
+- Use fictional/demo records only. Do not enter real patient, personal, or clinical data.
+- The server binds to `127.0.0.1`; do not expose it to a LAN, reverse proxy, tunnel, or the public internet.
+- Authentication and security controls do not make network or production deployment safe.
+- The application is not validated, certified, or intended for clinical decisions, regulated laboratory operations, or production use.
+- Automated tests and security controls are not a substitute for independent security, privacy, or regulatory assessment.
 
-This is a portfolio and learning project. Use the included fictional records; the app is not intended for real patient data or clinical decisions.
+## Project documentation
 
-**License:** LabManager is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the license notice and disclaimer requirements.
+| Document | Description |
+| --- | --- |
+| [Roadmap](ROADMAP.md) · [Persian roadmap](ROADMAP_FA.md) | Planned work and project direction |
+| [Security policy](SECURITY.md) | How to report a security vulnerability |
+| [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security review](docs/SECURITY_REVIEW_FA.md) | Security findings and review notes |
+| [Security implementation](docs/SECURITY_IMPLEMENTATION_FA.md) | Implemented security controls |
+| [Contributing](CONTRIBUTING.md) | Contribution workflow and expectations |
+| [Open-source guide](OPEN_SOURCE.md) · [راهنمای فارسی](OPEN_SOURCE_FA.md) | License, governance, and community guidance |
+| [License policy](LICENSE_POLICY.md) | Project and dependency licensing |
+| [Third-party notices](docs/THIRD_PARTY_NOTICES.md) | Third-party license notices |
+| [Dependency license review](docs/DEPENDENCY_LICENSE_REVIEW.md) | Dependency license inventory and review |
+| [Windows operations](docs/WINDOWS_OPERATIONS_FA.md) | Backup, restore, and Windows operations |
 
-Security review, licensing, and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [License policy](LICENSE_POLICY.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md). · [Open-source project guide](OPEN_SOURCE.md).
+## License
 
-### Roadmap
-
-Planned improvements are tracked in [ROADMAP.md](ROADMAP.md); the Persian version is [ROADMAP_FA.md](ROADMAP_FA.md).
+The LabManager project is released under the [MIT License](LICENSE). Third-party dependencies, Ollama, and model weights are governed by their own licenses; see the [license policy](LICENSE_POLICY.md) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
 ---
 
-## فارسی
-
-> **وضعیت پروژه:** زیرساخت امنیتی نسخهٔ 0.2.0؛ پروژهٔ آموزشی و پورتفولیو در حال توسعه.
-
-### معرفی
-
-LabManager نمونه‌ای آموزشی برای ثبت مراجعان، نمونه‌های آزمایشگاهی و نتایج است. برنامه با Python، Flask و SQLite ساخته شده و رابط فارسی آن راست‌به‌چپ است.
-
-![پیشخوان فارسی LabManager](https://github.com/user-attachments/assets/5b3906cc-8c47-41a6-a1d1-cdc3419b7d65)
-
-### امکانات
-
-- داشبورد برای نمایش آمار و آخرین نتایج
-- ثبت مراجعان و نمونه‌های آزمایشگاهی
-- ثبت نتایج آزمایش و نمایش وضعیت بر اساس محدودهٔ مرجع
-- ساخت خودکار پایگاه دادهٔ SQLite در اولین اجرا
-- چند دادهٔ کاملاً آزمایشی برای آشنایی با برنامه
-
-### شروع سریع در ویندوز
-
-1. Python 3 را نصب و فایل ZIP را استخراج کنید.
-2. روی <code>run.bat</code> دوبار کلیک کنید. در اجرای نخست، برنامه محیط مجازی را می‌سازد و Flask را نصب می‌کند؛ برای این مرحله اینترنت لازم است.
-3. نشانی [http://127.0.0.1:5000](http://127.0.0.1:5000) را در مرورگر باز کنید.
-
-هنگام استفاده از برنامه، پنجرهٔ فرمان را باز نگه دارید. برای بستن برنامه، <code>Ctrl+C</code> را در همان پنجره بزنید.
-
-برای اجرای دستی از PowerShell:
-
-~~~powershell
-py -3 -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-.venv/Scripts/python.exe app.py
-~~~
-
-در macOS و Linux از <code>python3 -m venv .venv</code>، سپس <code>.venv/bin/python -m pip install -r requirements.txt</code> و <code>.venv/bin/python app.py</code> استفاده کنید.
-
-### اجرای آزمون‌ها
-
-پس از نصب وابستگی‌ها، آزمون‌های خودکار را با این دستور اجرا کنید:
-
-~~~powershell
-.venv/Scripts/python.exe -m unittest discover -s tests -v
-~~~
-
-GitHub Actions همین آزمون‌ها را پس از هر push و برای pull request اجرا می‌کند.
-
-### داده‌ها و تنظیمات
-
-- پایگاه دادهٔ SQLite در مسیر <code>instance/labmanager.sqlite3</code> ذخیره می‌شود.
-- برنامه فقط روی <code>127.0.0.1</code> گوش می‌دهد و برای یادگیری و نمونه‌کار محلی ساخته شده است.
-- متغیر محیطی <code>LABMANAGER_SECRET_KEY</code> اختیاری است. اگر تنظیم نشود، برنامه هنگام اجرا یک کلید تصادفی می‌سازد. برای ماندگاری نشست‌ها پس از راه‌اندازی مجدد، آن را در محیط سیستم تنظیم کنید؛ مقدار کلید را در GitHub قرار ندهید.
-
-### نکته
-
-جهت نوشتار بر اساس زبان تنظیم شده است: متن و مقادیر فنی انگلیسی چپ‌به‌راست (LTR) هستند و رابط فارسی راست‌به‌چپ (RTL) نمایش داده می‌شود. جهت فیلدهای ترکیبی در صورت مناسب بودن، خودکار تشخیص داده می‌شود.
-
-این پروژه برای یادگیری و نمونه‌کار است. از داده‌های آزمایشی همراه برنامه استفاده کنید؛ برنامه برای اطلاعات واقعی بیماران یا کاربرد بالینی طراحی نشده است.
-
-برای راهنمای کامل‌تر نصب و اجرا، [README_FA.md](README_FA.md) را ببینید.
-
-
-
-> **Security boundary:** Local authentication, role checks, CSRF protection, audit events, and backup/restore controls are implemented. The app remains loopback-only; do not expose it through a reverse proxy, tunnel, LAN, or the public internet. Production deployment, Windows operational recovery, and independent security/privacy assessments remain outstanding.
+[Read the complete Persian guide](README_FA.md).
