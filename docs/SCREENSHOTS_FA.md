@@ -22,8 +22,8 @@ Headless Chromium مراحل زیر را انجام می‌دهد:
 
 ## انتشار تصاویر در مخزن
 
-artifact را از اجرای موفق گردش‌کار **Localized UI Screenshots** دریافت و هر دو تصویر را
-بازبینی کن؛ سپس آن‌ها را با نام‌های دقیق زیر در این پوشه قرار بده:
+تصاویر فعلی از اجرای موفق گردش‌کار **Localized UI Screenshots** دریافت، بازبینی و با
+نام‌های دقیق زیر در این پوشه ثبت شده‌اند:
 
 - `docs/screenshots/dashboard-en.png`
 - `docs/screenshots/dashboard-fa.png`
