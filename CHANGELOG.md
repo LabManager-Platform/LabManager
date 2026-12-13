@@ -4,6 +4,7 @@ All notable project changes are documented here. Each dated entry must have a se
 
 ## 2026-12-13
 
+- Completed repository-wide documentation parity: every tracked Markdown document now has a matching Persian/English counterpart, including security, operations, licensing, SBOM, contribution guidance, and GitHub templates. The automated checker now fails when any counterpart is missing.
 - Added the complete Persian/English application interface: a language selector on the login and authenticated pages, persistent locale selection, RTL/LTR layout, translated navigation and validation, localized display statuses without changing stored values, and language-aware local-assistant instructions. Regression tests cover the supported locales and language-switching behavior.
 - Established a bilingual documentation governance policy covering product behavior, architecture, security, operations, dependencies, and project planning.
 - Added an automated pull-request check that verifies required Persian/English document pairs and requires both changelogs to be updated when functional or infrastructure files change.
