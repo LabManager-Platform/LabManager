@@ -1,5 +1,7 @@
 # LabManager Security Audit Report
 
+[Persian version](SECURITY_AUDIT_FA.md)
+
 **Review date:** 2026-12-13  
 **Reviewed baseline commit:** 391a86c4a7bec4b98494802dbf3e12daf93037f8  
 **Scope:** Flask application, authentication and authorization, SQLite, local Ollama assistant, runtime configuration, tests, GitHub Actions, branch rules, and repository documentation.
