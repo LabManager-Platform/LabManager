@@ -21,7 +21,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 - Three roles: administrator, technician, and read-only viewer
 - Administrator-only account management, password reset, and self-service password change
 - Forced password change for reset/new accounts; session invalidation after password changes/resets
-- Login throttling: five failed attempts per username in a 15-minute window
+- Login throttling: five failed attempts per username in a 15-minute window; expired attempt rows are pruned and unknown/throttled usernames use dummy-hash verification to reduce timing-based account enumeration
 - Role checks on administrative and write operations
 - Minimal audit events that avoid recording patient names, codes, result values, or passwords
 - Structured JSON request logs with rotation; request bodies, query strings, and user identities are excluded
