@@ -213,6 +213,44 @@ class LabManagerTests(unittest.TestCase):
         )[0][0]
         self.assertGreaterEqual(attempts, 5)
 
+    def test_expired_login_attempts_are_pruned_without_removing_active_windows(self):
+        now = int(self.app_module.time.time())
+        with sqlite3.connect(self.app_module.DATABASE) as db:
+            db.executemany(
+                "INSERT INTO login_attempts (username, attempts, window_started_at) "
+                "VALUES (?, ?, ?)",
+                [
+                    ("expired-user", 5, now - 901),
+                    ("active-user", 3, now - 120),
+                ],
+            )
+
+        anonymous = self.app_module.app.test_client()
+        response = self.login(anonymous, "fresh-user", "incorrect-password")
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            self.query(
+                "SELECT COUNT(*) FROM login_attempts WHERE username = ?",
+                ("expired-user",),
+            )[0][0],
+            0,
+        )
+        self.assertEqual(
+            self.query(
+                "SELECT attempts FROM login_attempts WHERE username = ?",
+                ("active-user",),
+            )[0][0],
+            3,
+        )
+        self.assertEqual(
+            self.query(
+                "SELECT attempts FROM login_attempts WHERE username = ?",
+                ("fresh-user",),
+            )[0][0],
+            1,
+        )
+
     def test_viewer_has_read_only_access(self):
         with self.app_module.app.app_context():
             db = self.app_module.get_db()
