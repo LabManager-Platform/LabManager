@@ -9,3 +9,4 @@ All notable project changes are documented here. Each dated entry must have a se
 - Documented the rule that user-facing behavior, limitations, configuration, installation steps, and security claims must remain aligned in both languages.
 - Extended the validator to discover and enforce every existing Markdown pair that follows the *_FA.md naming convention.
 - Added a strict screenshot-localization rule: English documentation uses English UI captures and Persian documentation uses Persian UI captures; the English README no longer embeds the Persian dashboard image.
+- Added a CI workflow that runs the actual Flask application with synthetic data, verifies English LTR and Persian RTL rendering in Chromium, and uploads separate localized dashboard screenshots as an artifact for review before publication.
