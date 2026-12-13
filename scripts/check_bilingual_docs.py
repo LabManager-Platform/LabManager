@@ -1,0 +1,108 @@
+"""Enforce core bilingual documentation and changelog discipline."""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_PAIRS = (
+    ("README.md", "README_FA.md"),
+    ("ROADMAP.md", "ROADMAP_FA.md"),
+    ("CHANGELOG.md", "CHANGELOG_FA.md"),
+    ("docs/DOCUMENTATION_POLICY.md", "docs/DOCUMENTATION_POLICY_FA.md"),
+)
+FUNCTIONAL_SUFFIXES = {
+    ".py", ".html", ".htm", ".js", ".css", ".bat", ".cmd", ".ps1",
+    ".yml", ".yaml", ".toml", ".ini", ".cfg", ".txt",
+}
+FUNCTIONAL_NAMES = {
+    "requirements.in", "requirements-lock.txt", "pyproject.toml",
+    "Pipfile", "Dockerfile", "Makefile",
+}
+
+
+def fail(message: str) -> None:
+    print(f"Documentation check failed: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def changed_files() -> set[str]:
+    base_ref = os.environ.get("GITHUB_BASE_REF")
+    if not base_ref:
+        return set()
+    subprocess.run(
+        ["git", "fetch", "--no-tags", "origin", base_ref],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.DEVNULL,
+    )
+    result = subprocess.run(
+        ["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return {line.strip().replace("\\\\", "/") for line in result.stdout.splitlines() if line.strip()}
+
+
+def document_pairs() -> set[tuple[str, str]]:
+    pairs = set(REQUIRED_PAIRS)
+    for candidate in ROOT.rglob("*.md"):
+        relative = candidate.relative_to(ROOT).as_posix()
+        if candidate.stem.endswith("_FA"):
+            english = candidate.with_name(candidate.stem[:-3] + candidate.suffix)
+            if english.is_file():
+                pairs.add((english.relative_to(ROOT).as_posix(), relative))
+        else:
+            persian = candidate.with_name(candidate.stem + "_FA" + candidate.suffix)
+            if persian.is_file():
+                pairs.add((relative, persian.relative_to(ROOT).as_posix()))
+    return pairs
+
+
+def is_functional(path: str) -> bool:
+    name = Path(path).name
+    return name in FUNCTIONAL_NAMES or Path(path).suffix.lower() in FUNCTIONAL_SUFFIXES
+
+
+def main() -> None:
+    for english, persian in REQUIRED_PAIRS:
+        if not (ROOT / english).is_file():
+            fail(f"required English document is missing: {english}")
+        if not (ROOT / persian).is_file():
+            fail(f"required Persian document is missing: {persian}")
+
+    en_text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    fa_text = (ROOT / "CHANGELOG_FA.md").read_text(encoding="utf-8")
+    en_dates = set(re.findall(r"^## (\d{4}-\d{2}-\d{2})$", en_text, re.M))
+    fa_dates = set(re.findall(r"^## (\d{4}-\d{2}-\d{2})$", fa_text, re.M))
+    if not en_dates or en_dates != fa_dates:
+        fail("CHANGELOG.md and CHANGELOG_FA.md must contain matching dated headings")
+
+    changed = changed_files()
+    if not changed:
+        print("Bilingual documentation integrity check passed (no PR diff supplied).")
+        return
+
+    for english, persian in document_pairs():
+        if english in changed and persian not in changed:
+            fail(f"{english} changed without its Persian counterpart {persian}")
+        if persian in changed and english not in changed:
+            fail(f"{persian} changed without its English counterpart {english}")
+
+    functional_changes = sorted(path for path in changed if is_functional(path))
+    if functional_changes:
+        for changelog in ("CHANGELOG.md", "CHANGELOG_FA.md"):
+            if changelog not in changed:
+                fail(f"functional/infrastructure changes require updating {changelog}")
+        print("Functional/infrastructure changes include both changelog updates.")
+
+    print(f"Bilingual documentation check passed; inspected {len(changed)} changed paths.")
+
+
+if __name__ == "__main__":
+    main()
