@@ -8,7 +8,9 @@
 
 **English** · [فارسی](README_FA.md) · [Open-source guide](OPEN_SOURCE.md)
 
-![LabManager Persian RTL dashboard](https://github.com/user-attachments/assets/5b3906cc-8c47-41a6-a1d1-cdc3419b7d65)
+## Screenshots
+
+Screenshots in this English README must show the application with English (LTR) selected. Persian-interface screenshots belong only in the Persian README. A language-specific screenshot will be added here after it is captured from the running English interface; no Persian screenshot is reused in this section.
 
 ## Overview
 
