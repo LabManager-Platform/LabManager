@@ -1,4 +1,5 @@
 import importlib.util
+from contextlib import closing
 import json
 import os
 import sqlite3
@@ -155,10 +156,10 @@ class LabManagerTests(unittest.TestCase):
         before_patients = self.query("SELECT COUNT(*) FROM patients")[0][0]
         before_users = self.query("SELECT COUNT(*) FROM users")[0][0]
         legacy_path = self.app_directory / "legacy-v3.sqlite3"
-        with sqlite3.connect(self.app_module.DATABASE) as source:
-            with sqlite3.connect(legacy_path) as destination:
+        with closing(sqlite3.connect(self.app_module.DATABASE)) as source, source:
+            with closing(sqlite3.connect(legacy_path)) as destination, destination:
                 source.backup(destination)
-        with sqlite3.connect(legacy_path) as legacy:
+        with closing(sqlite3.connect(legacy_path)) as legacy, legacy:
             legacy.execute("ALTER TABLE users DROP COLUMN session_version")
             legacy.execute("ALTER TABLE users DROP COLUMN must_change_password")
             legacy.execute("PRAGMA user_version = 3")
@@ -168,7 +169,7 @@ class LabManagerTests(unittest.TestCase):
             self.app_module.initialize_database()
         finally:
             self.app_module.DATABASE = original_database
-        with sqlite3.connect(legacy_path) as upgraded:
+        with closing(sqlite3.connect(legacy_path)) as upgraded, upgraded:
             self.assertEqual(upgraded.execute("PRAGMA user_version").fetchone()[0], 4)
             columns = {
                 row[1] for row in upgraded.execute("PRAGMA table_info(users)").fetchall()
@@ -282,7 +283,7 @@ class LabManagerTests(unittest.TestCase):
 
     def test_expired_login_attempts_are_pruned_without_removing_active_windows(self):
         now = int(self.app_module.time.time())
-        with sqlite3.connect(self.app_module.DATABASE) as db:
+        with closing(sqlite3.connect(self.app_module.DATABASE)) as db, db:
             db.executemany(
                 "INSERT INTO login_attempts (username, attempts, window_started_at) "
                 "VALUES (?, ?, ?)",
