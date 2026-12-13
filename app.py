@@ -158,7 +158,14 @@ def set_language(locale):
         abort(404)
     session["locale"] = locale
     target = request.form.get("next", "")
-    if not target.startswith("/") or target.startswith("//") or urlparse(target).netloc:
+    if (
+        not target.startswith("/")
+        or target.startswith("//")
+        or "\\" in target
+        or any(ord(character) < 32 for character in target)
+        or urlparse(target).netloc
+        or urlparse(target).scheme
+    ):
         target = url_for("dashboard") if session.get("user_id") else url_for("login")
     return redirect(target)
 
