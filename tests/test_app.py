@@ -333,7 +333,7 @@ class LabManagerTests(unittest.TestCase):
             )
 
         now = int(self.app_module.time.time())
-        with sqlite3.connect(self.app_module.DATABASE) as db:
+        with closing(sqlite3.connect(self.app_module.DATABASE)) as db, db:
             db.execute(
                 "INSERT INTO login_attempts (username, attempts, window_started_at) "
                 "VALUES (?, ?, ?)",
