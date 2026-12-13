@@ -1,7 +1,7 @@
 # LabManager
 
 > **An educational laboratory-management application and software-engineering portfolio project.**  
-> Built with Python, Flask, and SQLite, with a Persian right-to-left interface and an optional local AI assistant.
+> Built with Python, Flask, and SQLite, with Persian right-to-left and English left-to-right interfaces, plus an optional local AI assistant.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
@@ -18,6 +18,7 @@ The project demonstrates application architecture, security-conscious developmen
 
 ## Features
 
+- **Bilingual interface:** switch between Persian (RTL) and English (LTR) from any page.
 - **Dashboard:** overview counts and recent laboratory results.
 - **Record management:** register fictional patients and laboratory samples.
 - **Result entry:** record test results and display status against configured reference ranges.
