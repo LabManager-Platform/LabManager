@@ -826,7 +826,7 @@ def forbidden(error):
 
 @app.errorhandler(404)
 def not_found(error):
-    message = getattr(error, "description", None) or tr("درخواست پیدا نشد.")
+    message = tr("درخواست پیدا نشد.")
     return render_template("error.html", error_title=tr("درخواست پیدا نشد."), error_message=message), 404
 
 
