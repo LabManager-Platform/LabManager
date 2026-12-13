@@ -2,7 +2,7 @@
 
 **تاریخ بازبینی:** ۱۳ دسامبر ۲۰۲۶  
 **شاخهٔ مرجع:** `main`  
-**commit مبنای بازبینی:** `704c54c59f69f74f96896e75c7ec0f7cd10c1156`  
+**commit مبنای بازبینی:** `391a86c4a7bec4b98494802dbf3e12daf93037f8`  
 **دامنه:** کد Flask، احراز هویت و مجوزدهی، SQLite، دستیار Ollama، تنظیمات اجرا، آزمون‌ها، GitHub Actions، قواعد محافظت شاخه و مستندات مخزن.
 
 > این سند بازبینی کد و پیکربندی مخزن است؛ ممیزی مستقل شخص ثالث، آزمون نفوذ محیط استقرار یا گواهی انطباق محسوب نمی‌شود.
@@ -63,14 +63,15 @@ Ruleset با نام `main-protection` در وضعیت Active و روی default b
 - نبود bypass actor؛ امکان دور زدن قواعد برای کاربر جاری `never` است
 - تعداد تأیید مستقل اجباری صفر است؛ این تصمیم با توجه به تک‌نگهدارنده بودن مخزن اتخاذ شده و با اضافه‌شدن نگهدارندهٔ مستقل باید بازبینی شود
 
-workflowهای CodeQL برای Python و GitHub Actions و SBOM با CycloneDX 1.6 در شاخهٔ اصلی وجود دارند. اجرای CodeQL و تولید SBOM روی commit مبنای این بازبینی موفق ثبت شده‌اند. فایل `requirements-lock.txt` نیز وابستگی‌های runtime را با هش‌های SHA-256 قفل می‌کند؛ گردش‌کار مستقل، نصب hash-enforced و آزمون برنامه را در Python 3.12 روی Ubuntu و Windows اعتبارسنجی می‌کند. با این حال **Require code scanning results** و بررسی اجباری `generate-sbom` هنوز در Ruleset فعال نیستند. **Require signed commits** نیز تا زمان پیکربندی کلید امضا و تأیید یک commit امضاشده فعال نشده است.
+workflowهای CodeQL برای Python و GitHub Actions و SBOM با CycloneDX 1.6 در شاخهٔ اصلی وجود دارند. اجرای CodeQL و تولید SBOM روی commit مبنای این بازبینی موفق ثبت شده‌اند. فایل `requirements-lock.txt` نیز وابستگی‌های runtime را با هش‌های SHA-256 قفل می‌کند؛ گردش‌کار مستقل، نصب hash-enforced و آزمون برنامه را در Python 3.12 روی Ubuntu و Windows اعتبارسنجی می‌کند. workflowهای عادی Tests، Security/pip-audit، License Compliance و SBOM نیز اکنون همین قفل را مصرف می‌کنند؛ ابزارهای توسعه و ممیزی در محیط جداگانه نگهداری می‌شوند. با این حال **Require code scanning results** و بررسی اجباری `generate-sbom` هنوز در Ruleset فعال نیستند. **Require signed commits** نیز تا زمان پیکربندی کلید امضا و تأیید یک commit امضاشده فعال نشده است.
 
-در زمان بازبینی، workflowهای Tests، Security، License Compliance، CodeQL و SBOM روی commit `704c54c59f69f74f96896e75c7ec0f7cd10c1156` با نتیجهٔ موفق پایان یافته‌اند. گردش‌کار قفل وابستگی نیز در PR ادغام‌شده، نصب و آزمون‌های برنامه را روی Ubuntu و Windows با موفقیت گذرانده است. این نتایج فقط همان commit و همان محیط CI را پوشش می‌دهند.
+در زمان بازبینی، workflowهای Tests، Security، License Compliance، CodeQL و SBOM روی commit `391a86c4a7bec4b98494802dbf3e12daf93037f8` با نتیجهٔ موفق پایان یافته‌اند. گردش‌کار قفل وابستگی نیز در PR ادغام‌شده، تازه‌بودن قفل، نصب اجباری مبتنی بر hash و آزمون‌های برنامه را روی Ubuntu و Windows با موفقیت گذرانده است. این نتایج فقط همان commit و همان محیط CI را پوشش می‌دهند.
 
 ## آزمون‌ها و شواهد
 
 - workflow آزمون، پوشش شاخه‌ای `app.py` را با حداقل ۷۵٪ و `lab_agent.py` را با حداقل ۶۵٪ می‌سنجد.
 - فایل `requirements-lock.txt` با ۱۶۳ هش SHA-256 تولید شده و نصب با `pip install --require-hashes -r requirements-lock.txt` در Ubuntu و Windows موفق بوده است.
+- workflowهای Tests، Security/pip-audit، License Compliance و SBOM از فایل قفل‌شده استفاده می‌کنند؛ موجودی مجوز فقط بسته‌های runtime را بررسی می‌کند و ابزار pip-licenses در محیط مجزا اجرا می‌شود.
 - گردش‌کار قفل وابستگی، در رویداد Pull Request فایل قفل را دوباره تولید و قدیمی بودن نسخهٔ commit‌شده را به‌عنوان شکست CI گزارش می‌کند؛ به‌روزرسانی خودکار شاخهٔ Pull Request انجام نمی‌شود.
 - آزمون‌های backup/restore از پایگاه داده‌های موقت استفاده می‌کنند و سناریوهای integrity، جلوگیری از overwrite، نگهداری، بازیابی، نسخهٔ ایمنی و رد schema آینده را بررسی می‌کنند.
 - workflow امنیتی شامل pip-audit، Bandit و Gitleaks است.
