@@ -14,11 +14,13 @@ import time
 import urllib.error
 import urllib.request
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from werkzeug.security import generate_password_hash
 
 from app import DATABASE
-
-ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "http://127.0.0.1:5000"
 OUTPUT_DIR = Path(os.environ.get("LABMANAGER_SCREENSHOT_DIR", ROOT / "artifacts"))
 USERNAME = os.environ.get("LABMANAGER_SCREENSHOT_USERNAME", "demo-admin")
@@ -80,7 +82,10 @@ def capture() -> None:
         page.locator('input[name="password"]').press("Enter")
         page.wait_for_url(f"{BASE_URL}/")
         page.wait_for_load_state("networkidle")
+        # Consume the one-time sign-in flash, then capture the clean dashboard state.
+        page.reload(wait_until="networkidle")
 
+        assert page.locator(".flash-list").count() == 0
         assert page.locator("html").get_attribute("lang") == "en"
         assert page.locator("html").get_attribute("dir") == "ltr"
         assert page.locator("h1").inner_text() == "Laboratory dashboard"

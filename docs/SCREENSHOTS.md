@@ -22,8 +22,8 @@ password and session key are CI-only values and must never be reused.
 
 ## Publishing screenshots
 
-Download the artifact from a successful **Localized UI Screenshots** run, inspect both
-images, and add them to this directory using these exact names:
+The current screenshots were captured by a successful **Localized UI Screenshots** run,
+inspected, and committed to this directory using these exact names:
 
 - `docs/screenshots/dashboard-en.png`
 - `docs/screenshots/dashboard-fa.png`
