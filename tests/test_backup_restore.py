@@ -1,7 +1,12 @@
+import importlib
+import os
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import scripts.db_utils as db_utils
 
 from scripts.db_utils import backup_database, prune_backups, restore_database, validate_database
 
@@ -90,6 +95,23 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
                     "SELECT patient_code FROM patients ORDER BY patient_code"
                 )
             ]
+
+    def test_configured_instance_directory_is_shared_by_backup_and_lock(self):
+        configured = self.root / "custom" / "nested" / "instance"
+        try:
+            with patch.dict(
+                os.environ, {"LABMANAGER_INSTANCE_DIR": str(configured)}
+            ):
+                importlib.reload(db_utils)
+                self.assertEqual(
+                    db_utils.DATABASE_PATH,
+                    (configured / "labmanager.sqlite3").resolve(),
+                )
+                with db_utils.instance_lock():
+                    pass
+                self.assertTrue((configured / ".labmanager.lock").is_file())
+        finally:
+            importlib.reload(db_utils)
 
     def test_backup_uses_consistent_sqlite_copy_and_validates_integrity(self):
         destination = self.backup_dir / "manual.sqlite3"
