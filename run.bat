@@ -18,7 +18,7 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 echo در حال بررسی و نصب کتابخانه‌های موردنیاز...
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+".venv\Scripts\python.exe" -m pip install --require-hashes -r requirements-lock.txt
 if errorlevel 1 goto failed
 
 echo.
