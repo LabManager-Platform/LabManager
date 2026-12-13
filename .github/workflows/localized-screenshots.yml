@@ -1,6 +1,15 @@
 name: Localized UI Screenshots
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "templates/**"
+      - "translations.py"
+      - "static/**"
+      - "scripts/capture_localized_screenshots.py"
+      - ".github/workflows/localized-screenshots.yml"
   pull_request:
     branches: [main]
     paths:
