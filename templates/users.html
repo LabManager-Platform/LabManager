@@ -1,44 +1,44 @@
 {% extends "base.html" %}
-{% block title %}مدیریت حساب‌ها | LabManager{% endblock %}
+{% block title %}مدیریت {{ t('حساب‌ها') }} | LabManager{% endblock %}
 {% block content %}
-<section class="page-heading"><div><p class="eyebrow">مدیریت دسترسی</p><h1>حساب‌های کاربری</h1><p class="muted">ایجاد حساب و تعیین نقش برای کاربران محلی سامانه.</p></div></section>
+<section class="page-heading"><div><p class="eyebrow">{{ t('مدیریت دسترسی') }}</p><h1>{{ t('{{ t('حساب‌ها') }}ی {{ t('کاربر') }}ی') }}</h1><p class="muted">{{ t('{{ t('ایجاد حساب') }} و تعیین {{ t('نقش') }} برای {{ t('کاربر') }}ان محلی {{ t('سامانه') }}.') }}</p></div></section>
 <section class="split-layout">
   <form class="panel form-panel" method="post">
     <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-    <h2>ایجاد حساب جدید</h2>
-    <label>نام کاربری<input name="username" dir="ltr" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" required></label>
-    <label>گذرواژهٔ اولیه<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
-    <label>نقش<select name="role" required><option value="technician">کارشناس — ثبت و مشاهدهٔ داده‌ها</option><option value="viewer">مشاهده‌گر — فقط مشاهده</option><option value="admin">مدیر — مدیریت حساب‌ها و همهٔ دسترسی‌ها</option></select></label>
-    <p class="muted">گذرواژهٔ اولیه را از مسیر امن به کاربر تحویل بده؛ کاربر می‌تواند پس از ورود آن را تغییر دهد.</p>
-    <button class="button primary" type="submit">ایجاد حساب</button>
+    <h2>{{ t('{{ t('ایجاد حساب') }} جدید') }}</h2>
+    <label>{{ t('نام {{ t('کاربر') }}ی') }}<input name="username" dir="ltr" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" required></label>
+    <label>{{ t('{{ t('گذرواژه') }}ٔ اولیه') }}<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+    <label>{{ t('نقش') }}<select name="role" required><option value="technician">{{ t('کارشناس — ثبت و مشاهدهٔ داده‌ها') }}</option><option value="viewer">{{ t('مشاهده‌گر — فقط مشاهده') }}</option><option value="admin">{{ t('مدیر — مدیریت {{ t('حساب‌ها') }} و همهٔ دسترسی‌ها') }}</option></select></label>
+    <p class="muted">{{ t('{{ t('{{ t('گذرواژه') }}ٔ اولیه') }} را از مسیر امن به {{ t('کاربر') }} تحویل بده؛ {{ t('کاربر') }} می‌تواند پس از {{ t('ورود') }} آن را تغییر دهد.') }}</p>
+    <button class="button primary" type="submit">{{ t('ایجاد حساب') }}</button>
   </form>
   <section class="panel">
-    <div class="panel-heading"><h2>فهرست حساب‌ها</h2></div>
+    <div class="panel-heading"><h2>{{ t('فهرست {{ t('حساب‌ها') }}') }}</h2></div>
     {% if users %}
-    <div class="table-wrap"><table><thead><tr><th>نام کاربری</th><th>نقش</th><th>وضعیت حساب</th><th>وضعیت گذرواژه</th><th>تاریخ ایجاد</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>{{ t('نام {{ t('کاربر') }}ی') }}</th><th>{{ t('نقش') }}</th><th>{{ t('{{ t('وضعیت') }} حساب') }}</th><th>{{ t('{{ t('وضعیت') }} {{ t('گذرواژه') }}') }}</th><th>{{ t('{{ t('تاریخ') }} ایجاد') }}</th></tr></thead><tbody>
     {% for item in users %}<tr><td class="strong" dir="ltr">{{ item.username }}</td><td>
-      {% if item.id == current_user.id %}<span>{{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(item.role, item.role) }}</span>
+      {% if item.id == current_user.id %}<span>{{ t({'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(item.role, item.role)) }}</span>
       {% else %}
       <form method="post" action="{{ url_for('update_user', user_id=item.id) }}" class="user-access-form">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <select name="role"><option value="admin" {% if item.role == 'admin' %}selected{% endif %}>مدیر</option><option value="technician" {% if item.role == 'technician' %}selected{% endif %}>کارشناس</option><option value="viewer" {% if item.role == 'viewer' %}selected{% endif %}>مشاهده‌گر</option></select>
         <select name="is_active"><option value="1" {% if item.is_active %}selected{% endif %}>فعال</option><option value="0" {% if not item.is_active %}selected{% endif %}>غیرفعال</option></select>
-        <button class="button secondary" type="submit">ذخیره</button>
+        <button class="button secondary" type="submit">{{ t('ذخیره') }}</button>
       </form>
       {% endif %}
       </td><td>{{ 'فعال' if item.is_active else 'غیرفعال' }}</td>
       <td>
-        {% if item.must_change_password %}<span class="badge warning">نیازمند تغییر</span>{% else %}<span>عادی</span>{% endif %}
+        {% if item.must_change_password %}<span class="badge warning">{{ t('نیازمند تغییر') }}</span>{% else %}<span>{{ t('عادی') }}</span>{% endif %}
         {% if item.id != current_user.id %}
         <form method="post" action="{{ url_for('reset_user_password', user_id=item.id) }}" class="user-access-form">
           <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-          <input type="password" name="temporary_password" minlength="12" maxlength="128" placeholder="گذرواژهٔ موقت" required>
-          <button class="button secondary" type="submit">بازنشانی</button>
+          <input type="password" name="temporary_password" minlength="12" maxlength="128" placeholder="{{ t('{{ t('گذرواژه') }}ٔ موقت') }}" required>
+          <button class="button secondary" type="submit">{{ t('بازنشانی') }}</button>
         </form>
         {% endif %}
       </td><td dir="ltr">{{ item.created_at }}</td></tr>{% endfor %}
     </tbody></table></div>
-    {% else %}<div class="empty">حسابی ثبت نشده است.</div>{% endif %}
+    {% else %}<div class="empty">{{ t('حسابی ثبت نشده است.') }}</div>{% endif %}
   </section>
 </section>
 {% endblock %}
