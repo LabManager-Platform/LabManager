@@ -154,6 +154,8 @@ GitHub Actions runs the automated test suite for pushes and pull requests.
 | [Third-party notices](docs/THIRD_PARTY_NOTICES.md) | Third-party license notices |
 | [Dependency license review](docs/DEPENDENCY_LICENSE_REVIEW.md) | Dependency license inventory and review |
 | [Windows operations](docs/WINDOWS_OPERATIONS_FA.md) | Backup, restore, and Windows operations |
+| [Changelog](CHANGELOG.md) · [Persian changelog](CHANGELOG_FA.md) | Dated project changes in both languages |
+| [Documentation policy](docs/DOCUMENTATION_POLICY.md) · [سیاست فارسی](docs/DOCUMENTATION_POLICY_FA.md) | Mandatory bilingual documentation and review rules |
 
 ## License
 
