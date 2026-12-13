@@ -443,10 +443,14 @@ def require_authenticated_user():
         (user_id,),
     ).fetchone()
     if user is None or not user["is_active"]:
+        selected_locale = g.locale
         session.clear()
+        session["locale"] = selected_locale
         return redirect(url_for("login"))
     if session.get("session_version") != user["session_version"]:
+        selected_locale = g.locale
         session.clear()
+        session["locale"] = selected_locale
         return redirect(url_for("login"))
     g.user = user
     if user["must_change_password"] and request.endpoint not in {"account_password", "logout"}:
