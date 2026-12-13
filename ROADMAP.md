@@ -47,7 +47,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 ### Remaining work in v0.2.0
 
 - Review complementary login-abuse controls. The current limit is per username; a separate IP limit is not in scope for the loopback-only single-device version and should be reconsidered if a multi-user network architecture is designed
-- Review audit-event coverage, retention, and administrator access for operational needs
+- [x] Define audit-event coverage, lifetime retention, administrator-only access, backup/restore behavior, and limitations in bilingual policy documents; add regression tests for authentication and account-lifecycle events
 - Test the Windows scheduled task and a complete restore procedure on a real Windows installation
 - Execute the Windows operations checklist in [the Windows guide](docs/WINDOWS_OPERATIONS_FA.md) on a real local Windows installation and record the result
 - In GitHub Settings, enable **Require code scanning results** for CodeQL and add `generate-sbom` as a required check after confirming the corresponding settings; these are not currently enforced by the ruleset

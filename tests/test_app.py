@@ -197,6 +197,63 @@ class LabManagerTests(unittest.TestCase):
         self.assertNotIn("full_name", schema)
         self.assertNotIn("patient_code", schema)
 
+    def test_audit_log_covers_authentication_and_account_lifecycle(self):
+        # The test fixture signs in the administrator, which records login_success.
+        self.assertGreaterEqual(
+            self.query(
+                "SELECT COUNT(*) FROM audit_events WHERE event_type = ?",
+                ("login_success",),
+            )[0][0],
+            1,
+        )
+
+        self.post_with_csrf(
+            "/users",
+            data={
+                "username": "audituser",
+                "password": "Audit-Temporary-Password-123",
+                "role": "technician",
+            },
+        )
+        user_id = self.query(
+            "SELECT id FROM users WHERE username = ?", ("audituser",)
+        )[0][0]
+
+        self.post_with_csrf(
+            f"/users/{user_id}/reset-password",
+            data={"temporary_password": "Audit-Reset-Password-123"},
+            csrf_route="/users",
+        )
+        self.post_with_csrf(
+            f"/users/{user_id}/update",
+            data={"role": "viewer", "is_active": "0"},
+            csrf_route="/users",
+        )
+        self.post_with_csrf("/logout", {}, csrf_route="/users")
+
+        anonymous = self.app_module.app.test_client()
+        self.login(anonymous, "unknown-audit-user", "Wrong-Password-123")
+
+        event_types = {
+            row[0]
+            for row in self.query("SELECT DISTINCT event_type FROM audit_events")
+        }
+        self.assertTrue(
+            {
+                "login_success",
+                "login_failure",
+                "logout",
+                "user_created",
+                "password_reset_by_admin",
+                "user_updated",
+            }.issubset(event_types)
+        )
+        failed_login_actor = self.query(
+            "SELECT actor_user_id FROM audit_events "
+            "WHERE event_type = 'login_failure' ORDER BY id DESC LIMIT 1"
+        )[0][0]
+        self.assertIsNone(failed_login_actor)
+
     def test_unauthenticated_users_are_redirected_to_login(self):
         anonymous = self.app_module.app.test_client()
         response = anonymous.get("/patients")
