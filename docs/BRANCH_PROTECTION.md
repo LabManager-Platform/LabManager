@@ -18,7 +18,7 @@ The project has one maintainer, so the required approving review count is intent
 
 ## Additional hardening still pending
 
-The CodeQL and CycloneDX SBOM workflows are merged into `main`. The default-branch CodeQL analyses for Python and GitHub Actions completed successfully on commit `1ae083e9174de4361a813c60c422e1b0e2ddde5d`; the SBOM generation also completed successfully. The ruleset is now ready for the following additional controls, subject to owner action in GitHub Settings.
+The CodeQL and CycloneDX SBOM workflows are merged into `main`. The default-branch Tests, Security, License Compliance, CodeQL (Python and GitHub Actions), and SBOM workflows completed successfully on commit `9d454fffa708cf76f8190066ce0df3696d1c7bce` (2026-12-13). The ruleset is now ready for the following additional controls, subject to owner action in GitHub Settings.
 
 - **Require code scanning results** and select CodeQL.
 - Add `generate-sbom` as a required status check. Its successful check context has been confirmed on `main`.
