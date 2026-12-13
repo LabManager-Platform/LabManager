@@ -49,6 +49,21 @@ def changed_files() -> set[str]:
     return {line.strip().replace("\\\\", "/") for line in result.stdout.splitlines() if line.strip()}
 
 
+def document_pairs() -> set[tuple[str, str]]:
+    pairs = set(REQUIRED_PAIRS)
+    for candidate in ROOT.rglob("*.md"):
+        relative = candidate.relative_to(ROOT).as_posix()
+        if candidate.stem.endswith("_FA"):
+            english = candidate.with_name(candidate.stem[:-3] + candidate.suffix)
+            if english.is_file():
+                pairs.add((english.relative_to(ROOT).as_posix(), relative))
+        else:
+            persian = candidate.with_name(candidate.stem + "_FA" + candidate.suffix)
+            if persian.is_file():
+                pairs.add((relative, persian.relative_to(ROOT).as_posix()))
+    return pairs
+
+
 def is_functional(path: str) -> bool:
     name = Path(path).name
     return name in FUNCTIONAL_NAMES or Path(path).suffix.lower() in FUNCTIONAL_SUFFIXES
@@ -73,7 +88,7 @@ def main() -> None:
         print("Bilingual documentation integrity check passed (no PR diff supplied).")
         return
 
-    for english, persian in REQUIRED_PAIRS:
+    for english, persian in document_pairs():
         if english in changed and persian not in changed:
             fail(f"{english} changed without its Persian counterpart {persian}")
         if persian in changed and english not in changed:
