@@ -22,7 +22,7 @@ The runtime dependency set is explicitly pinned in `requirements.txt`: Flask 3.1
 
 Four packages (Flask, MarkupSafe, Werkzeug, and click) required version-pinned human-reviewed overrides because the raw inventory tool reported their license metadata as `UNKNOWN`. Jinja2, blinker, and itsdangerous were reported directly from package metadata. The [dependency license review](DEPENDENCY_LICENSE_REVIEW.md) records this distinction and the review evidence.
 
-This is a snapshot of the packages installed in one CI environment, not a permanent lockfile or a guarantee that every future environment resolves to the same versions. For each build, consult the `python-dependency-license-inventory` artifact produced by the License Compliance workflow. A release must retain the applicable upstream license and copyright notices for every dependency it redistributes. This repository does not currently vendor these Python packages.
+The package versions are pinned in `requirements.txt`, but artifact hashes are not. This is a reviewed version set, not a cryptographically hash-locked installation or a guarantee that every package index serves identical artifacts. For each build, consult the `python-dependency-license-inventory` artifact produced by the License Compliance workflow. A release must retain the applicable upstream license and copyright notices for every dependency it redistributes. This repository does not currently vendor these Python packages.
 
 ## Optional local AI runtime
 
