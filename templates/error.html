@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ error_title }} | LabManager{% endblock %}
+{% block content %}
+<section class="panel empty-state"><p class="eyebrow">LabManager</p><h1>{{ error_title }}</h1><p class="muted">{{ error_message }}</p><a class="button secondary" href="{{ url_for('dashboard') if current_user else url_for('login') }}">{{ t('بازگشت به داشبورد') if current_user else t('ورود') }}</a></section>
+{% endblock %}

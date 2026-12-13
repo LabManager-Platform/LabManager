@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}مراجعان | LabManager{% endblock %}
+{% block title %}{{ t('مراجعان') }} | LabManager{% endblock %}
 {% block content %}
-<section class="page-heading"><div><p class="eyebrow">اطلاعات پایه</p><h1>مراجعان</h1><p class="muted">مراجعان نمونه را ثبت و جست‌وجو کن.</p></div></section>
+<section class="page-heading"><div><p class="eyebrow">{{ t('اطلاعات پایه') }}</p><h1>{{ t('مراجعان') }}</h1><p class="muted">{{ t('مراجعان نمونه را ثبت و جست‌وجو کن.') }}</p></div></section>
 <section class="split-layout">
   <form class="panel form-panel" method="post">
-    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><h2>ثبت مراجع جدید</h2><label>کد مراجع<input name="patient_code" dir="ltr" placeholder="مثلاً P-1003" required></label><label>نام نمایشی<input name="full_name" dir="auto" placeholder="مثلاً نمونهٔ آزمایشی سه" required></label><button class="button primary" type="submit">ثبت مراجع</button></form>
-  <section class="panel"><div class="panel-heading"><h2>فهرست مراجعان</h2><form class="search" method="get"><input name="q" dir="auto" value="{{ query }}" placeholder="جست‌وجو با کد یا نام"><button class="button secondary">جست‌وجو</button></form></div>
-    {% if patients %}<div class="table-wrap"><table><thead><tr><th>کد</th><th>نام نمایشی</th><th>تاریخ ثبت</th></tr></thead><tbody>{% for person in patients %}<tr><td><span class="code" dir="ltr">{{ person.patient_code }}</span></td><td class="strong" dir="auto">{{ person.full_name }}</td><td dir="ltr">{{ person.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">مراجعی برای نمایش پیدا نشد.</div>{% endif %}
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><h2>{{ t('ثبت مراجع جدید') }}</h2><label>{{ t('کد مراجع') }}<input name="patient_code" dir="ltr" placeholder="{{ t('مثلاً P-1003') }}" required></label><label>{{ t('نام نمایشی') }}<input name="full_name" dir="auto" placeholder="{{ t('مثلاً نمونهٔ آزمایشی سه') }}" required></label><button class="button primary" type="submit">{{ t('ثبت مراجع') }}</button></form>
+  <section class="panel"><div class="panel-heading"><h2>{{ t('فهرست مراجعان') }}</h2><form class="search" method="get"><input name="q" dir="auto" value="{{ query }}" placeholder="{{ t('جست‌وجو با کد یا نام') }}"><button class="button secondary">{{ t('جست‌وجو') }}</button></form></div>
+    {% if patients %}<div class="table-wrap"><table><thead><tr><th>{{ t('کد') }}</th><th>{{ t('نام نمایشی') }}</th><th>{{ t('تاریخ ثبت') }}</th></tr></thead><tbody>{% for person in patients %}<tr><td><span class="code" dir="ltr">{{ person.patient_code }}</span></td><td class="strong" dir="auto">{{ t(person.full_name) }}</td><td dir="ltr">{{ person.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">{{ t('مراجعی برای نمایش پیدا نشد.') }}</div>{% endif %}
   </section>
 </section>
 {% endblock %}

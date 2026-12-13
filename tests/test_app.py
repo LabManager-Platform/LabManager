@@ -640,6 +640,87 @@ class LabManagerTests(unittest.TestCase):
         )
 
 
+
+    def test_language_switch_localizes_interface_and_persists_through_auth(self):
+        import re
+
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        switched = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "return_to": "dashboard"},
+        )
+        self.assertEqual(switched.status_code, 302)
+        english = self.client.get("/")
+        self.assertIn(b'<html lang="en" dir="ltr">', english.data)
+        self.assertIn(b"Laboratory dashboard", english.data)
+        self.assertIn(b"Patients", english.data)
+        self.assertIn(b"Within range", english.data)
+        self.assertIn(b"Demo Patient One", english.data)
+        self.assertIn(b"Hemoglobin", english.data)
+
+        for route in ("/patients", "/samples", "/results", "/assistant", "/account/password", "/users", "/audit"):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'<html lang="en" dir="ltr">', response.data)
+
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', english.data).group(1).decode()
+        self.client.post("/logout", data={"_csrf_token": token})
+        login_page = self.client.get("/login")
+        self.assertIn(b'<html lang="en" dir="ltr">', login_page.data)
+        self.login(self.client, "admin", "Strong-Test-Password-123")
+        self.assertIn(b"Laboratory dashboard", self.client.get("/").data)
+
+    def test_language_switch_requires_csrf_and_rejects_external_redirect(self):
+        response = self.client.post("/language/en", data={"return_to": "//example.com"})
+        self.assertEqual(response.status_code, 400)
+
+        import re
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "return_to": "//example.com"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/")
+
+        response = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "return_to": "/\\\\example.com"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/")
+
+    def test_invalid_language_is_not_accepted(self):
+        import re
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = self.client.post(
+            "/language/fr",
+            data={"_csrf_token": token, "return_to": "dashboard"},
+        )
+        self.assertEqual(response.status_code, 404)
+
+
+    def test_language_switch_is_available_before_sign_in(self):
+        import re
+
+        anonymous_client = self.app_module.app.test_client()
+        page = anonymous_client.get("/login")
+        self.assertIn(b"English", page.data)
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = anonymous_client.post(
+            "/language/en",
+            data={"_csrf_token": token, "return_to": "login"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/login")
+        english_login = anonymous_client.get("/login")
+        self.assertIn(b'<html lang="en" dir="ltr">', english_login.data)
+        self.assertIn(b"Sign in to LabManager", english_login.data)
+
 if __name__ == "__main__":
     unittest.main()
 
