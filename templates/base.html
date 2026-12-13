@@ -19,7 +19,7 @@
       {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">{{ t('حساب‌ها') }}</a><a href="{{ url_for('audit_log') }}">{{ t('گزارش رویدادها') }}</a>{% endif %}
     </nav>
     <div class="account">
-      <span>{{ current_user.username }} · {{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(current_user.role, current_user.role) }}</span>
+      <span>{{ current_user.username }} · {{ t({'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(current_user.role, current_user.role)) }}</span>
       <a href="{{ url_for('account_password') }}">{{ t('تغییر گذرواژه') }}</a>
       <form method="post" action="{{ url_for('logout') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
