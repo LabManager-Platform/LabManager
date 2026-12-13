@@ -1,42 +1,57 @@
 # LabManager Roadmap
 
-This roadmap distinguishes implemented work from planned work.
+This roadmap reflects the current `main` branch and distinguishes implemented controls from work that remains.
 
 ## Foundation — v0.1.0
 
 - Patient, sample, and result registration
 - Initial dashboard and reference-range comparison
-- Local Persian assistant powered by Ollama with read-only tools
+- Local Persian assistant powered by Ollama with narrowly scoped, read-only tools
 - Persian RTL interface and automated tests
 
 ## Current development — v0.2.0-security-foundation
 
-### Implemented
+### Implemented application controls
+
 - Persistent session secret stored locally outside source control, with environment-variable override
-- CSRF protection on all POST requests
-- HttpOnly and SameSite=Lax session cookies, with an optional Secure flag for HTTPS
-- Baseline security headers and request-size limit
-- Automated tests for CSRF rejection, persistent secret, core routes, and security defaults
-- Persian security review and implementation documentation
-
-### Implemented after the security baseline
-- Local username/password authentication with password hashing and session rotation on login
+- CSRF protection on POST requests
+- HttpOnly and SameSite=Lax session cookies; optional Secure flag for HTTPS
+- Baseline security headers, request-size limits, and no-store responses
+- Local username/password authentication with password hashing and session rotation
 - Three roles: administrator, technician, and read-only viewer
-- Administrator-only local account creation and self-service password change
-- Role checks on write operations; unauthenticated access redirects to login
+- Administrator-only account management, password reset, and self-service password change
+- Forced password change for reset/new accounts; session invalidation after password changes/resets
+- Login throttling: five failed attempts per username in a 15-minute window
+- Role checks on administrative and write operations
+- Minimal audit events that avoid recording patient names, codes, result values, or passwords
+- Structured JSON request logs with rotation; request bodies, query strings, and user identities are excluded
+- Versioned SQLite migrations through schema version 4, with legacy-schema upgrade tests
+- Consistent SQLite backups, integrity and foreign-key validation, guarded restore, and automatic pre-restore safety copies
+- Retention of seven routine snapshots and five pre-restore safety copies
+- Windows Task Scheduler installer/remover for daily backups when the configured user is logged on
+- Automated regression tests for authentication, access control, security controls, migrations, and backup/restore
 
-### Implemented reliability controls
-- Structured JSON request logs with a 1 MB rotating file and three retained log files; request bodies, query strings, and user identities are excluded
-- Seven routine backup snapshots and five pre-restore safety copies retained automatically
-- Windows Task Scheduler installer/remover for daily backups
-- Versioned SQLite migrations with legacy-schema upgrade tests
-- Consistent SQLite backup, integrity validation, and guarded restore with automatic pre-restore safety backup
+### Repository and supply-chain controls
 
-### Remaining work
-- Backup retention/rotation policy and scheduled backup automation
-- Complete installation, configuration, and recovery documentation
+- Active `main-protection` ruleset requiring pull requests, up-to-date branches, resolved review threads, and the `test`, `security`, and `license-inventory` checks
+- Deletion and force-push protection; no bypass actors
+- MIT project license and third-party dependency license inventory
+- SHA-pinned GitHub Actions dependencies
+- CodeQL analysis for Python and GitHub Actions
+- CycloneDX 1.6 SBOM generation
+- Successful default-branch runs for Tests, Security, License Compliance, CodeQL, and SBOM have been observed on the current main commit
 
-**Deployment boundary:** The application remains bound to loopback. Do not expose it to a public network or enter real patient information until idle-session controls, operational hardening, privacy review, and an independent deployment security assessment are complete.
+### Remaining work in v0.2.0
+
+- Consolidate route-level input validation into reusable validators and expand boundary/property-based tests
+- Add complementary abuse controls for login attempts (the current limit is per username, not per source IP)
+- Review audit-event coverage, retention, and administrator access for operational needs
+- Test the Windows scheduled task and a complete restore procedure on a real Windows installation
+- Complete installation, configuration, backup, and recovery documentation
+- In GitHub Settings, enable **Require code scanning results** for CodeQL and add `generate-sbom` as a required check after confirming the corresponding settings; these are not currently enforced by the ruleset
+- Defer **Require signed commits** until a signing key is configured and a test commit is verified
+
+**Deployment boundary:** The application remains loopback-only. Do not expose it to a public network or enter real patient information. Local authentication and CI checks do not constitute production, clinical, privacy, or regulatory validation.
 
 ## v0.3 — Reporting and analytics
 
@@ -47,18 +62,18 @@ This roadmap distinguishes implemented work from planned work.
 
 ## v0.4 — Reliability and user experience
 
-- Backup retention and scheduled rotation policy
-- Data-layer observability and operational recovery improvements
+- Improve data-layer observability and operational recovery
+- Cross-platform scheduled backup support and backup monitoring
 - Accessibility, mobile layout, and form improvements
 - Improved local Windows packaging
 
 ## v1.0 — Deployable product
 
-- Documented web deployment architecture and secure configuration
-- Monitoring, logging, secrets management, and data-retention policy
-- Security and privacy assessment before multi-user operation
+- Separately designed and reviewed web deployment architecture
+- Production-grade identity, session, secrets, monitoring, and data-retention controls
+- Independent security and privacy assessment before multi-user operation
 - Technical documentation, user guide, and synthetic demo dataset for the portfolio
 
 ## Intended use
 
-LabManager is currently an educational portfolio project. It is not a diagnostic, treatment recommendation, or validated system for storing real health records. Clinical use or real health data would require separate design, evaluation, applicable legal and security controls, and validation for the intended use.
+LabManager is an educational portfolio project. It is not a diagnostic tool, treatment recommendation system, or validated repository for real health records. Clinical use or real health data would require separate design, validation, and applicable legal, privacy, and security controls.
