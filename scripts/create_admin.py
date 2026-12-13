@@ -1,6 +1,7 @@
 """Create the first active local administrator account for LabManager."""
 from datetime import datetime, timezone
 import argparse
+from contextlib import closing
 import getpass
 import sqlite3
 import sys
@@ -10,15 +11,24 @@ from werkzeug.security import generate_password_hash
 from app import DATABASE, initialize_database, valid_password, valid_username
 
 
+def configure_console_encoding():
+    """Prefer UTF-8 output so Persian CLI messages work on Windows and CI."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
 def active_administrator_exists(database):
     """Return whether the database already has an active administrator."""
-    with sqlite3.connect(database, timeout=10) as db:
+    with closing(sqlite3.connect(database, timeout=10)) as db, db:
         return db.execute(
             "SELECT 1 FROM users WHERE role = 'admin' AND is_active = 1 LIMIT 1"
         ).fetchone() is not None
 
 
 def main(argv=None):
+    configure_console_encoding()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--if-needed",
@@ -50,7 +60,7 @@ def main(argv=None):
     try:
         # Serialize the final check and insert so two bootstrap processes cannot
         # both create an administrator after observing an empty admin set.
-        with sqlite3.connect(DATABASE, timeout=10) as db:
+        with closing(sqlite3.connect(DATABASE, timeout=10)) as db, db:
             db.execute("BEGIN IMMEDIATE")
             if db.execute(
                 "SELECT 1 FROM users WHERE role = 'admin' AND is_active = 1 LIMIT 1"
