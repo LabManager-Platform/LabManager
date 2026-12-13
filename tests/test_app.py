@@ -686,6 +686,13 @@ class LabManagerTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.headers["Location"], "/")
 
+        response = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "next": "/\\\\example.com"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/")
+
     def test_invalid_language_is_not_accepted(self):
         import re
         page = self.client.get("/")
