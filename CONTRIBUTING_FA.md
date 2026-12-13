@@ -1,5 +1,7 @@
 # راهنمای مشارکت در LabManager
 
+[English](CONTRIBUTING.md)
+
 از علاقه‌مندی شما به مشارکت در پروژه سپاسگزاریم.
 
 ## پیش از ایجاد Pull Request
