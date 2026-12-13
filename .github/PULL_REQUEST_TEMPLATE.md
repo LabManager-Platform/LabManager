@@ -1,3 +1,5 @@
+> فارسی: [الگوی فارسی](PULL_REQUEST_TEMPLATE_FA.md)
+
 ## Summary
 
 Describe the change and its motivation.
