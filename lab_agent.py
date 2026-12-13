@@ -27,6 +27,14 @@ SYSTEM_PROMPT = """تو دستیار داخلی LabManager هستی. فارسی 
 فقط در حد پاسخ به پرسش مطرح کن و از بازگویی غیرضروری نام یا جزئیات مراجع
 خودداری کن. اگر پرسش مبهم است، یک پرسش روشن‌کننده بپرس."""
 
+SYSTEM_PROMPT_EN = """You are the LabManager assistant. Respond clearly in English.
+For every question about laboratory data, use the appropriate tool before answering.
+Never guess data. Tools are read-only. State clearly when information is not found.
+Do not use data for diagnosis, treatment recommendations, or clinical decisions.
+A stored reference range is a numeric comparison only, not a medical diagnosis.
+Only disclose information needed to answer the question; avoid unnecessarily
+repeating patient names or identifiers. Ask one clarifying question when needed."""
+
 TOOLS = [
     {
         "type": "function",
@@ -188,28 +196,40 @@ def _execute_tool(db, name, arguments):
     raise ValueError("ابزار درخواستی مجاز نیست.")
 
 
-def answer_question(db, question):
+def answer_question(db, question, language="fa"):
     """Run a local Ollama model with bounded, read-only lab data tools."""
     question = question.strip()
     if not question:
-        return "لطفاً پرسشت را بنویس."
+        return "Please enter a question." if language == "en" else "لطفاً پرسشت را بنویس."
     if len(question) > 500:
-        return "پرسش باید حداکثر ۵۰۰ نویسه باشد."
+        return "Questions must be 500 characters or fewer." if language == "en" else "پرسش باید حداکثر ۵۰۰ نویسه باشد."
 
     model = os.environ.get("LABMANAGER_OLLAMA_MODEL", "qwen2.5:7b").strip()
     if not model or len(model) > 100 or chr(0) in model or model.endswith((":cloud", "-cloud")):
         raise AgentUnavailable("یک مدل محلی Ollama معتبر تنظیم نشده است.")
 
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": SYSTEM_PROMPT_EN if language == "en" else SYSTEM_PROMPT},
         {"role": "user", "content": question},
     ]
+    tool_definitions = json.loads(json.dumps(TOOLS))
+    if language == "en":
+        descriptions = {
+            "get_lab_overview": "Get counts of patients, samples, results, and sample statuses.",
+            "list_pending_samples": "List received or in-progress samples.",
+            "get_abnormal_results": "List results outside their stored reference ranges.",
+            "lookup_sample": "Look up a sample and its recorded results by sample code.",
+            "lookup_patient": "Look up a patient and recent samples by patient code.",
+        }
+        for tool in tool_definitions:
+            tool["function"]["description"] = descriptions[tool["function"]["name"]]
+
     for _ in range(5):
         payload = json.dumps(
             {
                 "model": model,
                 "messages": messages,
-                "tools": TOOLS,
+                "tools": tool_definitions,
                 "stream": False,
                 "options": {"temperature": 0.2, "num_predict": 500},
             }
