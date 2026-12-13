@@ -1,5 +1,7 @@
 # LabManager Security Review
 
+[Persian version](SECURITY_REVIEW_FA.md)
+
 This document summarizes the security posture of the current default branch, main. Detailed findings and evidence are recorded in [the security audit](SECURITY_AUDIT.md) and [the implementation guide](SECURITY_IMPLEMENTATION.md).
 
 ## Current posture
