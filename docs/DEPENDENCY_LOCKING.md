@@ -12,7 +12,7 @@ pip-compile --resolver=backtracking --generate-hashes --allow-unsafe --strip-ext
 python -m pip install --require-hashes -r requirements-lock.txt
 ```
 
-Review every version change, transitive dependency, and generated SHA-256 hash before merging. Do not edit hashes manually. The repository workflow `Refresh dependency hash lock` generates and commits an updated lock on the dedicated automation branch. On pull requests it regenerates the lock and fails if the committed file is stale; it does not silently push changes to a pull-request branch. The generated lock is then installed with mandatory hashes and the application tests run on Ubuntu and Windows. The pull request must also pass the regular test, security, license, SBOM, and CodeQL workflows before merge.
+Review every version change, transitive dependency, and generated SHA-256 hash before merging. Do not edit hashes manually. The repository workflow `Refresh dependency hash lock` generates and commits an updated lock on the dedicated automation branch. On pull requests it regenerates the lock and fails if the committed file is stale; it does not silently push changes to a pull-request branch. The generated lock is then installed with mandatory hashes and the application tests run on Ubuntu and Windows. The regular Tests, Security (pip-audit), License Compliance, and SBOM workflows also consume this same runtime lock. The license inventory inspects only the locked runtime environment; its reporting tool is installed separately. The pull request must also pass these workflows and CodeQL before merge.
 
 ## Install the application
 
