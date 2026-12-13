@@ -789,7 +789,7 @@ def results():
                                     (sample_id, test_name, value, unit, low, high, date.today().isoformat()))
                 db.execute("UPDATE samples SET status = ? WHERE id = ?", ("تکمیل‌شده", sample_id))
                 record_audit_event(db, "result_created", "result", cursor.lastrowid)
-            flash("نتیجه با موفقیت ثبت شد.", "success")
+            flash(tr("نتیجه با موفقیت ثبت شد."), "success")
             return redirect(url_for("results"))
         except ValueError as error:
             if str(error) == "range":
