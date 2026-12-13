@@ -28,8 +28,8 @@
     </div>
     {% endif %}
     <div class="language-switch" aria-label="{{ t('تغییر زبان') }}">
-      <form method="post" action="{{ url_for('set_language', locale='fa') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button type="submit" {% if locale == 'fa' %}disabled aria-current="true"{% endif %}>{{ t('فارسی') }}</button></form>
-      <form method="post" action="{{ url_for('set_language', locale='en') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button type="submit" {% if locale == 'en' %}disabled aria-current="true"{% endif %}>{{ t('English') }}</button></form>
+      <form method="post" action="{{ url_for('set_language', locale='fa') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="{{ request.endpoint or '' }}"><button type="submit" {% if locale == 'fa' %}disabled aria-current="true"{% endif %}>{{ t('فارسی') }}</button></form>
+      <form method="post" action="{{ url_for('set_language', locale='en') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="return_to" value="{{ request.endpoint or '' }}"><button type="submit" {% if locale == 'en' %}disabled aria-current="true"{% endif %}>{{ t('English') }}</button></form>
     </div>
   </header>
   <main class="page">
