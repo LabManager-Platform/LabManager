@@ -1,5 +1,6 @@
 """Failure-mode and file-permission tests for SQLite backup/restore."""
 import os
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -23,7 +24,7 @@ class BackupRestoreFailureModeTests(unittest.TestCase):
 
     @staticmethod
     def create_database(path, marker):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.executescript(
                 """
                 CREATE TABLE patients (
@@ -60,7 +61,7 @@ class BackupRestoreFailureModeTests(unittest.TestCase):
 
     @staticmethod
     def marker(path):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             return db.execute("SELECT patient_code FROM patients").fetchone()[0]
 
     def test_interrupted_atomic_replace_keeps_live_database_unchanged(self):
