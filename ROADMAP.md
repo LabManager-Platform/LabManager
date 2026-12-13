@@ -30,6 +30,9 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 - Retention of seven routine snapshots and five pre-restore safety copies
 - Windows Task Scheduler installer/remover for daily backups when the configured user is logged on
 - Automated regression tests for authentication, access control, security controls, migrations, and backup/restore
+- Shared validators for text, dates, positive integer identifiers, finite numbers, and reference ranges, with boundary tests
+- Minimized local-assistant context: patient lookup no longer sends full names, record creation timestamps, or internal database IDs to the model
+- Consistent `LABMANAGER_INSTANCE_DIR` handling across the app, backup/restore scripts, and process lock
 
 ### Repository and supply-chain controls
 
@@ -43,8 +46,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 ### Remaining work in v0.2.0
 
-- Consolidate route-level input validation into reusable validators and expand boundary/property-based tests
-- Add complementary abuse controls for login attempts (the current limit is per username, not per source IP)
+- Review complementary login-abuse controls. The current limit is per username; a separate IP limit is not in scope for the loopback-only single-device version and should be reconsidered if a multi-user network architecture is designed
 - Review audit-event coverage, retention, and administrator access for operational needs
 - Test the Windows scheduled task and a complete restore procedure on a real Windows installation
 - Complete installation, configuration, backup, and recovery documentation

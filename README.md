@@ -1,6 +1,6 @@
 # LabManager
 
-> **Project status:** Initial educational prototype; actively being refined.
+> **Project status:** v0.2.0 security foundation; educational portfolio project under active development.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml/badge.svg)](https://github.com/nimakhoshnoudfar/LabManager/actions/workflows/tests.yml)
@@ -90,7 +90,7 @@ GitHub Actions runs the same test suite on pushes and pull requests.
 
 ### Data and configuration
 
-- The SQLite database is stored at <code>instance/labmanager.sqlite3</code>.
+- The default SQLite path is <code>instance/labmanager.sqlite3</code>. Set <code>LABMANAGER_INSTANCE_DIR</code> to use another data directory; the app, backup, restore, and process lock share that location.
 - The app listens only on <code>127.0.0.1</code> and is intended for local learning and portfolio demos.
 - <code>LABMANAGER_SECRET_KEY</code> is optional. If unset, a random key is generated at startup. Set it in the environment if sessions should remain valid across restarts; never commit its value.
 
@@ -110,7 +110,7 @@ Planned improvements are tracked in [ROADMAP.md](ROADMAP.md); the Persian versio
 
 ## فارسی
 
-> **وضعیت پروژه:** نسخهٔ اولیهٔ آموزشی؛ در حال توسعه.
+> **وضعیت پروژه:** زیرساخت امنیتی نسخهٔ 0.2.0؛ پروژهٔ آموزشی و پورتفولیو در حال توسعه.
 
 ### معرفی
 
@@ -170,4 +170,4 @@ GitHub Actions همین آزمون‌ها را پس از هر push و برای p
 
 
 
-> **Security boundary:** LabManager is a single-device prototype. Do not expose it through a reverse proxy, tunnel, LAN, or the public internet until authentication and authorization are implemented and independently assessed.
+> **Security boundary:** Local authentication, role checks, CSRF protection, audit events, and backup/restore controls are implemented. The app remains loopback-only; do not expose it through a reverse proxy, tunnel, LAN, or the public internet. Production deployment, Windows operational recovery, and independent security/privacy assessments remain outstanding.
