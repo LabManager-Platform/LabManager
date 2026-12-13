@@ -109,7 +109,7 @@ class LabAgentTests(unittest.TestCase):
             self.db, "lookup_patient", {"patient_code": "DEMO-001"}
         )
         self.assertTrue(result["found"])
-        self.assertEqual(result["patient"], {"id": 1, "patient_code": "DEMO-001"})
+        self.assertEqual(result["patient"], {"patient_code": "DEMO-001"})
         self.assertNotIn("full_name", result["patient"])
         self.assertNotIn("created_at", result["patient"])
         self.assertEqual(len(result["samples"]), 2)
