@@ -16,6 +16,6 @@ The raw inventory tool reported four entries (Flask, MarkupSafe, Werkzeug, and c
 
 The other three packages (Jinja2, blinker, and itsdangerous) had license values in their package metadata and were retained as reported by the inventory tool. The raw and reviewed JSON files in the `python-dependency-license-inventory` CI artifact provide the inspectable evidence for this snapshot.
 
-This table is not a complete static lockfile and must not be interpreted as the full dependency graph for every installation. The License Compliance workflow's uploaded raw and reviewed inventory artifacts are the build-specific records of packages actually installed in that CI environment. Review any additional packages in those artifacts before redistributing a build.
+The exact package versions in this table are now pinned in `requirements.txt`, but this is not a hash-locked installation: package artifact hashes are not recorded. The License Compliance workflow's uploaded raw and reviewed inventory artifacts are still the build-specific records of packages actually installed in that CI environment. The License Compliance workflow's uploaded raw and reviewed inventory artifacts are the build-specific records of packages actually installed in that CI environment. Review any additional packages in those artifacts before redistributing a build.
 
 This review records license identification only. It is not a legal compatibility opinion. Preserve required copyright and license notices when redistributing these dependencies. See [Third-Party Notices](THIRD_PARTY_NOTICES.md).
