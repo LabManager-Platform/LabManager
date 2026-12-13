@@ -640,6 +640,60 @@ class LabManagerTests(unittest.TestCase):
         )
 
 
+
+    def test_language_switch_localizes_interface_and_persists_through_auth(self):
+        import re
+
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        switched = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "next": "/"},
+        )
+        self.assertEqual(switched.status_code, 302)
+        english = self.client.get("/")
+        self.assertIn(b'<html lang="en" dir="ltr">', english.data)
+        self.assertIn(b"Laboratory dashboard", english.data)
+        self.assertIn(b"Patients", english.data)
+        self.assertIn(b"Within range", english.data)
+
+        for route in ("/patients", "/samples", "/results", "/assistant", "/account/password"):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b'<html lang="en" dir="ltr">', response.data)
+
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', english.data).group(1).decode()
+        self.client.post("/logout", data={"_csrf_token": token})
+        login_page = self.client.get("/login")
+        self.assertIn(b'<html lang="en" dir="ltr">', login_page.data)
+        self.login(self.client, "admin", "Strong-Test-Password-123")
+        self.assertIn(b"Laboratory dashboard", self.client.get("/").data)
+
+    def test_language_switch_requires_csrf_and_rejects_external_redirect(self):
+        response = self.client.post("/language/en", data={"next": "//example.com"})
+        self.assertEqual(response.status_code, 400)
+
+        import re
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = self.client.post(
+            "/language/en",
+            data={"_csrf_token": token, "next": "//example.com"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/")
+
+    def test_invalid_language_is_not_accepted(self):
+        import re
+        page = self.client.get("/")
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = self.client.post(
+            "/language/fr",
+            data={"_csrf_token": token, "next": "/"},
+        )
+        self.assertEqual(response.status_code, 404)
+
 if __name__ == "__main__":
     unittest.main()
 
