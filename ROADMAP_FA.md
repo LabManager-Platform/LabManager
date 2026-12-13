@@ -38,7 +38,7 @@
 
 - Ruleset فعال `main-protection` با الزام Pull Request، به‌روز بودن شاخه، حل گفتگوهای بازبینی و سه بررسی اجباری `test`، `security` و `license-inventory`
 - جلوگیری از حذف شاخه و Force Push؛ بدون عامل مجاز برای دور زدن قوانین
-- مجوز MIT و فهرست خودکار مجوز وابستگی‌های شخص ثالث
+- مجوز MIT، فهرست خودکار مجوز وابستگی‌های شخص ثالث و pin دقیق نسخهٔ هفت بستهٔ runtime؛ hash-lock هنوز انجام نشده است
 - اتصال GitHub Actions به commit SHA ثابت
 - تحلیل CodeQL برای Python و GitHub Actions
 - تولید SBOM با استاندارد CycloneDX 1.6
