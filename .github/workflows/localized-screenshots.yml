@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      LABMANAGER_INSTANCE_DIR: ${{ runner.temp }}/labmanager-screenshot-instance
+      LABMANAGER_INSTANCE_DIR: /tmp/labmanager-screenshot-instance
       LABMANAGER_SECRET_KEY: "ci-only-labmanager-screenshot-key-0123456789"
       LABMANAGER_SCREENSHOT_PASSWORD: "CI-Demo-Only-Password-12345"
       LABMANAGER_SCREENSHOT_DIR: artifacts
