@@ -657,7 +657,7 @@ class LabManagerTests(unittest.TestCase):
         self.assertIn(b"Patients", english.data)
         self.assertIn(b"Within range", english.data)
 
-        for route in ("/patients", "/samples", "/results", "/assistant", "/account/password"):
+        for route in ("/patients", "/samples", "/results", "/assistant", "/account/password", "/users", "/audit"):
             with self.subTest(route=route):
                 response = self.client.get(route)
                 self.assertEqual(response.status_code, 200)
