@@ -92,7 +92,7 @@ GitHub Actions runs the same test suite on pushes and pull requests.
 
 - The default SQLite path is <code>instance/labmanager.sqlite3</code>. Set <code>LABMANAGER_INSTANCE_DIR</code> to use another data directory; the app, backup, restore, and process lock share that location.
 - The app listens only on <code>127.0.0.1</code> and is intended for local learning and portfolio demos.
-- <code>LABMANAGER_SECRET_KEY</code> is optional. If unset, a random key is generated at startup. Set it in the environment if sessions should remain valid across restarts; never commit its value.
+- <code>LABMANAGER_SECRET_KEY</code> is optional. If unset, LabManager generates a random key once and stores it in <code>instance/secret_key</code> (or the configured instance directory) for reuse across restarts. Keep the instance directory private and include the key in secure backups; never commit or share it.
 
 ### Note
 
