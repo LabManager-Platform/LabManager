@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - automation/dependency-hash-lock
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -20,7 +23,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.head_ref || github.ref }}
           persist-credentials: true
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
@@ -49,7 +52,7 @@ jobs:
             echo "Generated lock is unchanged."
           else
             git commit -m "build(deps): generate verified Python hash lock"
-            git push origin HEAD:${{ github.ref_name }}
+            git push origin HEAD:${{ github.head_ref || github.ref_name }}
           fi
       - name: Upload generated lock for cross-platform validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
