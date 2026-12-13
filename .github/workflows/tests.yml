@@ -20,7 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install --require-hashes -r requirements-lock.txt
           python -m pip install "coverage>=7.6,<8"
       - name: Run tests with branch coverage (app.py and lab_agent.py)
         run: coverage run --rcfile=.coveragerc -m unittest discover -s tests -v
