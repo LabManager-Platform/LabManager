@@ -157,15 +157,27 @@ def set_language(locale):
     if locale not in {"fa", "en"}:
         abort(404)
     session["locale"] = locale
-    target = request.form.get("next", "")
-    if (
-        not target.startswith("/")
-        or target.startswith("//")
-        or "\\" in target
-        or any(ord(character) < 32 for character in target)
-        or urlparse(target).netloc
-        or urlparse(target).scheme
-    ):
+    return_to = request.form.get("return_to", "")
+    target = None
+    if return_to == "dashboard":
+        target = url_for("dashboard")
+    elif return_to == "patients":
+        target = url_for("patients")
+    elif return_to == "samples":
+        target = url_for("samples")
+    elif return_to == "results":
+        target = url_for("results")
+    elif return_to == "assistant":
+        target = url_for("assistant")
+    elif return_to == "users":
+        target = url_for("users")
+    elif return_to == "audit_log":
+        target = url_for("audit_log")
+    elif return_to == "account_password":
+        target = url_for("account_password")
+    elif return_to == "login":
+        target = url_for("login")
+    if target is None:
         target = url_for("dashboard") if session.get("user_id") else url_for("login")
     return redirect(target)
 
