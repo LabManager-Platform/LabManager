@@ -1,5 +1,7 @@
 # بررسی امنیتی LabManager
 
+[English version](SECURITY_REVIEW.md)
+
 این سند خلاصهٔ وضعیت امنیتی نسخهٔ موجود در شاخهٔ پیش‌فرض `main` است. جزئیات یافته‌ها و شواهد در [گزارش ممیزی امنیتی](SECURITY_AUDIT_FA.md) و [راهنمای پیاده‌سازی](SECURITY_IMPLEMENTATION_FA.md) آمده‌اند.
 
 ## وضعیت فعلی
