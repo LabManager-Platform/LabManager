@@ -1,5 +1,7 @@
 # LabManager Windows Operations Guide
 
+[نسخهٔ فارسی](WINDOWS_OPERATIONS_FA.md)
+
 This guide is for local operation of the educational LabManager application. Use synthetic data for every test. Never perform these steps with real patient information.
 
 ## 1. Install the daily backup task
