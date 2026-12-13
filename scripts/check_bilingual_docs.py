@@ -1,4 +1,4 @@
-"""Enforce core bilingual documentation and changelog discipline."""
+"""Enforce complete bilingual Markdown coverage and changelog discipline."""
 from __future__ import annotations
 
 import os
@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_PAIRS = (
@@ -14,6 +15,7 @@ REQUIRED_PAIRS = (
     ("CHANGELOG.md", "CHANGELOG_FA.md"),
     ("docs/DOCUMENTATION_POLICY.md", "docs/DOCUMENTATION_POLICY_FA.md"),
 )
+IGNORED_DIRECTORIES = {".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
 FUNCTIONAL_SUFFIXES = {
     ".py", ".html", ".htm", ".js", ".css", ".bat", ".cmd", ".ps1",
     ".yml", ".yaml", ".toml", ".ini", ".cfg", ".txt",
@@ -46,22 +48,47 @@ def changed_files() -> set[str]:
         capture_output=True,
         text=True,
     )
-    return {line.strip().replace("\\\\", "/") for line in result.stdout.splitlines() if line.strip()}
+    return {line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()}
 
 
 def document_pairs() -> set[tuple[str, str]]:
-    pairs = set(REQUIRED_PAIRS)
+    pairs: set[tuple[str, str]] = set()
     for candidate in ROOT.rglob("*.md"):
+        if any(part in IGNORED_DIRECTORIES for part in candidate.parts):
+            continue
         relative = candidate.relative_to(ROOT).as_posix()
         if candidate.stem.endswith("_FA"):
             english = candidate.with_name(candidate.stem[:-3] + candidate.suffix)
-            if english.is_file():
-                pairs.add((english.relative_to(ROOT).as_posix(), relative))
+            if not english.is_file():
+                fail(f"Persian document is missing its English counterpart: {relative} -> {english.relative_to(ROOT).as_posix()}")
+            pairs.add((english.relative_to(ROOT).as_posix(), relative))
         else:
             persian = candidate.with_name(candidate.stem + "_FA" + candidate.suffix)
-            if persian.is_file():
-                pairs.add((relative, persian.relative_to(ROOT).as_posix()))
+            if not persian.is_file():
+                fail(f"English document is missing its Persian counterpart: {relative} -> {persian.relative_to(ROOT).as_posix()}")
+            pairs.add((relative, persian.relative_to(ROOT).as_posix()))
     return pairs
+
+
+def validate_screenshot_references() -> None:
+    image_pattern = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+    for candidate in ROOT.rglob("*.md"):
+        if any(part in IGNORED_DIRECTORIES for part in candidate.parts):
+            continue
+        document = candidate.read_text(encoding="utf-8")
+        expected_suffix = "-fa" if candidate.stem.endswith("_FA") else "-en"
+        for raw_target in image_pattern.findall(document):
+            target = raw_target.strip().split()[0].strip("<>")
+            parsed = urlsplit(target)
+            if parsed.scheme or parsed.netloc:
+                continue
+            if "docs/screenshots/" not in parsed.path:
+                continue
+            image_path = ROOT / parsed.path
+            if not image_path.is_file():
+                fail(f"referenced screenshot does not exist: {candidate.relative_to(ROOT).as_posix()} -> {parsed.path}")
+            if not image_path.stem.endswith(expected_suffix):
+                fail(f"screenshot locale mismatch: {candidate.relative_to(ROOT).as_posix()} must use an image ending in {expected_suffix}: {parsed.path}")
 
 
 def is_functional(path: str) -> bool:
@@ -70,6 +97,8 @@ def is_functional(path: str) -> bool:
 
 
 def main() -> None:
+    pairs = document_pairs()
+    validate_screenshot_references()
     for english, persian in REQUIRED_PAIRS:
         if not (ROOT / english).is_file():
             fail(f"required English document is missing: {english}")
@@ -85,10 +114,10 @@ def main() -> None:
 
     changed = changed_files()
     if not changed:
-        print("Bilingual documentation integrity check passed (no PR diff supplied).")
+        print(f"Bilingual documentation integrity check passed; verified {len(pairs)} Markdown pairs and localized screenshot references (no PR diff supplied).")
         return
 
-    for english, persian in document_pairs():
+    for english, persian in pairs:
         if english in changed and persian not in changed:
             fail(f"{english} changed without its Persian counterpart {persian}")
         if persian in changed and english not in changed:
@@ -101,7 +130,7 @@ def main() -> None:
                 fail(f"functional/infrastructure changes require updating {changelog}")
         print("Functional/infrastructure changes include both changelog updates.")
 
-    print(f"Bilingual documentation check passed; inspected {len(changed)} changed paths.")
+    print(f"Bilingual documentation check passed; inspected {len(changed)} changed paths and {len(pairs)} Markdown pairs.")
 
 
 if __name__ == "__main__":

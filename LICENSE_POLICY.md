@@ -1,5 +1,7 @@
 # License and Third-Party Notices Policy
 
+[Persian version](LICENSE_POLICY_FA.md)
+
 ## Project license
 
 The original LabManager source code and project-authored documentation are released under the MIT License. The authoritative license text is in [LICENSE](LICENSE).
@@ -8,7 +10,7 @@ This grant applies only to material whose copyright is owned by the project auth
 
 ## Third-party dependencies
 
-Python dependencies retain their own copyright and license terms. The current direct runtime dependency is Flask, declared in `requirements.txt`; its transitive dependencies must also be included in the review. The CI inventory is the source of truth for the packages resolved in a particular build; the latest inspected artifact contained seven packages, including Flask's transitive dependencies.
+Python dependencies retain their own copyright and license terms. Seven direct runtime dependencies are declared with exact versions in `requirements.in`. The generated `requirements-lock.txt` records the resolved dependency set and SHA-256 hashes for permitted artifacts; CI installs it with `--require-hashes` on Ubuntu and Windows. The CI license inventory remains the source of truth for package metadata in a particular build.
 
 The [License Compliance workflow](.github/workflows/license-compliance.yml) creates a machine-readable inventory of installed Python package licenses for each push and pull request. The inventory is uploaded as a workflow artifact for human review. A missing or unknown license declaration fails the check. The current validation uses version-pinned, human-reviewed overrides for package metadata that is reported as unknown; other license values are recorded from package metadata. See [the dependency license review](docs/DEPENDENCY_LICENSE_REVIEW.md) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
