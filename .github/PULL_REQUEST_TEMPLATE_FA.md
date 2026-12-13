@@ -1,5 +1,7 @@
 ## خلاصه
 
+> English: [Pull request template](PULL_REQUEST_TEMPLATE.md)
+
 تغییر و دلیل انجام آن را توضیح دهید.
 
 ## اعتبارسنجی
