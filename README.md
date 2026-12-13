@@ -1,5 +1,7 @@
 # LabManager
 
+[Documentation index](docs/README.md) · [Persian index](docs/README_FA.md)
+
 > **An educational laboratory-management application and software-engineering portfolio project.**  
 > Built with Python, Flask, and SQLite, with Persian right-to-left and English left-to-right interfaces, plus an optional local AI assistant.
 
