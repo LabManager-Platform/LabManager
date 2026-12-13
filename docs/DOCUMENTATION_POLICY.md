@@ -35,7 +35,7 @@ LabManager is a bilingual project. English and Persian documentation are maintai
 
 ## Automation and limits
 
-The Bilingual Documentation GitHub Actions workflow verifies that every tracked Markdown file has a counterpart, checks required core pairs, and ensures that changes to functional or infrastructure files include updates to both changelogs. It also checks that the two changelogs contain matching dated headings.
+The Bilingual Documentation GitHub Actions workflow verifies that every tracked Markdown file has a counterpart, checks that embedded dashboard screenshots use the locale-specific filename and exist, checks required core pairs, and ensures that changes to functional or infrastructure files include updates to both changelogs. The separate Localized UI Screenshots workflow validates the actual dashboard language and text direction before capture; filename validation alone cannot prove image contents. It also checks that the two changelogs contain matching dated headings.
 
 Automation cannot reliably judge translation quality or whether a description is technically truthful. Human review of semantic parity and evidence remains required.
 
