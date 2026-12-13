@@ -168,6 +168,11 @@ def login():
         username = (request.form.get("username") or "").strip().lower()
         password = request.form.get("password") or ""
         now = int(time.time())
+        with get_db() as db:
+            db.execute(
+                "DELETE FROM login_attempts WHERE window_started_at <= ?",
+                (now - 900,),
+            )
         user = None
         attempts = None
         if valid_username(username):
