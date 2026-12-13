@@ -102,7 +102,7 @@ This is a portfolio and learning project. Use the included fictional records; th
 
 **License:** LabManager is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, subject to the license notice and disclaimer requirements.
 
-Security review, licensing, and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [License policy](LICENSE_POLICY.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md).
+Security review, licensing, and contribution guidance: [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security policy](SECURITY.md) · [License policy](LICENSE_POLICY.md) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md). · [Open-source project guide](OPEN_SOURCE.md).
 
 ### Roadmap
 
