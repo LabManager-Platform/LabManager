@@ -44,6 +44,12 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 - CycloneDX 1.6 SBOM generation
 - Successful default-branch runs for Tests, Security, License Compliance, CodeQL, and SBOM have been observed on the current main commit; the dedicated dependency-lock workflow also passed hash-enforced installation and application tests on Ubuntu and Windows
 
+### Documentation governance
+
+- Bilingual documentation policy published in English and Persian.
+- Automated pull-request validation checks required document pairs and requires both changelogs for functional and infrastructure changes.
+- Semantic accuracy and translation parity remain subject to human review.
+
 ### Remaining work in v0.2.0
 
 - Review complementary login-abuse controls. The current limit is per username; a separate IP limit is not in scope for the loopback-only single-device version and should be reconsidered if a multi-user network architecture is designed
