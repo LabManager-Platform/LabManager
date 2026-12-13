@@ -1,5 +1,7 @@
 # LabManager documentation index
 
+[نسخهٔ فارسی](README_FA.md)
+
 LabManager documentation is maintained in English and Persian. Each Markdown document has a language-matched counterpart.
 
 ## Project and collaboration
