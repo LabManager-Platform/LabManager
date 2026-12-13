@@ -239,6 +239,10 @@ EN.update({
     "پرسش و داده‌ها با مدل محلی Ollama پردازش می‌شوند و به سرویس بیرونی فرستاده نمی‌شوند. ابزارهای ایجنت فقط‌خواندنی هستند.": "Questions and data are processed by the local Ollama model and are not sent to an external service. Assistant tools are read-only.",
     "این دستیار ابزار مدیریت گردش کار است، نه ابزار تشخیص یا توصیهٔ پزشکی. محدودهٔ مرجع به‌تنهایی تفسیر پزشکی محسوب نمی‌شود.": "This assistant supports workflow management; it does not provide diagnosis or medical advice. A reference range alone is not a medical interpretation.",
     "درخواست پیدا نشد.": "Page not found.",
+    "نمونهٔ آزمایشی یک": "Demo Patient One",
+    "نمونهٔ آزمایشی دو": "Demo Patient Two",
+    "خون": "Blood",
+    "هموگلوبین": "Hemoglobin",
 })
 
 def translate(text, locale="fa"):
