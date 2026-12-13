@@ -11,3 +11,4 @@ All notable project changes are documented here. Each dated entry must have a se
 - Added a strict screenshot-localization rule: English documentation uses English UI captures and Persian documentation uses Persian UI captures; the English README no longer embeds the Persian dashboard image.
 - Added a CI workflow that runs the actual Flask application with synthetic data, verifies English LTR and Persian RTL rendering in Chromium, and uploads separate localized dashboard screenshots as an artifact for review before publication.
 - Added a regression test that checks every literal UI translation call in templates and backend messages has a non-empty English catalog entry.
+- Corrected the screenshot workflow to use a supported ephemeral instance path in the job environment.
