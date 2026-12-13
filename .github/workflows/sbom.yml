@@ -28,7 +28,7 @@ jobs:
       - name: Install application dependencies in an isolated environment
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -m pip install --require-hashes -r requirements-lock.txt
       - name: Install pinned CycloneDX generator separately
         run: |
           python -m venv .sbom-venv
