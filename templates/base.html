@@ -1,40 +1,44 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="{{ locale }}" dir="{{ direction }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}LabManager{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="locale-{{ locale }}">
   <header class="topbar">
-    <a class="brand" href="{{ url_for('dashboard') if current_user else url_for('login') }}"><span class="brand-mark">L</span><span>LabManager<small>مدیریت آزمایشگاه</small></span></a>
+    <a class="brand" href="{{ url_for('dashboard') if current_user else url_for('login') }}"><span class="brand-mark">L</span><span>LabManager<small>{{ t('مدیریت {{ t('آزمایش') }}گاه') }}</small></span></a>
     {% if current_user %}
     <nav>
-      <a href="{{ url_for('dashboard') }}">داشبورد</a>
-      <a href="{{ url_for('patients') }}">مراجعان</a>
-      <a href="{{ url_for('samples') }}">نمونه‌ها</a>
-      <a href="{{ url_for('results') }}">نتایج</a>
-      <a href="{{ url_for('assistant') }}">دستیار</a>
-      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">حساب‌ها</a><a href="{{ url_for('audit_log') }}">گزارش رویدادها</a>{% endif %}
+      <a href="{{ url_for('dashboard') }}">{{ t('داشبورد') }}</a>
+      <a href="{{ url_for('patients') }}">{{ t('{{ t('مراجع') }}ان') }}</a>
+      <a href="{{ url_for('samples') }}">{{ t('{{ t('نمونه') }}‌ها') }}</a>
+      <a href="{{ url_for('results') }}">{{ t('نتایج') }}</a>
+      <a href="{{ url_for('assistant') }}">{{ t('دستیار') }}</a>
+      {% if current_user.role == 'admin' %}<a href="{{ url_for('users') }}">{{ t('حساب‌ها') }}</a><a href="{{ url_for('audit_log') }}">{{ t('{{ t('گزارش {{ t('رویداد') }}') }}ها') }}</a>{% endif %}
     </nav>
     <div class="account">
       <span>{{ current_user.username }} · {{ {'admin':'مدیر','technician':'کارشناس','viewer':'مشاهده‌گر'}.get(current_user.role, current_user.role) }}</span>
-      <a href="{{ url_for('account_password') }}">تغییر گذرواژه</a>
+      <a href="{{ url_for('account_password') }}">{{ t('تغییر {{ t('گذرواژه') }}') }}</a>
       <form method="post" action="{{ url_for('logout') }}">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-        <button class="button secondary" type="submit">خروج</button>
+        <button class="button secondary" type="submit">{{ t('خروج') }}</button>
       </form>
     </div>
     {% endif %}
+    <div class="language-switch" aria-label="{{ t('تغییر زبان') }}">
+      <form method="post" action="{{ url_for('set_language', locale='fa') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button type="submit" {% if locale == 'fa' %}disabled aria-current="true"{% endif %}>{{ t('فارسی') }}</button></form>
+      <form method="post" action="{{ url_for('set_language', locale='en') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}"><button type="submit" {% if locale == 'en' %}disabled aria-current="true"{% endif %}>{{ t('English') }}</button></form>
+    </div>
   </header>
   <main class="page">
-    <div class="notice">نسخهٔ نمایشی LabManager · از اطلاعات ساختگی استفاده شده است</div>
+    <div class="notice">{{ t('نسخهٔ نمایشی LabManager · از اطلاعات ساختگی استفاده شده است') }}</div>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}<div class="flash-list">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer>LabManager · نمونه‌کار آموزشی</footer>
+  <footer>{{ t('LabManager · {{ t('نمونه') }}‌کار آموزشی') }}</footer>
 </body>
 </html>
