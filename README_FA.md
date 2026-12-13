@@ -166,6 +166,8 @@ GitHub Actions مجموعه‌آزمون‌های خودکار را برای pus
 | [اعلان‌های اجزای شخص ثالث](docs/THIRD_PARTY_NOTICES.md) | اطلاعات مجوز اجزای خارجی |
 | [بررسی مجوز وابستگی‌ها](docs/DEPENDENCY_LICENSE_REVIEW.md) | فهرست و بررسی مجوز وابستگی‌ها |
 | [راهنمای عملیات Windows](docs/WINDOWS_OPERATIONS_FA.md) | پشتیبان‌گیری، بازیابی و عملیات Windows |
+| [تاریخچهٔ تغییرات](CHANGELOG_FA.md) · [English changelog](CHANGELOG.md) | ثبت تاریخ‌دار تغییرات پروژه به هر دو زبان |
+| [سیاست مستندسازی](docs/DOCUMENTATION_POLICY_FA.md) · [English policy](docs/DOCUMENTATION_POLICY.md) | قواعد الزامی مستندسازی دوزبانه و بازبینی |
 
 ## مجوز
 
