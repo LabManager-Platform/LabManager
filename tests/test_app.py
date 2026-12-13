@@ -100,6 +100,11 @@ class LabManagerTests(unittest.TestCase):
         self.assertEqual(self.client.get("/health").get_json(), {"status": "ok"})
         self.assertEqual(self.client.get("/").headers["X-Frame-Options"], "DENY")
         self.assertEqual(self.client.get("/").headers["X-Content-Type-Options"], "nosniff")
+        csp = self.client.get("/").headers["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", csp)
+        self.assertIn("object-src 'none'", csp)
+        self.assertIn("frame-ancestors 'none'", csp)
+        self.assertIn("script-src 'self'", csp)
         self.assertTrue(self.app_module.app.config["SESSION_COOKIE_HTTPONLY"])
         self.assertEqual(self.app_module.app.config["SESSION_COOKIE_SAMESITE"], "Lax")
 
