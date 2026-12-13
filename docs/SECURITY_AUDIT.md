@@ -6,7 +6,7 @@
 **Reviewed baseline commit:** 391a86c4a7bec4b98494802dbf3e12daf93037f8  
 **Scope:** Flask application, authentication and authorization, SQLite, local Ollama assistant, runtime configuration, tests, GitHub Actions, branch rules, and repository documentation.
 
- > This is a repository code/configuration review. It is not an independent third-party audit, penetration test of a deployed host, or compliance certification. The reviewed commit is a historical baseline and is not the current main HEAD. Changes merged after that baseline are outside the scope of this report.
+> This is a repository code/configuration review. It is not an independent third-party audit, penetration test of a deployed host, or compliance certification. The reviewed commit is a historical baseline and is not the current main HEAD. Changes merged after that baseline are outside the scope of this report.
 
 ## Executive summary
 
