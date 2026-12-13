@@ -1,5 +1,7 @@
 # Contributing to LabManager
 
+[فارسی](CONTRIBUTING_FA.md)
+
 Thank you for considering a contribution.
 
 ## Before opening a pull request
