@@ -68,6 +68,8 @@ Backups are stored under the ignored `backups/` directory by default. The newest
 
 To install a daily Windows backup task (02:00, while your user is logged on), run `powershell -ExecutionPolicy Bypass -File scripts/install_backup_task.ps1`. Remove it with `scripts/remove_backup_task.ps1`. On macOS/Linux, schedule `python -m scripts.backup_database --keep 7` with the operating system scheduler.
 
+For a Windows Task Scheduler verification checklist, restore rehearsal, and separate session-key backup guidance, see [Windows operations (Persian)](docs/WINDOWS_OPERATIONS_FA.md).
+
 ### Local AI assistant
 
 The assistant uses Ollama on the same machine; it does not send questions or lab data to an external AI service. Install Ollama, then download the default model and start the Ollama service:
