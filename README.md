@@ -45,7 +45,7 @@ Keep the terminal window open while using the application. Press `Ctrl+C` in tha
 From the repository root:
 
 ```powershell
-py -3 -m venv .venv
+py -3.12 -m venv .venv
 .venv/Scripts/python.exe -m pip install --require-hashes -r requirements-lock.txt
 .venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
@@ -54,7 +54,7 @@ py -3 -m venv .venv
 On macOS or Linux:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements-lock.txt
 .venv/bin/python -m scripts.create_admin --if-needed
 .venv/bin/python app.py
