@@ -17,13 +17,15 @@ A successful inventory check is not legal advice and does not by itself establis
 1. Review the package's exact version, source, copyright holder, license text, and any NOTICE file.
 2. Check obligations such as attribution, source-disclosure, patent, trademark, and redistribution conditions.
 3. Preserve upstream license and NOTICE files when required.
-4. Update this policy and the project's third-party notices when distribution obligations change.
+4. Update [THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md), this policy, and the project's SBOM/release inventory when distribution obligations change.
 5. Do not copy third-party assets into the project unless their origin and permitted use are documented.
 
 ## External AI models and tools
 
-Ollama and any downloaded model (including model weights and associated tokenizer/configuration files) are separate third-party components. Their licenses and acceptable-use terms must be reviewed independently. The MIT license for LabManager does not grant rights to those components.
+Ollama and downloaded model artifacts (including model weights, tokenizer/configuration files, quantized variants, and bundled runtime components) are separate third-party components. Their licenses and acceptable-use terms must be reviewed independently. The MIT license for LabManager does not grant rights to those components.
+
+The current default model identifier is `qwen2.5:7b`. The Qwen2.5 7B Instruct model family is published under Apache License 2.0. Ollama's source repository declares MIT; this does not mean every binary distribution or component bundled with it is exclusively MIT-licensed. The model and runtime are installed separately and are not bundled in the LabManager repository. See [Third-Party Notices](docs/THIRD_PARTY_NOTICES.md) for the recorded sources and release requirements.
 
 ## Scope and limitations
 
-The project is an educational portfolio prototype. This policy is a compliance process, not a legal opinion, certification, or guarantee of compatibility. If the project is distributed as a bundled application, perform a release-specific dependency and asset audit and include all required notices with that release.
+The project is an educational portfolio prototype. This policy is a compliance process, not a legal opinion, certification, or guarantee of compatibility. If the project is distributed as a bundled application, perform a release-specific dependency, model, runtime, and asset audit and include all required notices with that release.
