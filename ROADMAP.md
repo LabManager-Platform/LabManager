@@ -13,6 +13,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 ### Implemented application controls
 
+- Bilingual Persian/English interface: Persian remains the default; users can switch to English from the login page and application pages. Layout direction, document language, navigation, validation messages, displayed statuses, and local-assistant instructions follow the selected locale. The underlying database values remain unchanged, and locale selection is preserved across authentication and session transitions.
 - Persistent session secret stored locally outside source control, with environment-variable override
 - CSRF protection on POST requests
 - HttpOnly and SameSite=Lax session cookies; optional Secure flag for HTTPS
