@@ -1,5 +1,7 @@
 # Branch Protection Standard
 
+[نسخهٔ فارسی](BRANCH_PROTECTION_FA.md)
+
 The default branch is `main`. The repository owner has created an active repository ruleset named `main-protection` targeting the default branch.
 
 ## Verified active controls
@@ -18,7 +20,7 @@ The project has one maintainer, so the required approving review count is intent
 
 ## Additional hardening still pending
 
-The CodeQL and CycloneDX SBOM workflows are merged into `main`. The default-branch Tests, Security, License Compliance, CodeQL (Python and GitHub Actions), and SBOM workflows completed successfully on commit `9d454fffa708cf76f8190066ce0df3696d1c7bce` (2026-12-13). The ruleset is now ready for the following additional controls, subject to owner action in GitHub Settings.
+The CodeQL and CycloneDX SBOM workflows are merged into `main`. The latest verified pull-request CI for the documentation baseline passed Tests, Security, License Compliance, CodeQL (Python and GitHub Actions), SBOM, and bilingual documentation validation. The default-branch ruleset still does not require CodeQL results or SBOM generation. The ruleset is now ready for the following additional controls, subject to owner action in GitHub Settings.
 
 - **Require code scanning results** and select CodeQL.
 - Add `generate-sbom` as a required status check. Its successful check context has been confirmed on `main`.
