@@ -1,4 +1,5 @@
 import importlib.util
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -15,7 +16,7 @@ class CreateAdminBootstrapTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory(prefix="labmanager-admin-test-")
         self.database = Path(self.temp_dir.name) / "labmanager.sqlite3"
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             db.execute(
                 "CREATE TABLE users ("
                 "id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, "
