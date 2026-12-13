@@ -13,3 +13,4 @@ All notable project changes are documented here. Each dated entry must have a se
 - Added a regression test that checks every literal UI translation call in templates and backend messages has a non-empty English catalog entry.
 - Corrected the screenshot workflow to use a supported ephemeral instance path in the job environment.
 - Pinned the screenshot workflow to Ubuntu 24.04 because the selected Playwright release does not support the hosted Ubuntu 26.04 image.
+- Made the screenshot runner add the repository root to its Python import path so it works when invoked as a script from the repository root.
