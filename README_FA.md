@@ -8,7 +8,7 @@
 
 [English](README.md) · **فارسی** · [راهنمای پروژهٔ متن‌باز](OPEN_SOURCE_FA.md)
 
-![پیشخوان فارسی LabManager](https://github.com/user-attachments/assets/5b3906cc-8c47-41a6-a1d1-cdc3419b7d65)
+![پیشخوان LabManager با رابط فارسی و چیدمان راست‌چین](docs/screenshots/dashboard-fa.png)
 
 ## معرفی پروژه
 
