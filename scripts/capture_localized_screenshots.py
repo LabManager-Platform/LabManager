@@ -77,7 +77,7 @@ def capture() -> None:
 
         page.locator('input[name="username"]').fill(USERNAME)
         page.locator('input[name="password"]').fill(PASSWORD)
-        page.locator('form[method="post"] button[type="submit"]').click()
+        page.locator('input[name="password"]').press("Enter")
         page.wait_for_url(f"{BASE_URL}/")
         page.wait_for_load_state("networkidle")
 
