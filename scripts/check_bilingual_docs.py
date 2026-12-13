@@ -63,8 +63,8 @@ def main() -> None:
 
     en_text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     fa_text = (ROOT / "CHANGELOG_FA.md").read_text(encoding="utf-8")
-    en_dates = set(re.findall(r"^## (\\d{4}-\\d{2}-\\d{2})$", en_text, re.M))
-    fa_dates = set(re.findall(r"^## (\\d{4}-\\d{2}-\\d{2})$", fa_text, re.M))
+    en_dates = set(re.findall(r"^## (\d{4}-\d{2}-\d{2})$", en_text, re.M))
+    fa_dates = set(re.findall(r"^## (\d{4}-\d{2}-\d{2})$", fa_text, re.M))
     if not en_dates or en_dates != fa_dates:
         fail("CHANGELOG.md and CHANGELOG_FA.md must contain matching dated headings")
 
