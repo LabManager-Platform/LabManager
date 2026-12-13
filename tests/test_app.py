@@ -656,6 +656,8 @@ class LabManagerTests(unittest.TestCase):
         self.assertIn(b"Laboratory dashboard", english.data)
         self.assertIn(b"Patients", english.data)
         self.assertIn(b"Within range", english.data)
+        self.assertIn(b"Demo Patient One", english.data)
+        self.assertIn(b"Hemoglobin", english.data)
 
         for route in ("/patients", "/samples", "/results", "/assistant", "/account/password", "/users", "/audit"):
             with self.subTest(route=route):
