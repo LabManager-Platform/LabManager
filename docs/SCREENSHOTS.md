@@ -29,8 +29,12 @@ inspected, and committed to this directory using these exact names:
 - `docs/screenshots/dashboard-fa.png`
 
 Only embed `dashboard-en.png` in English documentation and `dashboard-fa.png` in
-Persian documentation. Do not edit the images to simulate localization. If the capture
-workflow fails or a screenshot is not available, leave the corresponding image out.
+Persian documentation. The Bilingual Documentation workflow checks that referenced
+screenshots exist and that the filename suffix matches the document locale (`-en` or
+`-fa`). This filename check does not inspect image pixels; the capture workflow above
+validates the actual UI language and text direction. Do not edit the images to simulate
+localization. If the capture workflow fails or a screenshot is not available, leave the
+corresponding image out.
 
 ## Scope and limitations
 

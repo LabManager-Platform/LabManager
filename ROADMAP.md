@@ -48,7 +48,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 ### Documentation governance
 
 - Bilingual documentation policy published in English and Persian.
-- Automated pull-request validation checks required document pairs and requires both changelogs for functional and infrastructure changes.
+- Automated pull-request validation requires a Persian/English counterpart for every tracked Markdown file, including GitHub templates under `.github`; it also checks that embedded dashboard screenshots exist and use a filename suffix matching the document language (`-en` or `-fa`). Functional and infrastructure changes must update both changelogs.
 - Semantic accuracy and translation parity remain subject to human review.
 - A CI workflow captures the actual English LTR and Persian RTL dashboards using a disposable synthetic-data instance; both inspected images are now committed under `docs/screenshots/` and embedded only in their matching language READMEs.
 
