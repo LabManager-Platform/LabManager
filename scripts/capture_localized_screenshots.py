@@ -14,11 +14,13 @@ import time
 import urllib.error
 import urllib.request
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from werkzeug.security import generate_password_hash
 
 from app import DATABASE
-
-ROOT = Path(__file__).resolve().parents[1]
 BASE_URL = "http://127.0.0.1:5000"
 OUTPUT_DIR = Path(os.environ.get("LABMANAGER_SCREENSHOT_DIR", ROOT / "artifacts"))
 USERNAME = os.environ.get("LABMANAGER_SCREENSHOT_USERNAME", "demo-admin")
