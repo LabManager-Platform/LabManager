@@ -8,9 +8,9 @@ This grant applies only to material whose copyright is owned by the project auth
 
 ## Third-party dependencies
 
-Python dependencies retain their own copyright and license terms. The current direct runtime dependency is Flask, declared in `requirements.txt`; its transitive dependencies must also be included in the review.
+Python dependencies retain their own copyright and license terms. The current direct runtime dependency is Flask, declared in `requirements.txt`; its transitive dependencies must also be included in the review. The CI inventory is the source of truth for the packages resolved in a particular build; the latest inspected artifact contained seven packages, including Flask's transitive dependencies.
 
-The [License Compliance workflow](.github/workflows/license-compliance.yml) creates a machine-readable inventory of installed Python package licenses for each push and pull request. The inventory is uploaded as a workflow artifact for human review. A missing or unknown license declaration fails the check.
+The [License Compliance workflow](.github/workflows/license-compliance.yml) creates a machine-readable inventory of installed Python package licenses for each push and pull request. The inventory is uploaded as a workflow artifact for human review. A missing or unknown license declaration fails the check. The current validation uses version-pinned, human-reviewed overrides for package metadata that is reported as unknown; other license values are recorded from package metadata. See [the dependency license review](docs/DEPENDENCY_LICENSE_REVIEW.md) and [third-party notices](docs/THIRD_PARTY_NOTICES.md).
 
 A successful inventory check is not legal advice and does not by itself establish that every license is compatible with every intended use. Before adding, upgrading, bundling, or redistributing a dependency:
 
