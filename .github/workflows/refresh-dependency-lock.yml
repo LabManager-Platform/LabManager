@@ -43,7 +43,8 @@ jobs:
         run: |
           python -m venv .venv-lock
           .venv-lock/bin/python -m pip install --require-hashes -r requirements-lock.txt
-      - name: Commit generated lock
+      - name: Commit generated lock on automation branch
+        if: github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -52,7 +53,15 @@ jobs:
             echo "Generated lock is unchanged."
           else
             git commit -m "build(deps): generate verified Python hash lock"
-            git push origin HEAD:${{ github.head_ref || github.ref_name }}
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+      - name: Fail pull request when committed lock is stale
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet -- requirements-lock.txt; then
+            echo "::error::requirements-lock.txt is stale. Regenerate it with the documented pip-tools command and commit the result."
+            git --no-pager diff -- requirements-lock.txt
+            exit 1
           fi
       - name: Upload generated lock for cross-platform validation
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

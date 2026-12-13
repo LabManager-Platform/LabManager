@@ -32,7 +32,7 @@ LabManager یک نمونهٔ محلی برای نمایش گردش‌کار پا
 
 ### نصب و اجرا در Windows
 
-۱. Python 3 را نصب کن.
+۱. Python 3.12 را نصب کن.
 
 ۲. مخزن را دانلود یا clone کن؛ اگر فایل ZIP را دریافت کرده‌ای، آن را استخراج کن.
 
@@ -42,15 +42,15 @@ LabManager یک نمونهٔ محلی برای نمایش گردش‌کار پا
 
 ۵. مرورگر را در نشانی [http://127.0.0.1:5000](http://127.0.0.1:5000) باز کن.
 
-راه‌انداز در صورت نیاز محیط مجازی را ایجاد و وابستگی‌های Python را نصب می‌کند؛ بنابراین برای راه‌اندازی اولیه اتصال اینترنت لازم است. هنگام استفاده از برنامه، پنجرهٔ فرمان باید باز بماند. برای توقف برنامه، `Ctrl+C` را در همان پنجره بزن.
+راه‌انداز در صورت نیاز محیط مجازی Python 3.12 را ایجاد و وابستگی‌های قفل‌شده با هش را نصب می‌کند؛ بنابراین برای راه‌اندازی اولیه اتصال اینترنت لازم است. هنگام استفاده از برنامه، پنجرهٔ فرمان باید باز بماند. برای توقف برنامه، `Ctrl+C` را در همان پنجره بزن.
 
 ### نصب و اجرای دستی
 
 دستورها را از پوشهٔ اصلی پروژه اجرا کن:
 
 ```powershell
-py -3 -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
+py -3.12 -m venv .venv
+.venv/Scripts/python.exe -m pip install --require-hashes -r requirements-lock.txt
 .venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
 ```
@@ -58,8 +58,8 @@ py -3 -m venv .venv
 در macOS و Linux:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+python3.12 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements-lock.txt
 .venv/bin/python -m scripts.create_admin --if-needed
 .venv/bin/python app.py
 ```

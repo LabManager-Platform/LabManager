@@ -38,11 +38,11 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 - Active `main-protection` ruleset requiring pull requests, up-to-date branches, resolved review threads, and the `test`, `security`, and `license-inventory` checks
 - Deletion and force-push protection; no bypass actors
-- MIT project license, third-party dependency license inventory, and exact pins for the seven-package runtime set; hash locking remains pending
+- MIT project license, third-party dependency license inventory, exact direct runtime pins, and a generated SHA-256 hash lock for the complete resolved runtime dependency set; hash-enforced installation and application tests pass on Python 3.12 for Ubuntu and Windows
 - SHA-pinned GitHub Actions dependencies
 - CodeQL analysis for Python and GitHub Actions
 - CycloneDX 1.6 SBOM generation
-- Successful default-branch runs for Tests, Security, License Compliance, CodeQL, and SBOM have been observed on the current main commit
+- Successful default-branch runs for Tests, Security, License Compliance, CodeQL, and SBOM have been observed on the current main commit; the dedicated dependency-lock workflow also passed hash-enforced installation and application tests on Ubuntu and Windows
 
 ### Remaining work in v0.2.0
 

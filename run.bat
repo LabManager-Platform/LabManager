@@ -7,18 +7,24 @@ echo ==========================================
 echo.
 
 if not exist ".venv\Scripts\python.exe" (
-    echo در حال ساخت محیط اجرای برنامه...
+    echo در حال ساخت محیط اجرای Python 3.12...
     where py >nul 2>nul
-    if errorlevel 1 (
-        python -m venv .venv
-    ) else (
-        py -3 -m venv .venv
+    if not errorlevel 1 (
+        py -3.12 -m venv .venv
+        if not errorlevel 1 goto venv_ready
     )
+    python -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 12) else 1)"
+    if errorlevel 1 goto python_version
+    python -m venv .venv
     if errorlevel 1 goto failed
 )
 
-echo در حال بررسی و نصب کتابخانه‌های موردنیاز...
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+:venv_ready
+".venv\Scripts\python.exe" -c "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 12) else 1)"
+if errorlevel 1 goto python_version
+
+echo در حال بررسی و نصب کتابخانه‌های قفل‌شده...
+".venv\Scripts\python.exe" -m pip install --require-hashes -r requirements-lock.txt
 if errorlevel 1 goto failed
 
 echo.
@@ -33,9 +39,15 @@ start "" "http://127.0.0.1:5000"
 ".venv\Scripts\python.exe" app.py
 goto end
 
+:python_version
+echo.
+echo LabManager requires Python 3.12. Install Python 3.12 or recreate the .venv with Python 3.12.
+pause
+goto end
+
 :failed
 echo.
-echo راه‌اندازی ناموفق بود. اتصال اینترنت و نصب بودن Python را بررسی کن.
+echo راه‌اندازی ناموفق بود. اتصال اینترنت و نصب بودن Python 3.12 را بررسی کن.
 echo اگر خطا باقی ماند، از همین پنجره عکس بفرست.
 pause
 
