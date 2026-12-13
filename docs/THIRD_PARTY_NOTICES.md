@@ -8,16 +8,21 @@ LabManager's original code and project-authored documentation are licensed under
 
 ## Python runtime dependencies
 
-The direct runtime requirement is Flask. Its resolved transitive dependencies must also be considered. The following package versions have been explicitly reviewed and recorded in [the dependency license review](DEPENDENCY_LICENSE_REVIEW.md):
+The direct runtime requirement is Flask. Its resolved transitive dependencies must also be considered. The latest inspected CI inventory for this repository contained seven installed packages. The table below records the exact versions and license identifiers reported by the reviewed inventory:
 
-| Component | Reviewed version | License | Upstream source |
+| Component | Reviewed version | License reported by inventory | Upstream source |
 |---|---:|---|---|
 | Flask | 3.1.3 | BSD-3-Clause | https://pypi.org/project/Flask/3.1.3/ |
+| Jinja2 | 3.1.6 | BSD License | https://pypi.org/project/Jinja2/3.1.6/ |
 | MarkupSafe | 3.0.4 | BSD-3-Clause | https://pypi.org/project/MarkupSafe/3.0.4/ |
 | Werkzeug | 3.1.9 | BSD-3-Clause | https://pypi.org/project/Werkzeug/3.1.9/ |
+| blinker | 1.9.0 | MIT License | https://pypi.org/project/blinker/1.9.0/ |
 | click | 8.5.1 | BSD-3-Clause | https://pypi.org/project/click/8.5.1/ |
+| itsdangerous | 2.2.0 | BSD License | https://pypi.org/project/itsdangerous/2.2.0/ |
 
-These are reviewed package versions, not a promise that every future environment resolves to the same versions. For each build, consult the `python-dependency-license-inventory` artifact produced by the License Compliance workflow. That artifact records the packages actually installed in that CI run. A release must retain the applicable upstream license and copyright notices for every dependency it redistributes. This repository does not currently vendor these Python packages.
+Four packages (Flask, MarkupSafe, Werkzeug, and click) required version-pinned human-reviewed overrides because the raw inventory tool reported their license metadata as `UNKNOWN`. Jinja2, blinker, and itsdangerous were reported directly from package metadata. The [dependency license review](DEPENDENCY_LICENSE_REVIEW.md) records this distinction and the review evidence.
+
+This is a snapshot of the packages installed in one CI environment, not a permanent lockfile or a guarantee that every future environment resolves to the same versions. For each build, consult the `python-dependency-license-inventory` artifact produced by the License Compliance workflow. A release must retain the applicable upstream license and copyright notices for every dependency it redistributes. This repository does not currently vendor these Python packages.
 
 ## Optional local AI runtime
 
