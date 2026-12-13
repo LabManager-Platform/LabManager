@@ -169,7 +169,7 @@ def _execute_tool(db, name, arguments):
         if not isinstance(code, str) or not code.strip() or len(code) > 50:
             raise ValueError("کد مراجع معتبر نیست.")
         patient = db.execute(
-            """SELECT id, patient_code, full_name, created_at FROM patients
+            """SELECT id, patient_code FROM patients
                WHERE lower(patient_code) = lower(?)""",
             (code.strip(),),
         ).fetchone()
