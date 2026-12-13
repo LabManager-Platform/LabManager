@@ -1,4 +1,5 @@
 import importlib.util
+from contextlib import closing
 import sqlite3
 import sys
 import tempfile
@@ -15,7 +16,7 @@ class CreateAdminBootstrapTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory(prefix="labmanager-admin-test-")
         self.database = Path(self.temp_dir.name) / "labmanager.sqlite3"
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             db.execute(
                 "CREATE TABLE users ("
                 "id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, "
@@ -42,7 +43,7 @@ class CreateAdminBootstrapTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def add_user(self, username, role="viewer", is_active=1):
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             db.execute(
                 "INSERT INTO users "
                 "(username, password_hash, role, is_active, created_at) "
@@ -73,7 +74,7 @@ class CreateAdminBootstrapTests(unittest.TestCase):
         ):
             self.assertEqual(self.module.main([]), 0)
 
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             row = db.execute(
                 "SELECT role, is_active FROM users WHERE username = 'newadmin'"
             ).fetchone()
@@ -90,7 +91,7 @@ class CreateAdminBootstrapTests(unittest.TestCase):
         ):
             self.assertEqual(self.module.main([]), 0)
 
-        with sqlite3.connect(self.database) as db:
+        with closing(sqlite3.connect(self.database)) as db, db:
             active_admins = db.execute(
                 "SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1"
             ).fetchone()[0]
