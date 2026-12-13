@@ -1,5 +1,7 @@
 # نقشهٔ راه اصلاحات امنیتی LabManager
 
+[English version](SECURITY_REMEDIATION_ROADMAP.md)
+
 ## مرحله ۱ — پایهٔ امن نسخهٔ محلی
 - [x] کلید نشست پایدار و خارج از Git
 - [x] CSRF برای POST
