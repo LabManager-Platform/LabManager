@@ -205,6 +205,29 @@ EN = {
     "ثبت نتیجه": "Result created",
 }
 
+EN.update({
+    "اختیاری": "Optional",
+    "مدیر — مدیریت حساب‌ها و همهٔ دسترسی‌ها": "Administrator — account management and full access",
+    "کارشناس — ثبت و مشاهدهٔ داده‌ها": "Technician — view and enter records",
+    "مشاهده‌گر — فقط مشاهده": "Viewer — read-only access",
+    "ثبت و مشاهدهٔ داده‌ها": "view and enter records",
+    "فقط مشاهده": "read-only access",
+    "مدیریت حساب‌ها و همهٔ دسترسی‌ها": "account management and full access",
+    "ناوبری اصلی": "Main navigation",
+    "مدیریت حساب‌ها": "User management",
+    "مدیریت دسترسی": "Access management",
+    "login_success": "Successful sign-in",
+    "login_failure": "Failed sign-in",
+    "logout": "Sign-out",
+    "user_created": "User created",
+    "user_updated": "User updated",
+    "password_reset_by_admin": "Password reset by administrator",
+    "password_changed": "Password changed",
+    "patient_created": "Patient created",
+    "sample_created": "Sample created",
+    "result_created": "Result created",
+})
+
 def translate(text, locale="fa"):
     """Translate a Persian source string for the selected supported locale."""
     if locale != "en":
