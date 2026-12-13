@@ -89,7 +89,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
             db.execute(f"PRAGMA user_version = {schema_version}")
 
     def patient_codes(self, path):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             return [
                 row[0]
                 for row in db.execute(
