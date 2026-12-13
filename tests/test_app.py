@@ -703,6 +703,24 @@ class LabManagerTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+
+    def test_language_switch_is_available_before_sign_in(self):
+        import re
+
+        anonymous_client = self.app_module.app.test_client()
+        page = anonymous_client.get("/login")
+        self.assertIn(b"English", page.data)
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', page.data).group(1).decode()
+        response = anonymous_client.post(
+            "/language/en",
+            data={"_csrf_token": token, "return_to": "login"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/login")
+        english_login = anonymous_client.get("/login")
+        self.assertIn(b'<html lang="en" dir="ltr">', english_login.data)
+        self.assertIn(b"Sign in to LabManager", english_login.data)
+
 if __name__ == "__main__":
     unittest.main()
 
