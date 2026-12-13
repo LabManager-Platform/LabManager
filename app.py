@@ -18,6 +18,14 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 from lab_agent import AgentUnavailable, answer_question
 from werkzeug.security import check_password_hash, generate_password_hash
 from scripts.db_utils import instance_lock
+from scripts.validators import (
+    clean_text,
+    parse_finite_float,
+    parse_optional_finite_float,
+    parse_positive_int,
+    valid_iso_date,
+    valid_reference_range,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 INSTANCE_DIR = Path(
@@ -466,23 +474,6 @@ def get_db():
     return g.db
 
 
-def clean_text(value, max_length):
-    if not isinstance(value, str):
-        return None
-    value = value.strip()
-    if not value or len(value) > max_length or chr(0) in value:
-        return None
-    return value
-
-
-def valid_iso_date(value):
-    try:
-        date.fromisoformat(value)
-        return True
-    except (TypeError, ValueError):
-        return False
-
-
 @app.teardown_appcontext
 def close_db(error=None):
     db = g.pop("db", None)
@@ -704,21 +695,25 @@ def patients():
 def samples():
     if request.method == "POST":
         code = clean_text(request.form.get("sample_code"), 50)
-        patient_id = request.form.get("patient_id", "").strip()
+        patient_id_text = request.form.get("patient_id", "")
         sample_type = clean_text(request.form.get("sample_type"), 80)
         collected = request.form.get("collected_at", "").strip() or date.today().isoformat()
         status = request.form.get("status", "دریافت‌شده").strip()
+        try:
+            patient_id = parse_positive_int(patient_id_text)
+        except ValueError:
+            patient_id = None
         if not all([code, patient_id, sample_type]) or not valid_iso_date(collected) or status not in {"دریافت‌شده", "در حال انجام", "تکمیل‌شده"}:
             flash("کد، مراجع، نوع نمونه، تاریخ یا وضعیت واردشده معتبر نیست.", "error")
         else:
             try:
                 with get_db() as db:
                     cursor = db.execute("INSERT INTO samples (sample_code, patient_id, sample_type, collected_at, status) VALUES (?, ?, ?, ?, ?)",
-                                        (code, int(patient_id), sample_type, collected, status))
+                                        (code, patient_id, sample_type, collected, status))
                     record_audit_event(db, "sample_created", "sample", cursor.lastrowid)
                 flash("نمونه با موفقیت ثبت شد.", "success")
                 return redirect(url_for("samples"))
-            except (sqlite3.IntegrityError, ValueError):
+            except sqlite3.IntegrityError:
                 flash("کد نمونه تکراری است یا مراجع انتخاب‌شده معتبر نیست.", "error")
     with get_db() as db:
         people = db.execute("SELECT * FROM patients ORDER BY full_name").fetchall()
@@ -732,28 +727,24 @@ def samples():
 @app.route("/results", methods=["GET", "POST"])
 def results():
     if request.method == "POST":
-        sample_id = request.form.get("sample_id", "").strip()
+        sample_id_text = request.form.get("sample_id", "")
         test_name = clean_text(request.form.get("test_name"), 120)
-        value_text = request.form.get("value", "").strip()
         unit = request.form.get("unit", "").strip()
         if len(unit) > 30 or chr(0) in unit:
             unit = None
-        low_text = request.form.get("reference_min", "").strip()
-        high_text = request.form.get("reference_max", "").strip()
         try:
-            value = float(value_text)
-            low = float(low_text) if low_text else None
-            high = float(high_text) if high_text else None
-            if not sample_id or not test_name or unit is None:
+            sample_id = parse_positive_int(sample_id_text)
+            value = parse_finite_float(request.form.get("value", ""))
+            low = parse_optional_finite_float(request.form.get("reference_min", ""))
+            high = parse_optional_finite_float(request.form.get("reference_max", ""))
+            if not test_name or unit is None:
                 raise ValueError("required")
-            if not all(math.isfinite(number) for number in (value, low, high) if number is not None):
-                raise ValueError("finite")
-            if low is not None and high is not None and low > high:
+            if not valid_reference_range(low, high):
                 raise ValueError("range")
             with get_db() as db:
                 cursor = db.execute("INSERT INTO results (sample_id, test_name, value, unit, reference_min, reference_max, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                                    (int(sample_id), test_name, value, unit, low, high, date.today().isoformat()))
-                db.execute("UPDATE samples SET status = ? WHERE id = ?", ("تکمیل‌شده", int(sample_id)))
+                                    (sample_id, test_name, value, unit, low, high, date.today().isoformat()))
+                db.execute("UPDATE samples SET status = ? WHERE id = ?", ("تکمیل‌شده", sample_id))
                 record_audit_event(db, "result_created", "result", cursor.lastrowid)
             flash("نتیجه با موفقیت ثبت شد.", "success")
             return redirect(url_for("results"))
