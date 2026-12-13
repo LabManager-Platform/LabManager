@@ -7,7 +7,10 @@ import sqlite3
 import tempfile
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATABASE_PATH = PROJECT_ROOT / "instance" / "labmanager.sqlite3"
+INSTANCE_DIR = Path(
+    os.environ.get("LABMANAGER_INSTANCE_DIR", PROJECT_ROOT / "instance")
+).expanduser().resolve()
+DATABASE_PATH = INSTANCE_DIR / "labmanager.sqlite3"
 BACKUP_DIR = PROJECT_ROOT / "backups"
 LATEST_SCHEMA_VERSION = 4
 REQUIRED_TABLES = {"patients", "samples", "results"}
@@ -17,7 +20,7 @@ REQUIRED_TABLES = {"patients", "samples", "results"}
 def instance_lock(lock_path=None):
     """Acquire a non-blocking process lock shared by the app and restore command."""
     if lock_path is None:
-        lock_path = PROJECT_ROOT / "instance" / ".labmanager.lock"
+        lock_path = INSTANCE_DIR / ".labmanager.lock"
     lock_path = Path(lock_path).expanduser().resolve()
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     lock_file = open(lock_path, "a+b")
