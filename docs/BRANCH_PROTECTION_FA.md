@@ -1,5 +1,7 @@
 # استاندارد محافظت شاخه
 
+[English version](BRANCH_PROTECTION.md)
+
 شاخهٔ پیش‌فرض مخزن main است. یک Ruleset فعال با نام main-protection برای شاخهٔ پیش‌فرض ایجاد شده است.
 
 ## کنترل‌های فعالِ تأییدشده
