@@ -5,6 +5,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 from pathlib import Path
@@ -250,6 +251,39 @@ class LabManagerTests(unittest.TestCase):
             )[0][0],
             1,
         )
+
+    def test_unknown_and_locked_accounts_use_dummy_password_hash_verification(self):
+        client = self.app_module.app.test_client()
+        with patch.object(
+            self.app_module,
+            "check_password_hash",
+            wraps=self.app_module.check_password_hash,
+        ) as verifier:
+            response = self.login(client, "missing-user", "bad-password")
+            self.assertEqual(response.status_code, 200)
+            verifier.assert_called_once_with(
+                self.app_module.DUMMY_PASSWORD_HASH, "bad-password"
+            )
+
+        now = int(self.app_module.time.time())
+        with sqlite3.connect(self.app_module.DATABASE) as db:
+            db.execute(
+                "INSERT INTO login_attempts (username, attempts, window_started_at) "
+                "VALUES (?, ?, ?)",
+                ("locked-user", 5, now - 60),
+            )
+
+        locked_client = self.app_module.app.test_client()
+        with patch.object(
+            self.app_module,
+            "check_password_hash",
+            wraps=self.app_module.check_password_hash,
+        ) as verifier:
+            response = self.login(locked_client, "locked-user", "bad-password")
+            self.assertEqual(response.status_code, 200)
+            verifier.assert_called_once_with(
+                self.app_module.DUMMY_PASSWORD_HASH, "bad-password"
+            )
 
     def test_viewer_has_read_only_access(self):
         with self.app_module.app.app_context():

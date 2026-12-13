@@ -81,6 +81,9 @@ app.config.update(
 )
 
 
+DUMMY_PASSWORD_HASH = generate_password_hash(secrets.token_urlsafe(32))
+
+
 class JsonLogFormatter(logging.Formatter):
     """Emit operational metadata only; never serialize request data or identities."""
 
@@ -191,7 +194,12 @@ def login():
                 "WHERE username = ? COLLATE NOCASE",
                 (username,),
             ).fetchone()
-        if user and user["is_active"] and check_password_hash(user["password_hash"], password):
+        password_to_check = password if len(password) <= 128 else ""
+        password_hash = (
+            user["password_hash"] if user is not None else DUMMY_PASSWORD_HASH
+        )
+        password_matches = check_password_hash(password_hash, password_to_check)
+        if user and user["is_active"] and password_matches:
             with get_db() as db:
                 db.execute("DELETE FROM login_attempts WHERE username = ?", (username,))
                 record_audit_event(
