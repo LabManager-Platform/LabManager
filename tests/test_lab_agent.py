@@ -171,6 +171,30 @@ class LabAgentTests(unittest.TestCase):
             self.assertIn("پرسشت", answer_question(self.db, "  "))
         ollama.assert_not_called()
 
+    def test_empty_english_question_returns_english_validation(self):
+        with patch("lab_agent._open_local_request") as ollama:
+            self.assertEqual(
+                answer_question(self.db, "  ", language="en"),
+                "Please enter a question.",
+            )
+        ollama.assert_not_called()
+
+    def test_english_assistant_uses_english_prompt_and_tool_descriptions(self):
+        response = OllamaResponse(
+            {"message": {"role": "assistant", "content": "There are two samples."}}
+        )
+        with patch.dict(
+            os.environ,
+            {"LABMANAGER_OLLAMA_URL": "http://127.0.0.1:11434"},
+        ), patch("lab_agent._open_local_request", return_value=response) as ollama:
+            answer = answer_question(self.db, "How many samples are there?", language="en")
+
+        self.assertEqual(answer, "There are two samples.")
+        payload = json.loads(ollama.call_args.args[0].data)
+        self.assertIn("Respond clearly in English", payload["messages"][0]["content"])
+        self.assertIn("Get counts of patients", payload["tools"][0]["function"]["description"])
+        self.assertNotIn("گرفتن آمار", payload["tools"][0]["function"]["description"])
+
 
 if __name__ == "__main__":
     unittest.main()
