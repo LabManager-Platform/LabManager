@@ -1,5 +1,7 @@
 # License and Third-Party Notices Policy
 
+[Persian version](LICENSE_POLICY_FA.md)
+
 ## Project license
 
 The original LabManager source code and project-authored documentation are released under the MIT License. The authoritative license text is in [LICENSE](LICENSE).
