@@ -10,7 +10,11 @@
 
 ## Screenshots
 
-Screenshots in this English README must show the application with English (LTR) selected. Persian-interface screenshots belong only in the Persian README. A language-specific screenshot will be added here only after it is captured from the running English interface and reviewed. See the [localized screenshot guide](docs/SCREENSHOTS.md) for the automated capture and publication process; no Persian screenshot is reused in this section.
+### English dashboard (LTR)
+
+![LabManager dashboard in English](docs/screenshots/dashboard-en.png)
+
+This image was captured from the running application with English selected and LTR layout verified. Persian-interface screenshots belong only in the Persian README. See the [localized screenshot guide](docs/SCREENSHOTS.md) for the automated capture and publication process.
 
 ## Overview
 
