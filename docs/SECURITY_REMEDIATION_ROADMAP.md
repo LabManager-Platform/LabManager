@@ -1,5 +1,7 @@
 # LabManager Security Remediation Roadmap
 
+[Persian version](SECURITY_REMEDIATION_ROADMAP_FA.md)
+
 ## Phase 1 — Secure local baseline
 
 - [x] Stable session key outside Git
