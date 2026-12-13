@@ -1,4 +1,5 @@
 import importlib
+from contextlib import closing
 import os
 import sqlite3
 import tempfile
@@ -24,7 +25,7 @@ class DatabaseBackupRestoreTests(unittest.TestCase):
         self.temp.cleanup()
 
     def create_database(self, path, patient_code, schema_version=3):
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.executescript(
                 """
                 CREATE TABLE patients (
