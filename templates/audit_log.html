@@ -5,7 +5,7 @@
 <section class="panel">
   {% if events %}
   <div class="table-wrap"><table><thead><tr><th>{{ t('زمان (UTC)') }}</th><th>{{ t('کاربر') }}</th><th>{{ t('رویداد') }}</th><th>{{ t('نوع رکورد') }}</th><th>{{ t('شناسهٔ رکورد') }}</th></tr></thead><tbody>
-  {% for event in events %}<tr><td dir="ltr">{{ event.created_at }}</td><td dir="ltr">{{ event.actor or 'سامانه' }}</td><td class="strong">{{ event.event_type }}</td><td>{{ event.entity_type or '—' }}</td><td dir="ltr">{{ event.entity_id if event.entity_id is not none else '—' }}</td></tr>{% endfor %}
+  {% for event in events %}<tr><td dir="ltr">{{ event.created_at }}</td><td dir="ltr">{{ event.actor or 'سامانه' }}</td><td class="strong">{{ t(event.event_type) }}</td><td>{{ event.entity_type or '—' }}</td><td dir="ltr">{{ event.entity_id if event.entity_id is not none else '—' }}</td></tr>{% endfor %}
   </tbody></table></div>
   {% else %}<div class="empty">{{ t('هنوز رویدادی ثبت نشده است.') }}</div>{% endif %}
 </section>
