@@ -14,6 +14,6 @@ The generated `sbom.cdx.json` is uploaded as a workflow artifact and retained fo
 - It does not inventory Ollama itself, downloaded model weights, operating-system packages, browser assets, or user-installed software.
 - An SBOM is an inventory, not proof that every dependency's license is compatible with every use, nor a security certification.
 - The dependency license workflow remains the control for checking package license metadata. Human review is still required for legal compatibility and third-party notices.
-- For reproducible local installs, the project should adopt a reviewed lock file with hashes in a later change.
+- `requirements.txt` now pins the seven reviewed runtime package versions exactly. Cryptographic artifact hashes are not yet pinned; a hash-locked file remains a follow-up before claiming byte-for-byte reproducible installs.
 
 Do not treat the SBOM as evidence of medical-device, privacy, or regulatory compliance.
