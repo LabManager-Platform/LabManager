@@ -8,3 +8,4 @@ All notable project changes are documented here. Each dated entry must have a se
 - Added an automated pull-request check that verifies required Persian/English document pairs and requires both changelogs to be updated when functional or infrastructure files change.
 - Documented the rule that user-facing behavior, limitations, configuration, installation steps, and security claims must remain aligned in both languages.
 - Extended the validator to discover and enforce every existing Markdown pair that follows the *_FA.md naming convention.
+- Added a strict screenshot-localization rule: English documentation uses English UI captures and Persian documentation uses Persian UI captures; the English README no longer embeds the Persian dashboard image.
