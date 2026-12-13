@@ -31,7 +31,7 @@ concurrency:
 jobs:
   capture:
     name: capture-localized-ui
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       LABMANAGER_INSTANCE_DIR: /tmp/labmanager-screenshot-instance
