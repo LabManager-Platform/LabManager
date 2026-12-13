@@ -1,5 +1,7 @@
 # فهرست مواد نرم‌افزاری (SBOM)
 
+[English version](SBOM.md)
+
 LabManager برای محیط runtime پایتون، فایل SBOM با قالب CycloneDX 1.6 و فرمت JSON تولید می‌کند.
 
 ## تولید خودکار
