@@ -226,6 +226,19 @@ EN.update({
     "patient_created": "Patient created",
     "sample_created": "Sample created",
     "result_created": "Result created",
+    "تغییر گذرواژه": "Change password",
+    "ثبت مراجع": "Add patient",
+    "ثبت نمونه": "Add sample",
+    "ثبت نتیجه": "Add result",
+    "نتیجه با موفقیت ثبت شد.": "Result recorded successfully.",
+    "مثلاً S-1002": "e.g. S-1002",
+    "م": "P",
+    "ن": "S",
+    "آ": "R",
+    "تا": "to",
+    "پرسش و داده‌ها با مدل محلی Ollama پردازش می‌شوند و به سرویس بیرونی فرستاده نمی‌شوند. ابزارهای ایجنت فقط‌خواندنی هستند.": "Questions and data are processed by the local Ollama model and are not sent to an external service. Assistant tools are read-only.",
+    "این دستیار ابزار مدیریت گردش کار است، نه ابزار تشخیص یا توصیهٔ پزشکی. محدودهٔ مرجع به‌تنهایی تفسیر پزشکی محسوب نمی‌شود.": "This assistant supports workflow management; it does not provide diagnosis or medical advice. A reference range alone is not a medical interpretation.",
+    "درخواست پیدا نشد.": "Page not found.",
 })
 
 def translate(text, locale="fa"):
