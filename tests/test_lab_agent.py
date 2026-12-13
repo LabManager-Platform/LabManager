@@ -104,6 +104,16 @@ class LabAgentTests(unittest.TestCase):
         self.assertEqual(result["sample"]["status"], "در حال انجام")
         self.assertEqual(result["results"][0]["test_name"], "هموگلوبین")
 
+    def test_patient_lookup_minimizes_personal_data_sent_to_model(self):
+        result = _execute_tool(
+            self.db, "lookup_patient", {"patient_code": "DEMO-001"}
+        )
+        self.assertTrue(result["found"])
+        self.assertEqual(result["patient"], {"patient_code": "DEMO-001"})
+        self.assertNotIn("full_name", result["patient"])
+        self.assertNotIn("created_at", result["patient"])
+        self.assertEqual(len(result["samples"]), 2)
+
     def test_unregistered_write_tool_is_rejected(self):
         with self.assertRaises(ValueError):
             _execute_tool(self.db, "delete_patient", {"patient_code": "DEMO-001"})

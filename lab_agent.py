@@ -169,7 +169,7 @@ def _execute_tool(db, name, arguments):
         if not isinstance(code, str) or not code.strip() or len(code) > 50:
             raise ValueError("کد مراجع معتبر نیست.")
         patient = db.execute(
-            """SELECT id, patient_code, full_name, created_at FROM patients
+            """SELECT patient_code FROM patients
                WHERE lower(patient_code) = lower(?)""",
             (code.strip(),),
         ).fetchone()
@@ -178,8 +178,10 @@ def _execute_tool(db, name, arguments):
         samples = _rows(
             db,
             """SELECT sample_code, sample_type, collected_at, status
-               FROM samples WHERE patient_id = ? ORDER BY id DESC LIMIT 10""",
-            (patient["id"],),
+               FROM samples WHERE patient_id = (
+                   SELECT id FROM patients WHERE lower(patient_code) = lower(?)
+               ) ORDER BY id DESC LIMIT 10""",
+            (code.strip(),),
         )
         return {"found": True, "patient": dict(patient), "samples": samples}
 
