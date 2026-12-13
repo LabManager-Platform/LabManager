@@ -38,7 +38,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 - Active `main-protection` ruleset requiring pull requests, up-to-date branches, resolved review threads, and the `test`, `security`, and `license-inventory` checks
 - Deletion and force-push protection; no bypass actors
-- MIT project license and third-party dependency license inventory
+- MIT project license, third-party dependency license inventory, and exact pins for the seven-package runtime set; hash locking remains pending
 - SHA-pinned GitHub Actions dependencies
 - CodeQL analysis for Python and GitHub Actions
 - CycloneDX 1.6 SBOM generation
