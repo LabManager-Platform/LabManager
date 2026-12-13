@@ -1,5 +1,7 @@
 # Security Policy
 
+[نسخهٔ فارسی](SECURITY_FA.md)
+
 ## Supported versions
 
 Security fixes are developed through pull requests targeting `main`. No release is currently designated as production-supported.
