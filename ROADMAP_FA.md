@@ -38,11 +38,11 @@
 
 - Ruleset فعال `main-protection` با الزام Pull Request، به‌روز بودن شاخه، حل گفتگوهای بازبینی و سه بررسی اجباری `test`، `security` و `license-inventory`
 - جلوگیری از حذف شاخه و Force Push؛ بدون عامل مجاز برای دور زدن قوانین
-- مجوز MIT، فهرست خودکار مجوز وابستگی‌های شخص ثالث و pin دقیق نسخهٔ هفت بستهٔ runtime؛ hash-lock هنوز انجام نشده است
+- مجوز MIT، فهرست مجوز وابستگی‌های شخص ثالث، pin دقیق وابستگی‌های مستقیم و قفل SHA-256 تولیدشده برای کل مجموعهٔ وابستگی‌های زمان اجرا؛ نصب با الزام hash و آزمون‌های برنامه روی Python 3.12 در Ubuntu و Windows موفق بوده‌اند
 - اتصال GitHub Actions به commit SHA ثابت
 - تحلیل CodeQL برای Python و GitHub Actions
 - تولید SBOM با استاندارد CycloneDX 1.6
-- اجرای موفق workflowهای Tests، Security، License Compliance، CodeQL و SBOM روی commit فعلی شاخهٔ اصلی مشاهده شده است
+- اجرای موفق workflowهای Tests، Security، License Compliance، CodeQL و SBOM روی commit فعلی شاخهٔ اصلی مشاهده شده است؛ گردش‌کار مستقل قفل وابستگی نیز نصب اجباری مبتنی بر hash و آزمون برنامه را در Ubuntu و Windows با موفقیت گذرانده است
 
 ### کارهای باقی‌مانده در v0.2.0
 
