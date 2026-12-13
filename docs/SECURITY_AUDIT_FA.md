@@ -1,5 +1,7 @@
 # گزارش ممیزی امنیتی LabManager
 
+[English version](SECURITY_AUDIT.md)
+
 **تاریخ بازبینی:** ۱۳ دسامبر ۲۰۲۶  
 **شاخهٔ مرجع:** `main`  
 **commit مبنای بازبینی:** `391a86c4a7bec4b98494802dbf3e12daf93037f8`  
