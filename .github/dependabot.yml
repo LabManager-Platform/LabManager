@@ -1,12 +1,46 @@
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: /
+  # Python packages: Dependabot resolves releases from the configured public
+  # Python package index (PyPI). Updates are proposed as pull requests.
+  - package-ecosystem: "pip"
+    directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-  - package-ecosystem: github-actions
-    directory: /
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    versioning-strategy: "increase"
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      python-runtime:
+        patterns:
+          - "flask"
+          - "jinja2"
+          - "markupsafe"
+          - "werkzeug"
+          - "blinker"
+          - "click"
+          - "itsdangerous"
+      python-other:
+        patterns:
+          - "*"
+
+  # Pin and update GitHub Actions dependencies on a separate schedule.
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: "weekly"
+      day: "monday"
+      time: "06:30"
+      timezone: "UTC"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci(deps)"
