@@ -2,6 +2,11 @@
 
 All notable project changes are documented here. Each dated entry must have a semantically equivalent Persian entry in CHANGELOG_FA.md.
 
+## 2026-12-14
+
+- Migrated the application runtime and GitHub Actions baseline from Python 3.12 to Python 3.15. Updated the CI workflows, Windows launcher, installation instructions, and dependency-locking documentation.
+- Updated the minimum Coverage version to 7.17.2 for Python 3.15 compatibility. Existing runtime dependency pins and artifact hashes were preserved without modification.
+
 ## 2026-12-13
 
 - Prepared bilingual draft release notes for v0.2.0, including the English interface, real localized dashboard screenshots, security and supply-chain controls, verified CI evidence, and explicit release blockers and limitations. The notes remain unpublished pending manual Windows and repository-settings sign-off.
