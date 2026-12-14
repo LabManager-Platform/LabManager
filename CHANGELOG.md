@@ -4,6 +4,8 @@ All notable project changes are documented here. Each dated entry must have a se
 
 ## 2026-12-14
 
+- Added weekly Dependabot monitoring for Python dependencies and GitHub Actions, with separate schedules, grouped Python updates, review labels, and standardized commit prefixes.
+
 - Migrated the application runtime and GitHub Actions baseline from Python 3.12 to Python 3.15. Updated the CI workflows, Windows launcher, installation instructions, and dependency-locking documentation.
 - Updated the minimum Coverage version to 7.17.2 for Python 3.15 compatibility. Existing runtime dependency pins and artifact hashes were preserved without modification.
 
