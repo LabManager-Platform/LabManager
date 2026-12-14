@@ -40,20 +40,20 @@ The project demonstrates application architecture, security-conscious developmen
 
 ### Windows
 
-1. Install Python 3.12.
+1. Install Python 3.15.
 2. Download or clone this repository and extract it if you downloaded a ZIP archive.
 3. Run `run.bat`.
 4. On first launch, follow the terminal prompt to create the initial administrator account.
 5. Open [http://127.0.0.1:5000](http://127.0.0.1:5000).
 
-Keep the terminal window open while using the application. Press `Ctrl+C` in that window to stop it. The first run creates a Python 3.12 virtual environment and installs the hash-locked Python packages, so an internet connection is needed during initial setup.
+Keep the terminal window open while using the application. Press `Ctrl+C` in that window to stop it. The first run creates a Python 3.15 virtual environment and installs the hash-locked Python packages, so an internet connection is needed during initial setup.
 
 ### Manual setup
 
 From the repository root:
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.15 -m venv .venv
 .venv/Scripts/python.exe -m pip install --require-hashes -r requirements-lock.txt
 .venv/Scripts/python.exe -m scripts.create_admin --if-needed
 .venv/Scripts/python.exe app.py
@@ -62,7 +62,7 @@ py -3.12 -m venv .venv
 On macOS or Linux:
 
 ```bash
-python3.12 -m venv .venv
+python3.15 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements-lock.txt
 .venv/bin/python -m scripts.create_admin --if-needed
 .venv/bin/python app.py

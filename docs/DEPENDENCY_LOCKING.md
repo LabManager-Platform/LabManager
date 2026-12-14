@@ -4,7 +4,7 @@ LabManager keeps direct runtime dependencies in `requirements.in` and a fully re
 
 ## Refresh the lock
 
-Use Python 3.12 in a clean virtual environment and the reviewed lock generator:
+Use Python 3.15 in a clean virtual environment and the reviewed lock generator:
 
 ```bash
 python -m pip install pip-tools==7.7.0
@@ -26,4 +26,4 @@ python -m pip install --require-hashes -r requirements-lock.txt
 
 ## Scope
 
-The lock targets Python 3.12 and includes hashes published for the resolved distributions. Validate installation on both Windows and Linux. Development-only tools (coverage, Bandit, pip-audit, pip-licenses, CycloneDX) remain isolated from the application runtime lock unless intentionally reviewed and added.
+The lock targets Python 3.15 and includes hashes published for the resolved distributions. Complete Python 3.15 installation and test validation on both Windows and Linux in CI before considering the migration complete. Development-only tools (coverage, Bandit, pip-audit, pip-licenses, CycloneDX) remain isolated from the application runtime lock unless intentionally reviewed and added.
