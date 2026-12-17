@@ -15,7 +15,18 @@ REQUIRED_PAIRS = (
     ("CHANGELOG.md", "CHANGELOG_FA.md"),
     ("docs/DOCUMENTATION_POLICY.md", "docs/DOCUMENTATION_POLICY_FA.md"),
 )
-IGNORED_DIRECTORIES = {".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"}
+IGNORED_DIRECTORIES = {
+    ".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build"
+}
+
+
+def is_ignored_path(path: Path) -> bool:
+    return any(
+        part in IGNORED_DIRECTORIES or part.startswith(".venv-")
+        for part in path.parts
+    )
+
+
 FUNCTIONAL_SUFFIXES = {
     ".py", ".html", ".htm", ".js", ".css", ".bat", ".cmd", ".ps1",
     ".yml", ".yaml", ".toml", ".ini", ".cfg", ".txt",
@@ -54,7 +65,7 @@ def changed_files() -> set[str]:
 def document_pairs() -> set[tuple[str, str]]:
     pairs: set[tuple[str, str]] = set()
     for candidate in ROOT.rglob("*.md"):
-        if any(part in IGNORED_DIRECTORIES for part in candidate.parts):
+        if is_ignored_path(candidate):
             continue
         relative = candidate.relative_to(ROOT).as_posix()
         if candidate.stem.endswith("_FA"):
@@ -73,7 +84,7 @@ def document_pairs() -> set[tuple[str, str]]:
 def validate_screenshot_references() -> None:
     image_pattern = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
     for candidate in ROOT.rglob("*.md"):
-        if any(part in IGNORED_DIRECTORIES for part in candidate.parts):
+        if is_ignored_path(candidate):
             continue
         document = candidate.read_text(encoding="utf-8")
         expected_suffix = "-fa" if candidate.stem.endswith("_FA") else "-en"
@@ -94,6 +105,67 @@ def validate_screenshot_references() -> None:
 def is_functional(path: str) -> bool:
     name = Path(path).name
     return name in FUNCTIONAL_NAMES or Path(path).suffix.lower() in FUNCTIONAL_SUFFIXES
+
+
+def is_pure_github_actions_pin_update(changed: set[str]) -> bool:
+    """Return True only when workflow changes replace existing action SHAs."""
+    workflow_path = re.compile(r"^\.github/workflows/[^/]+\.(?:yml|yaml)$")
+    action_change = re.compile(
+        r"([+-])\s*uses:\s*"
+        r"([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)"
+        r"@([0-9a-f]{40})(?:\s+#.*)?"
+    )
+
+    if not changed or not all(workflow_path.fullmatch(path) for path in changed):
+        return False
+
+    base_ref = os.environ.get("GITHUB_BASE_REF")
+    if not base_ref:
+        return False
+
+    result = subprocess.run(
+        [
+            "git", "diff", "--unified=0",
+            f"origin/{base_ref}...HEAD", "--", *sorted(changed),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    removed = []
+    added = []
+
+    for line in result.stdout.splitlines():
+        if line.startswith(("diff --git ", "index ", "--- ", "+++ ", "@@ ")):
+            continue
+
+        if not line.startswith(("+", "-")):
+            continue
+
+        match = action_change.fullmatch(line)
+        if not match:
+            return False
+
+        operation, action, sha = match.groups()
+        entry = (action, sha)
+
+        if operation == "-":
+            removed.append(entry)
+        else:
+            added.append(entry)
+
+    if not removed or len(removed) != len(added):
+        return False
+
+    removed_actions = sorted(action for action, _ in removed)
+    added_actions = sorted(action for action, _ in added)
+
+    if removed_actions != added_actions:
+        return False
+
+    return sorted(removed) != sorted(added)
 
 
 def main() -> None:
@@ -123,12 +195,18 @@ def main() -> None:
         if persian in changed and english not in changed:
             fail(f"{persian} changed without its English counterpart {english}")
 
-    functional_changes = sorted(path for path in changed if is_functional(path))
-    if functional_changes:
-        for changelog in ("CHANGELOG.md", "CHANGELOG_FA.md"):
-            if changelog not in changed:
-                fail(f"functional/infrastructure changes require updating {changelog}")
-        print("Functional/infrastructure changes include both changelog updates.")
+    if is_pure_github_actions_pin_update(changed):
+        print(
+            "Pure GitHub Actions SHA-pin updates detected; "
+            "changelog entries are not required for this change."
+        )
+    else:
+        functional_changes = sorted(path for path in changed if is_functional(path))
+        if functional_changes:
+            for changelog in ("CHANGELOG.md", "CHANGELOG_FA.md"):
+                if changelog not in changed:
+                    fail(f"functional/infrastructure changes require updating {changelog}")
+            print("Functional/infrastructure changes include both changelog updates.")
 
     print(f"Bilingual documentation check passed; inspected {len(changed)} changed paths and {len(pairs)} Markdown pairs.")
 

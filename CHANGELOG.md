@@ -5,7 +5,7 @@ All notable project changes are documented here. Each dated entry must have a se
 ## 2026-12-14
 
 - Added weekly Dependabot monitoring for Python dependencies and GitHub Actions, with separate schedules, grouped Python updates, review labels, and standardized commit prefixes.
-
+- Synchronized both CodeQL action steps to the same pinned release, grouped CodeQL action updates in Dependabot, and refined bilingual changelog validation to exempt only workflow changes consisting entirely of SHA-pinned GitHub Actions reference updates.
 - Migrated the application runtime and GitHub Actions baseline from Python 3.12 to Python 3.15. Updated the CI workflows, Windows launcher, installation instructions, and dependency-locking documentation.
 - Updated the minimum Coverage version to 7.17.2 for Python 3.15 compatibility. Existing runtime dependency pins and artifact hashes were preserved without modification.
 
