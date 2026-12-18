@@ -31,7 +31,7 @@ def validate_png(path: Path) -> None:
     """Reject collapsed or header-only screenshots before publishing artifacts."""
     with path.open("rb") as image_file:
         header = image_file.read(24)
-    if len(header) != 24 or header[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+    if len(header) != 24 or header[:8] != bytes.fromhex("89504e470d0a1a0a"):
         raise RuntimeError(f"Screenshot is not a valid PNG: {path}")
     width = int.from_bytes(header[16:20], "big")
     height = int.from_bytes(header[20:24], "big")
