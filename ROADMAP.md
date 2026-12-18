@@ -37,9 +37,9 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 ### Repository and supply-chain controls
 
-- Active `main-protection` ruleset requiring pull requests, up-to-date branches, resolved review threads, and the `test`, `security`, and `license-inventory` checks
+- Active `main-protection` ruleset requiring pull requests, up-to-date branches, resolved review threads, signed commits, CodeQL code-scanning results, and the `test`, `security`, `license-inventory`, and `generate-sbom` checks
 - Deletion and force-push protection; no bypass actors
-- MIT project license, third-party dependency license inventory, exact direct runtime pins, and a generated SHA-256 hash lock for the complete resolved runtime dependency set; hash-enforced installation and application tests pass on Python 3.12 for Ubuntu and Windows
+- MIT project license, third-party dependency license inventory, exact direct runtime pins, and a generated SHA-256 hash lock for the complete resolved runtime dependency set; hash-enforced installation and application tests pass on Python 3.15 for Ubuntu and Windows
 - SHA-pinned GitHub Actions dependencies
 - CodeQL analysis for Python and GitHub Actions
 - CycloneDX 1.6 SBOM generation
@@ -54,12 +54,14 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 
 ### Remaining work in v0.2.0
 
-- Review complementary login-abuse controls. The current limit is per username; a separate IP limit is not in scope for the loopback-only single-device version and should be reconsidered if a multi-user network architecture is designed
-- [x] Define audit-event coverage, lifetime retention, administrator-only access, backup/restore behavior, and limitations in bilingual policy documents; add regression tests for authentication and account-lifecycle events
-- Test the Windows scheduled task and a complete restore procedure on a real Windows installation
-- Execute the Windows operations checklist in [the Windows guide](docs/WINDOWS_OPERATIONS_FA.md) on a real local Windows installation and record the result
-- In GitHub Settings, enable **Require code scanning results** for CodeQL and add `generate-sbom` as a required check after confirming the corresponding settings; these are not currently enforced by the ruleset
-- Defer **Require signed commits** until a signing key is configured and a test commit is verified
+- Review complementary login-abuse controls. The current limit is per username; a separate IP limit is not in scope for the loopback-only single-device version and should be reconsidered if a multi-user network architecture is designed.
+- [x] Define audit-event coverage, lifetime retention, administrator-only access, backup/restore behavior, and limitations in bilingual policy documents; add regression tests for authentication and account-lifecycle events.
+- [x] Verify the active `main-protection` ruleset requires CodeQL code-scanning results, `generate-sbom`, and signed commits; the required checks and enforcement were re-read from GitHub on 2026-12-18.
+- [ ] Run the scheduled Windows backup task on the owner's actual Windows installation and confirm `LastTaskResult = 0` plus a fresh integrity-checked backup.
+- [ ] Perform a synthetic-data restore drill on the owner's actual Windows installation and verify the pre-restore safety copy.
+- [ ] Review and record Windows ACLs for the instance directory, session key, logs, and backup directory.
+
+The remaining v0.2.0 release blockers are host-specific Windows operations only. GitHub repository-side security settings are enabled and verified.
 
 **Deployment boundary:** The application remains loopback-only. Do not expose it to a public network or enter real patient information. Local authentication and CI checks do not constitute production, clinical, privacy, or regulatory validation.
 
