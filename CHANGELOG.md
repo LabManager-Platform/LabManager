@@ -1,5 +1,7 @@
 ## 2026-12-18
 
+- Updated `actions/download-artifact` to the reviewed v8.0.2 SHA-pinned release in the dependency-lock refresh workflow; all eight post-merge checks passed on the resulting `main` commit.
+- Reconciled the English and Persian roadmaps, security remediation plans, branch-protection standards, and v0.2.0 draft release notes with the verified Python 3.15 baseline and active GitHub ruleset. The only remaining v0.2.0 sign-off items are Windows-host backup, restore, and ACL checks.
 - Corrected the GitHub Actions label in Dependabot configuration to match the repository's existing `github_actions` label, preventing invalid-label warnings on dependency update pull requests.
 
 # Changelog
