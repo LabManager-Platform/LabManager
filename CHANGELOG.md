@@ -1,3 +1,7 @@
+## 2026-12-18
+
+- Corrected the GitHub Actions label in Dependabot configuration to match the repository's existing `github_actions` label, preventing invalid-label warnings on dependency update pull requests.
+
 # Changelog
 
 All notable project changes are documented here. Each dated entry must have a semantically equivalent Persian entry in CHANGELOG_FA.md.
