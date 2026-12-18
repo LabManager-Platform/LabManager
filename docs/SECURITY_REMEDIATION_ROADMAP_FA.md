@@ -26,9 +26,11 @@
 - [x] مجوز MIT در شاخهٔ پیش‌فرض `main`
 - [x] پیکربندی Dependabot برای pip و GitHub Actions
 - [x] ادغام workflowهای License Compliance، CodeQL و SBOM
-- [ ] تأیید نتیجهٔ اسکن CodeQL روی شاخهٔ پیش‌فرض و افزودن آن به Ruleset
+- [x] تأیید نتیجهٔ اسکن CodeQL روی شاخهٔ پیش‌فرض و الزام نتایج CodeQL در Ruleset فعال
 - [x] فعال‌سازی Ruleset محافظت شاخهٔ اصلی و الزام PR و کنترل‌های CI
-- [ ] بررسی فعال‌سازی GitHub private vulnerability reporting و قابلیت‌های امنیتی بومی
+- [x] الزام `generate-sbom` و commit امضاشده در Ruleset فعال و تأیید الزام نتایج CodeQL
+- [x] پیکربندی امضای SSH برای commit و تأیید یک commit آزمایشی در GitHub
+- [x] فعال‌سازی Private Vulnerability Reporting با تأیید مالک مخزن و بررسی تنظیمات امنیتی مخزن
 
 ## مرحله ۳ — امنیت برنامه چندکاربره
 - [x] احراز هویت محلی و هش امن گذرواژه
@@ -40,7 +42,7 @@
 - [x] audit trail حداقلی بدون ثبت دادهٔ حساس
 - [x] migration نسخه‌دار SQLite و آزمون ارتقای schema قدیمی
 - [x] پیاده‌سازی backup و restore با آزمون‌های خودکار، integrity check و نسخهٔ ایمنی پیش از restore
-- [ ] اجرای عملیاتی Task Scheduler و آزمون کامل restore روی نصب واقعی Windows
+- [ ] اجرای عملیاتی Task Scheduler، اعتبارسنجی نسخهٔ پشتیبان تازه، آزمون کامل بازیابی با دادهٔ ساختگی و بازبینی ACL روی نصب واقعی Windows مالک مخزن
 - [ ] کنترل دسترسی و جداسازی داده بین کاربران/آزمایشگاه‌ها
 
 ## مرحله ۴ — آماده‌سازی استقرار
