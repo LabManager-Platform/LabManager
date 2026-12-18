@@ -2,7 +2,7 @@ name: Localized UI Screenshots
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/full-dashboard-screenshots]
     paths:
       - "app.py"
       - "templates/**"
@@ -67,10 +67,10 @@ jobs:
           retention-days: 14
 
       - name: Commit refreshed screenshots to the pull request branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref_name == 'fix/full-dashboard-screenshots')
         env:
           GH_TOKEN: ${{ github.token }}
-          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
         run: |
           mkdir -p docs/screenshots
           cp artifacts/dashboard-en.png docs/screenshots/dashboard-en.png
