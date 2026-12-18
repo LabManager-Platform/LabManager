@@ -1,6 +1,6 @@
 # LabManager v0.2.0 — Draft Release Notes
 
-> **Draft only — not yet published.** This release note records the intended v0.2.0 scope. Complete the manual Windows operations checklist and final repository-settings review before publishing the release.
+> **Draft only — not yet published.** This release note records the intended v0.2.0 scope. Complete the remaining manual Windows-host operations checklist before publishing the release. Repository security settings have been reviewed and verified.
 
 ## Highlights
 
@@ -46,7 +46,7 @@
 
 ## Validation evidence
 
-The pull-request CI for the v0.2.0 documentation baseline passed:
+The latest verified default-branch commit (`59ce0de30c8d9aed3058d76eb7ab46c9b48089c9`, 2026-12-18) passed all eight checks:
 
 - Application tests on Ubuntu and Windows (71 tests in the verified Windows run; one POSIX-only permissions test is skipped on Windows).
 - Security workflow.
@@ -63,8 +63,7 @@ CI success does not replace operational validation on the target computer.
 - LabManager remains a local-only educational and portfolio application. Do not expose it to a LAN, reverse proxy, tunnel, or public network.
 - Use synthetic data only. Do not enter real patient information or use the application for diagnosis or clinical decisions.
 - The daily Windows Task Scheduler operation, complete restore drill, and Windows filesystem ACLs still require manual verification on the actual target Windows installation.
-- CodeQL results and SBOM generation are not yet required status checks in the GitHub ruleset.
-- Signed commits remain deferred until a signing key is configured and a test commit is verified.
+- The active `main-protection` ruleset requires CodeQL code-scanning results, `generate-sbom`, signed commits, and the `test`, `security`, and `license-inventory` checks. The ruleset was re-read and verified on 2026-12-18.
 - No independent penetration test, production deployment review, privacy assessment, or medical-device/regulatory assessment is claimed.
 
 ## Before publishing
@@ -73,7 +72,7 @@ CI success does not replace operational validation on the target computer.
 - [ ] Verify the scheduled backup task returns LastTaskResult = 0.
 - [ ] Perform a restore drill using synthetic data and verify the pre-restore safety copy.
 - [ ] Review Windows ACLs for the instance directory, session key, logs, and backups.
-- [ ] Review the GitHub main-protection ruleset and decide whether to require CodeQL results and generate-sbom.
+- [x] Verify the active GitHub `main-protection` ruleset, including CodeQL, `generate-sbom`, signed commits, and required status checks.
 - [ ] Confirm the release commit, source archive, and SBOM artifact correspond to the same commit.
 - [ ] Publish the English and Persian release notes together.
 

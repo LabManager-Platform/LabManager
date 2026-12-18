@@ -28,9 +28,11 @@
 - [x] MIT license on default branch main
 - [x] Dependabot configuration for pip and GitHub Actions
 - [x] License Compliance, CodeQL, and SBOM workflows merged
-- [ ] Verify CodeQL results on default branch and require them in the ruleset
+- [x] Verify CodeQL results on the default branch and require CodeQL code-scanning results in the active ruleset
 - [x] Activate default-branch ruleset requiring PRs and CI checks
-- [ ] Review and enable GitHub private vulnerability reporting and native security features
+- [x] Require `generate-sbom` and signed commits in the active ruleset; verify CodeQL code-scanning enforcement
+- [x] Configure SSH commit signing and confirm a GitHub-verified test commit
+- [x] Enable GitHub private vulnerability reporting (owner-confirmed) and verify repository security settings
 
 ## Phase 3 — Multi-user application security
 
@@ -43,7 +45,7 @@
 - [x] Minimal audit trail without sensitive data
 - [x] Versioned SQLite migrations and old-schema upgrade tests
 - [x] Backup and restore with automated tests, integrity checks, and pre-restore safety copies
-- [ ] Operational Task Scheduler execution and full restore test on an actual Windows installation
+- [ ] Operational Task Scheduler execution, fresh backup validation, full synthetic-data restore test, and ACL review on the owner's actual Windows installation
 - [ ] Data separation and access control between users/laboratories
 
 ## Phase 4 — Deployment readiness

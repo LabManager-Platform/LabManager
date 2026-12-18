@@ -2,35 +2,35 @@
 
 [نسخهٔ فارسی](BRANCH_PROTECTION_FA.md)
 
-The default branch is `main`. The repository owner has created an active repository ruleset named `main-protection` targeting the default branch.
+The default branch is `main`. The repository owner maintains an active repository ruleset named `main-protection` targeting the default branch.
 
 ## Verified active controls
 
-The ruleset was inspected through the GitHub API on 2026-12-13. It currently enforces:
+The ruleset was re-read from the GitHub API on 2026-12-18. It is active and enforces:
 
 - Pull requests before changes can be merged.
-- Required status checks: `test`, `security`, and `license-inventory`.
+- Required status checks: `test`, `security`, `license-inventory`, and `generate-sbom`.
 - Branches must be up to date before merging.
 - Deletion protection.
 - Non-fast-forward protection (blocks force pushes).
 - Review-thread resolution before merging.
-- No bypass actors; the current user cannot bypass the ruleset.
+- Code scanning results from CodeQL, with the configured alert thresholds.
+- Signed commits.
+- No bypass actors; bypass is set to `never`.
 
-The project has one maintainer, so the required approving review count is intentionally zero. Add independent review requirements when another trusted maintainer is available.
+The required approving review count is zero because this repository currently has a single maintainer. Independent review should be required when another trusted maintainer is available.
 
-## Additional hardening still pending
+## Verification record
 
-The CodeQL and CycloneDX SBOM workflows are merged into `main`. The latest verified pull-request CI for the documentation baseline passed Tests, Security, License Compliance, CodeQL (Python and GitHub Actions), SBOM, and bilingual documentation validation. The default-branch ruleset still does not require CodeQL results or SBOM generation. The ruleset is now ready for the following additional controls, subject to owner action in GitHub Settings.
+- Ruleset: `main-protection` (ID `29384001`).
+- Enforcement: `active`.
+- Last verified: 2026-12-18.
+- The eight checks on main commit `59ce0de30c8d9aed3058d76eb7ab46c9b48089c9` completed successfully: tests, security, Windows tests, CodeQL for Actions and Python, license inventory, SBOM, and bilingual documentation.
 
-- **Require code scanning results** and select CodeQL.
-- Add `generate-sbom` as a required status check. Its successful check context has been confirmed on `main`.
-- Do not add a guessed `CodeQL` status-check name; use the dedicated code-scanning rule to require CodeQL results.
-- **Require signed commits** only after a signing key is configured and a test commit appears as Verified.
+## Remaining operational work
 
-These controls are not yet present in the active ruleset. Do not describe them as enabled until the ruleset has been updated and re-read from GitHub.
+Repository protection does not replace host validation. The owner must still verify the Windows scheduled backup task, perform a synthetic-data restore drill, and review local filesystem ACLs. See [Windows operations](WINDOWS_OPERATIONS.md) and its Persian counterpart.
 
-## Verification
+## Reverification
 
-Open **Settings → Rules → Rulesets → main-protection**. Confirm that the target is the default branch and the enforcement status is Active. After editing, verify the rule again in GitHub settings.
-
-The repository integration used for automated maintenance can read rulesets but does not have permission to update repository administration settings. Ruleset changes must be made by the repository owner in GitHub Settings → Rules → Rulesets → main-protection, then re-read through GitHub before considering the work complete.
+Open **Settings → Rules → Rulesets → main-protection**. Recheck the target branch, active enforcement, required checks, CodeQL rule, signed-commit rule, and bypass actors after any future policy change.
