@@ -27,6 +27,20 @@ USERNAME = os.environ.get("LABMANAGER_SCREENSHOT_USERNAME", "demo-admin")
 PASSWORD = os.environ.get("LABMANAGER_SCREENSHOT_PASSWORD", "")
 
 
+def validate_png(path: Path) -> None:
+    """Reject collapsed or header-only screenshots before publishing artifacts."""
+    with path.open("rb") as image_file:
+        header = image_file.read(24)
+    if len(header) != 24 or header[:8] != bytes.fromhex("89504e470d0a1a0a"):
+        raise RuntimeError(f"Screenshot is not a valid PNG: {path}")
+    width = int.from_bytes(header[16:20], "big")
+    height = int.from_bytes(header[20:24], "big")
+    if width < 1200 or height < 700:
+        raise RuntimeError(
+            f"Screenshot dimensions are too small ({width}x{height}): {path}"
+        )
+
+
 def prepare_demo_account() -> None:
     if len(PASSWORD) < 12:
         raise RuntimeError("LABMANAGER_SCREENSHOT_PASSWORD must be at least 12 characters.")
@@ -82,8 +96,14 @@ def capture() -> None:
         page.locator('input[name="password"]').press("Enter")
         page.wait_for_url(f"{BASE_URL}/")
         page.wait_for_load_state("networkidle")
-        # Consume the one-time sign-in flash, then capture the clean dashboard state.
+        # Consume the one-time sign-in flash, then wait for the complete dashboard.
         page.reload(wait_until="networkidle")
+        page.locator("main.page .page-heading h1").wait_for(state="visible")
+        page.locator("main.page .stats").wait_for(state="visible")
+        page.locator("main.page .panel").wait_for(state="visible")
+        page.locator("main.page .quick-links").wait_for(state="visible")
+        page.evaluate("document.fonts.ready")
+        page.wait_for_timeout(300)
 
         assert page.locator(".flash-list").count() == 0
         assert page.locator("html").get_attribute("lang") == "en"
@@ -95,7 +115,13 @@ def capture() -> None:
         for untranslated in ("داشبورد آزمایشگاه", "مراجعان", "آخرین نتایج"):
             assert untranslated not in english_text, f"Untranslated Persian UI text found: {untranslated}"
 
+        # Capture the entire rendered application, not only a thin header strip.
+        english_bounds = page.locator("body").bounding_box()
+        assert english_bounds and english_bounds["height"] >= 700, (
+            f"English page is unexpectedly short: {english_bounds}"
+        )
         page.screenshot(path=str(OUTPUT_DIR / "dashboard-en.png"), full_page=True)
+        validate_png(OUTPUT_DIR / "dashboard-en.png")
 
         # Switch the authenticated session to Persian and capture the actual RTL UI.
         page.locator('form[action="/language/fa"] button').click()
@@ -110,7 +136,12 @@ def capture() -> None:
         for expected in ("مراجعان", "نمونه‌ها", "آخرین نتایج"):
             assert expected in persian_text, f"Persian UI is missing expected text: {expected}"
 
+        persian_bounds = page.locator("body").bounding_box()
+        assert persian_bounds and persian_bounds["height"] >= 700, (
+            f"Persian page is unexpectedly short: {persian_bounds}"
+        )
         page.screenshot(path=str(OUTPUT_DIR / "dashboard-fa.png"), full_page=True)
+        validate_png(OUTPUT_DIR / "dashboard-fa.png")
         browser.close()
 
 
