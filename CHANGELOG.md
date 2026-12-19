@@ -1,5 +1,7 @@
 ## 2026-12-19
 
+- Clarified the Windows operations runbook: launcher shutdown, scheduled-task verification, the read-only host validator, synthetic restore testing, and exact ACL review targets are now explicit in both languages. Updated v0.2.0 draft evidence to the latest verified main commit and documented the read-only screenshot artifact/signing boundary.
+
 - Restricted the localized screenshot workflow to read-only capture and artifact upload. Automatic commits to the protected `main` branch were removed because the repository requires verified signed commits; refreshed screenshots must be reviewed and committed through the signed, protected workflow.
 - Extended the read-only Windows host validator to include the application log file in its ACL review, alongside the instance directory, session key, and backup directory.
 
