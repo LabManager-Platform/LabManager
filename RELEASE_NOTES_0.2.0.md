@@ -20,6 +20,7 @@
 - The capture workflow uses a disposable local instance, fictional records, and Chromium.
 - It verifies the actual document language and direction (lang="en" / dir="ltr" and lang="fa" / dir="rtl") before capture.
 - English and Persian screenshots are stored separately and embedded only in their matching README.
+- The capture workflow is read-only and uploads a 14-day artifact; it does not push unsigned commits to protected `main`. Updating tracked screenshots requires a reviewed, signed commit through a pull request.
 
 ### Security and reliability
 
@@ -46,15 +47,16 @@
 
 ## Validation evidence
 
-The latest verified default-branch commit (`59ce0de30c8d9aed3058d76eb7ab46c9b48089c9`, 2026-12-18) passed all eight checks:
+The latest verified default-branch commit (`2ee8eb91f42e918047057e706090261ac51b0692`, 2026-12-19) passed all eight post-merge workflows:
 
 - Application tests on Ubuntu and Windows (71 tests in the verified Windows run; one POSIX-only permissions test is skipped on Windows).
 - Security workflow.
 - License Compliance inventory.
 - CodeQL analysis for Python and GitHub Actions.
 - CycloneDX SBOM generation.
-- SHA-256 dependency-lock verification and hash-enforced installation on Ubuntu and Windows.
 - Bilingual documentation and localized screenshot checks.
+
+The merged PR #71 also passed the dedicated dependency-lock workflow, including hash-enforced installation and application tests on Ubuntu and Windows.
 
 CI success does not replace operational validation on the target computer.
 
@@ -63,15 +65,15 @@ CI success does not replace operational validation on the target computer.
 - LabManager remains a local-only educational and portfolio application. Do not expose it to a LAN, reverse proxy, tunnel, or public network.
 - Use synthetic data only. Do not enter real patient information or use the application for diagnosis or clinical decisions.
 - The daily Windows Task Scheduler operation, complete restore drill, and Windows filesystem ACLs still require manual verification on the actual target Windows installation.
-- The active `main-protection` ruleset requires CodeQL code-scanning results, `generate-sbom`, signed commits, and the `test`, `security`, and `license-inventory` checks. The ruleset was re-read and verified on 2026-12-18.
+- The active `main-protection` ruleset requires CodeQL code-scanning results, `generate-sbom`, signed commits, and the `test`, `security`, and `license-inventory` checks. The ruleset was re-read and verified on 2026-12-19.
 - No independent penetration test, production deployment review, privacy assessment, or medical-device/regulatory assessment is claimed.
 
 ## Before publishing
 
 - [ ] Complete the manual Windows operations checklist in docs/WINDOWS_OPERATIONS.md.
 - [ ] Verify the scheduled backup task returns LastTaskResult = 0.
-- [ ] Perform a restore drill using synthetic data and verify the pre-restore safety copy.
-- [ ] Review Windows ACLs for the instance directory, session key, logs, and backups.
+- [ ] Run `python -m unittest tests.test_backup_restore` on the actual Windows installation; this exercises restore with temporary synthetic databases and verifies the pre-restore safety copy without touching the live database.
+- [ ] Review and record Windows ACLs for the instance directory, `secret_key`, `labmanager.log`, and backups.
 - [x] Verify the active GitHub `main-protection` ruleset, including CodeQL, `generate-sbom`, signed commits, and required status checks.
 - [ ] Confirm the release commit, source archive, and SBOM artifact correspond to the same commit.
 - [ ] Publish the English and Persian release notes together.

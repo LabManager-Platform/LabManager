@@ -50,7 +50,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 - Bilingual documentation policy published in English and Persian.
 - Automated pull-request validation requires a Persian/English counterpart for every tracked Markdown file, including GitHub templates under `.github`; it also checks that embedded dashboard screenshots exist and use a filename suffix matching the document language (`-en` or `-fa`). Functional and infrastructure changes must update both changelogs.
 - Semantic accuracy and translation parity remain subject to human review.
-- A CI workflow captures the actual English LTR and Persian RTL dashboards using a disposable synthetic-data instance; both inspected images are now committed under `docs/screenshots/` and embedded only in their matching language READMEs.
+- A read-only CI workflow captures the actual English LTR and Persian RTL dashboards using a disposable synthetic-data instance and uploads a 14-day artifact. The reviewed images currently committed under `docs/screenshots/` are embedded only in their matching language READMEs; future tracked-image updates must use a reviewed, signed pull request.
 
 ### Remaining work in v0.2.0
 
@@ -59,7 +59,7 @@ This roadmap reflects the current `main` branch and distinguishes implemented co
 - [x] Verify the active `main-protection` ruleset requires CodeQL code-scanning results, `generate-sbom`, and signed commits; the required checks and enforcement were re-read from GitHub on 2026-12-18.
 - [ ] Run the scheduled Windows backup task on the owner's actual Windows installation and confirm `LastTaskResult = 0` plus a fresh integrity-checked backup.
 - [ ] Perform a synthetic-data restore drill on the owner's actual Windows installation and verify the pre-restore safety copy.
-- [ ] Review and record Windows ACLs for the instance directory, session key, logs, and backup directory.
+- [ ] Review and record Windows ACLs for the instance directory, session key, `labmanager.log`, and backup directory.
 
 The remaining v0.2.0 release blockers are host-specific Windows operations only. GitHub repository-side security settings are enabled and verified.
 
