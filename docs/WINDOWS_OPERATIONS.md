@@ -2,63 +2,83 @@
 
 [نسخهٔ فارسی](WINDOWS_OPERATIONS_FA.md)
 
-This guide is for local operation of the educational LabManager application. Use synthetic data for every test. Never perform these steps with real patient information.
+This guide is for local operation of the educational LabManager application. Use synthetic data for every test. Never perform restore rehearsals with real patient information.
 
-## 1. Install the daily backup task
+## 1. Prepare the Python environment
 
-1. Run run.bat once to create the virtual environment and install dependencies.
-2. Open PowerShell in the LabManager project root.
-3. Run:
+1. Open PowerShell in the LabManager project root.
+2. Run:
+
+~~~powershell
+.\run.bat
+~~~
+
+The launcher creates the .venv environment, installs the hash-locked Python 3.15 dependencies, checks the initial administrator account, and starts the app. When the browser opens, return to the same PowerShell window and press Ctrl+C to stop LabManager before continuing.
+
+## 2. Install the daily backup task
 
 ~~~powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\install_backup_task.ps1
 ~~~
 
-The task runs daily at 02:00, only while the same Windows user is logged on.
+The task runs daily at 02:00, only while the same Windows user is logged on. It retains the newest seven routine SQLite backups.
 
-## 2. Inspect and run the task
-
-Inspect the task and its last result:
+## 3. Inspect and run the task
 
 ~~~powershell
 Get-ScheduledTask -TaskName "LabManager-Database-Backup"
 Get-ScheduledTaskInfo -TaskName "LabManager-Database-Backup"
 ~~~
 
-To trigger an immediate test:
+Trigger an immediate test:
 
 ~~~powershell
 Start-ScheduledTask -TaskName "LabManager-Database-Backup"
-Start-Sleep -Seconds 10
-Get-ScheduledTaskInfo -TaskName "LabManager-Database-Backup"
-Get-ChildItem .\backups\labmanager-*.sqlite3 | Sort-Object LastWriteTime -Descending | Select-Object -First 3
+Start-Sleep -Seconds 15
+Get-ScheduledTaskInfo -TaskName "LabManager-Database-Backup" |
+    Format-List LastRunTime, LastTaskResult
+Get-ChildItem .\backups\labmanager-*.sqlite3 |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -First 3
 ~~~
 
-After the task finishes, LastTaskResult must be zero and a new labmanager-*.sqlite3 file must exist in the backups directory. If the task is still running, check again after a few seconds.
+After the task finishes, LastTaskResult must be 0 and a fresh labmanager-*.sqlite3 file must exist in the backups directory. If the task is still running, wait a few seconds and check again.
 
-## 3. Practice restore with synthetic data
-
-Only practice database restore when LabManager is closed and the database contains synthetic data.
-
-1. Create a fresh backup:
+Run the read-only host validator:
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m scripts.backup_database
+.\scripts\validate_windows_host.ps1
 ~~~
 
-2. Record the path of the new backup.
-3. Close the application and restore using the actual backup path:
+It checks the scheduled task, backup age, SQLite integrity/schema, and prints ACLs for the instance directory, session key, application log, and backup directory. Review the ACL output manually; the script does not change permissions.
+
+## 4. Run the synthetic backup/restore rehearsal
+
+The following test creates temporary synthetic SQLite databases, tests backup and restore, and verifies that a pre-restore safety copy preserves the previous database. It does not modify the live instance\labmanager.sqlite3 database:
 
 ~~~powershell
-.\.venv\Scripts\python.exe -m scripts.restore_database ".\backups\labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3"
+.\.venv\Scripts\python.exe -m unittest tests.test_backup_restore
 ~~~
 
-4. When prompted, enter RESTORE only if you are certain that the selected file is correct.
-5. Confirm the "Pre-restore safety backup" message, restart the application, and verify login and display of synthetic records.
+The test must finish with OK. Do not use the manual restore command against a database that contains real patient information. If a separate manual restore rehearsal is needed, use a dedicated instance containing fictional records only.
 
-The restore script creates a safety copy before replacing the database. This does not replace periodic restore drills or keeping a backup outside the computer.
+## 5. Review Windows filesystem ACLs
 
-## 4. Remove the scheduled task
+The validator prints access-control entries for:
+- The configured instance directory
+- instance\secret_key
+- instance\labmanager.log
+- The backups directory
+
+Confirm that access is limited to the Windows account that operates LabManager and the necessary local administrators/system principals. Do not remove inherited permissions blindly; record the actual icacls output and investigate unexpected users or broad write access before changing anything.
+
+Record the Windows version:
+
+~~~powershell
+Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsBuildNumber
+~~~
+
+## 6. Remove the scheduled task
 
 ~~~powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\remove_backup_task.ps1
@@ -66,7 +86,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\remove_backup_task.ps1
 
 This removes only the scheduled task; it does not delete backup files.
 
-## 5. Protect the session key
+## 7. Protect the session key
 
 Application backup stores the SQLite database; it does not include the session-key file. The key is usually stored in instance\secret_key or in the directory configured by LABMANAGER_INSTANCE_DIR.
 
@@ -78,4 +98,4 @@ Application backup stores the SQLite database; it does not include the session-k
 
 ## Validation limitation
 
-GitHub automated tests validate code behavior in CI, but actual Task Scheduler operation, filesystem permissions, and restore must be verified on a Windows computer. Until this checklist has been completed successfully, do not describe the operation as validated on Windows.
+GitHub-hosted Windows CI does not prove that the scheduled task and ACLs are correct on the owner's computer. The local task run, fresh backup, synthetic restore test, and ACL review must all be completed on the actual Windows installation before signing off v0.2.0.
