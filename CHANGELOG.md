@@ -1,6 +1,7 @@
 ## 2026-12-19
 
-- Restricted localized screenshot workflow permissions: pull-request capture runs with read-only repository access, while screenshot publication uses a separate write-enabled job gated to trusted pushes on `main`.
+- Restricted the localized screenshot workflow to read-only capture and artifact upload. Automatic commits to the protected `main` branch were removed because the repository requires verified signed commits; refreshed screenshots must be reviewed and committed through the signed, protected workflow.
+- Extended the read-only Windows host validator to include the application log file in its ACL review, alongside the instance directory, session key, and backup directory.
 
 ## 2026-12-18
 
