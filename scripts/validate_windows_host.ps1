@@ -68,6 +68,7 @@ Write-Host "Filesystem ACL review (inspect the listed principals; this script do
 $aclTargets = @(
     $instanceDirectory,
     (Join-Path $instanceDirectory "secret_key"),
+    (Join-Path $instanceDirectory "labmanager.log"),
     $backupDirectory
 )
 foreach ($target in $aclTargets) {
