@@ -41,3 +41,8 @@ All notable project changes are documented here. Each dated entry must have a se
 - Made the screenshot runner add the repository root to its Python import path so it works when invoked as a script from the repository root.
 - The screenshot runner now consumes the one-time sign-in notification before capture so the published dashboard images show the stable application state.
 - Added the actual English LTR and Persian RTL dashboard screenshots captured from the running application with fictional demo records; each README embeds only its matching language image.
+
+## 2026-12-19 — Automated Python runtime maintenance
+
+- Added scheduled detection of stable CPython patch, minor, and major releases from python.org, with a controlled migration PR and regenerated hash-locked dependencies.
+- Added a Windows Task Scheduler updater that stages a new virtual environment, verifies dependencies and tests, and preserves the previous environment for rollback.
