@@ -1,3 +1,7 @@
+## 2026-12-19
+
+- Restricted localized screenshot workflow permissions: pull-request capture runs with read-only repository access, while screenshot publication uses a separate write-enabled job gated to trusted pushes on `main`.
+
 ## 2026-12-18
 
 - Hardened localized dashboard screenshot capture by waiting for all primary dashboard sections and fonts, checking full-page height, and validating PNG signatures and minimum dimensions before accepting screenshots.
