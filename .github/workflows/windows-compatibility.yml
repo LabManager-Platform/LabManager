@@ -30,7 +30,9 @@ jobs:
           $scripts = @(
             "scripts/install_backup_task.ps1",
             "scripts/remove_backup_task.ps1",
-            "scripts/validate_windows_host.ps1"
+            "scripts/validate_windows_host.ps1",
+            "scripts/update_python_runtime.ps1",
+            "scripts/install_python_update_task.ps1"
           )
           foreach ($script in $scripts) {
             $tokens = $null

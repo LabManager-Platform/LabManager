@@ -99,3 +99,25 @@ Application backup stores the SQLite database; it does not include the session-k
 ## Validation limitation
 
 GitHub-hosted Windows CI does not prove that the scheduled task and ACLs are correct on the owner's computer. The local task run, fresh backup, synthetic restore test, and ACL review must all be completed on the actual Windows installation before signing off v0.2.0.
+
+## 8. Install the automatic Python runtime updater
+
+After the Python migration automation has been merged into `main`, install the local scheduled task once:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\install_python_update_task.ps1
+~~~
+
+The task checks the exact stable Python version declared by `.python-version` on `origin/main` every day at 07:15. It uses winget to install or update the matching Python minor release, creates a separate staging virtual environment, installs the main-branch hash lock, and runs the complete unit test suite. It replaces `.venv` only after installation and tests succeed; the previous environment is retained as a rollback copy. If LabManager is running, the update is deferred until the next scheduled run.
+
+The task runs as the current Windows user while logged on. Before changing the environment, it verifies that the local runtime files match `origin/main`; if the checkout is behind or differs, it safely defers the update until the project is synchronized. It does not change the project source checkout, database, backups, or session key. Review its log at `%LOCALAPPDATA%\LabManager\python-runtime-update.log`.
+
+Inspect or remove the task:
+
+~~~powershell
+Get-ScheduledTask -TaskName "LabManager-Python-Runtime-Update"
+Get-ScheduledTaskInfo -TaskName "LabManager-Python-Runtime-Update"
+Unregister-ScheduledTask -TaskName "LabManager-Python-Runtime-Update" -Confirm:$false
+~~~
+
+This local task is a one-time setup requirement; subsequent supported Python updates are checked and installed automatically after the corresponding baseline migration is merged to `main`.
