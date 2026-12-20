@@ -1,3 +1,9 @@
+## 2026-12-20 — Hardening the Python runtime updater
+
+- Hardened the Windows Python runtime updater with validation-only execution, strict branch and working-tree checks, exclusive execution locking, exact Python-version verification, hash-verified dependency installation, dependency consistency checks, and automated unit tests.
+- Added isolated staging environments, runtime metadata, backup retention, post-install verification, and rollback handling. Validation-only mode leaves the production virtual environment unchanged.
+- Added virtual-environment directories to Git ignore rules to prevent accidental tracking of local runtime environments.
+
 ## 2026-12-19
 
 - Clarified the Windows operations runbook: launcher shutdown, scheduled-task verification, the read-only host validator, synthetic restore testing, and exact ACL review targets are now explicit in both languages. Updated v0.2.0 draft evidence to the latest verified main commit and documented the read-only screenshot artifact/signing boundary.
