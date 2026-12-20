@@ -3,6 +3,7 @@
 - Hardened the Windows Python runtime updater with validation-only execution, strict branch and working-tree checks, exclusive execution locking, exact Python-version verification, hash-verified dependency installation, dependency consistency checks, and automated unit tests.
 - Added isolated staging environments, runtime metadata, backup retention, post-install verification, and rollback handling. Validation-only mode leaves the production virtual environment unchanged.
 - Added virtual-environment directories to Git ignore rules to prevent accidental tracking of local runtime environments.
+- Fixed Windows PowerShell 5.1 handling of Python unittest stderr: the updater now temporarily uses Continue while collecting native-process output, captures the exit code immediately, and restores the previous error preference before evaluating the test result.
 
 ## 2026-12-19
 

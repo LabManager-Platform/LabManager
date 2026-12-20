@@ -197,9 +197,18 @@ function Invoke-LabManagerRuntimeUpdate {
             }
 
             Write-Output "Running the unittest suite."
-            $testOutput = @(& $stagingPython -m unittest discover -s tests -v 2>&1)
+            $previousErrorActionPreference = $ErrorActionPreference
+            try {
+                $ErrorActionPreference = "Continue"
+                $testOutput = @(& $stagingPython -m unittest discover -s tests -v 2>&1)
+                $testExitCode = $LASTEXITCODE
+            }
+            finally {
+                $ErrorActionPreference = $previousErrorActionPreference
+            }
+
             $testOutput | ForEach-Object { Write-Output $_ }
-            if ($LASTEXITCODE -ne 0) {
+            if ($testExitCode -ne 0) {
                 throw "The unittest suite failed. The existing .venv was not replaced."
             }
 
