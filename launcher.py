@@ -31,7 +31,7 @@ def main():
         with instance_lock():
             app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
     except KeyboardInterrupt:
-        print("\\nLabManager stopped.")
+        print("\nLabManager stopped.")
     except OSError as error:
         print("Could not start the local web server: " + str(error), file=sys.stderr)
         return 1
