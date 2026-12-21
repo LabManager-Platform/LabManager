@@ -8,6 +8,7 @@
 
 - [معرفی پروژه و شروع سریع](../README_FA.md) · [English](../README.md)
 - [نقشهٔ راه توسعه](../ROADMAP_FA.md) · [English](../ROADMAP.md)
+- [راهنمای کاربری](USER_GUIDE_FA.md) · [English](USER_GUIDE.md)
 - [تاریخچهٔ تغییرات](../CHANGELOG_FA.md) · [English](../CHANGELOG.md)
 - [پیش‌نویس یادداشت انتشار v0.2.0](../RELEASE_NOTES_0.2.0_FA.md) · [English](../RELEASE_NOTES_0.2.0.md)
 - [سیاست مستندسازی](DOCUMENTATION_POLICY_FA.md) · [English](DOCUMENTATION_POLICY.md)
@@ -16,6 +17,8 @@
 - [الگوی Pull Request](../.github/PULL_REQUEST_TEMPLATE_FA.md) · [English](../.github/PULL_REQUEST_TEMPLATE.md)
 
 ## امنیت و عملیات
+
+- [ارزیابی شواهد OpenSSF OSPS Baseline سطح ۱](OPENSSF_BASELINE_LEVEL_1_FA.md) · [English](OPENSSF_BASELINE_LEVEL_1.md)
 
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
 - [بررسی امنیتی](SECURITY_REVIEW_FA.md) · [English](SECURITY_REVIEW.md)
