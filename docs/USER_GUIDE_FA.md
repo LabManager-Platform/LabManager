@@ -161,14 +161,26 @@ ollama pull qwen2.5:7b
 
 برای ایجاد نسخهٔ پشتیبان همراه با بررسی یکپارچگی اجرا کنید:
 
+**Windows PowerShell**
 ```powershell
 .venv/Scripts/python.exe -m scripts.backup_database
 ```
 
+**macOS یا Linux**
+```bash
+.venv/bin/python -m scripts.backup_database
+```
+
 پیش از بازیابی، LabManager را متوقف کنید. سپس مسیر فایل پشتیبان را به دستور بدهید:
 
+**Windows PowerShell**
 ```powershell
 .venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
+```
+
+**macOS یا Linux**
+```bash
+.venv/bin/python -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
 ```
 
 فرایند بازیابی فایل پشتیبان را اعتبارسنجی می‌کند و پیش از جایگزینی، از پایگاه دادهٔ فعلی یک نسخهٔ ایمنی می‌سازد. پشتیبان‌های معمول در پوشهٔ نادیده‌گرفته‌شدهٔ `backups/` ذخیره می‌شوند. به‌صورت پیش‌فرض هفت نسخهٔ معمول اخیر و پنج نسخهٔ ایمنی پیش از بازیابی نگهداری می‌شوند.
