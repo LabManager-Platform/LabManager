@@ -11,7 +11,7 @@ INSTANCE_DIR = Path(
     os.environ.get("LABMANAGER_INSTANCE_DIR", PROJECT_ROOT / "instance")
 ).expanduser().resolve()
 DATABASE_PATH = INSTANCE_DIR / "labmanager.sqlite3"
-BACKUP_DIR = PROJECT_ROOT / "backups"
+BACKUP_DIR = Path(os.environ.get("LABMANAGER_BACKUP_DIR", PROJECT_ROOT / "backups")).expanduser().resolve()
 LATEST_SCHEMA_VERSION = 4
 REQUIRED_TABLES = {"patients", "samples", "results"}
 
