@@ -15,7 +15,7 @@ LabManager documentation is maintained in English and Persian. Each Markdown doc
 - [Contribution guide](../CONTRIBUTING.md) · [Persian](../CONTRIBUTING_FA.md)
 - [Pull request template](../.github/PULL_REQUEST_TEMPLATE.md) · [Persian](../.github/PULL_REQUEST_TEMPLATE_FA.md)
 
-## Security and operations
+## Security and operations\n\n- [OpenSSF OSPS Baseline Level 1 evidence assessment](OPENSSF_BASELINE_LEVEL_1.md) · [Persian](OPENSSF_BASELINE_LEVEL_1_FA.md)
 
 - [Security policy](../SECURITY.md) · [Persian](../SECURITY_FA.md)
 - [Security review](SECURITY_REVIEW.md) · [Persian](SECURITY_REVIEW_FA.md)
