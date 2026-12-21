@@ -28,6 +28,12 @@
 
 # Changelog
 
+## 2026-12-21 — Offline-first intelligence architecture proposal
+
+- Added a bilingual target-architecture proposal covering offline operation, public registration with least-privilege defaults, local/optional cloud AI, laboratory workflows and integrations, and signed offline self-updates with staged rollout and rollback. This is design documentation only; no runtime capability or deployment boundary changed.
+
+
+
 All notable project changes are documented here. Each dated entry must have a semantically equivalent Persian entry in CHANGELOG_FA.md.
 
 ## 2026-12-14
