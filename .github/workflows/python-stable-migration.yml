@@ -60,7 +60,9 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.PYTHON_MIGRATION_TOKEN || secrets.GITHUB_TOKEN }}
       - name: Prepare runtime and bilingual documentation changes
-        run: python scripts/migrate_python_baseline.py "${{ needs.detect.outputs.target }}"
+        env:
+          MIGRATION_TARGET: ${{ needs.detect.outputs.target }}
+        run: python scripts/migrate_python_baseline.py "$MIGRATION_TARGET"
       - name: Set up target Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -84,6 +86,8 @@ jobs:
         env:
           PYTHON_MIGRATION_TOKEN: ${{ secrets.PYTHON_MIGRATION_TOKEN }}
           PYTHON_MIGRATION_SIGNING_KEY: ${{ secrets.PYTHON_MIGRATION_SIGNING_KEY }}
+          MIGRATION_TARGET: ${{ needs.detect.outputs.target }}
+          MIGRATION_BRANCH: ${{ needs.detect.outputs.branch }}
         run: |
           if [[ -z "$PYTHON_MIGRATION_TOKEN" ]]; then
             echo "::error::Add the repository secret PYTHON_MIGRATION_TOKEN (fine-grained token with Contents and Pull requests read/write) to enable PR-triggered checks."
@@ -101,13 +105,13 @@ jobs:
           git config commit.gpgsign true
           git config user.name "nimakhoshnoudfar"
           git config user.email "90764603+nimakhoshnoudfar@users.noreply.github.com"
-          BRANCH="${{ needs.detect.outputs.branch }}"
+          BRANCH="$MIGRATION_BRANCH"
           git add .python-version README.md README_FA.md ROADMAP.md ROADMAP_FA.md run.bat CHANGELOG.md CHANGELOG_FA.md docs/DEPENDENCY_LOCKING.md docs/DEPENDENCY_LOCKING_FA.md docs/WINDOWS_OPERATIONS.md docs/WINDOWS_OPERATIONS_FA.md .github/workflows/tests.yml .github/workflows/security.yml .github/workflows/sbom.yml .github/workflows/license-compliance.yml .github/workflows/windows-compatibility.yml .github/workflows/refresh-dependency-lock.yml .github/workflows/localized-screenshots.yml requirements-lock.txt
           if git diff --cached --quiet; then
             echo "No migration changes to publish."
             exit 0
           fi
-          git commit -m "chore: migrate Python baseline to ${{ needs.detect.outputs.target }}"
+          git commit -m "chore: migrate Python baseline to $MIGRATION_TARGET"
           git push --force origin "HEAD:$BRANCH"
 
   cross-platform:
@@ -155,13 +159,29 @@ jobs:
       - name: Create migration pull request after both OS test suites pass
         env:
           GH_TOKEN: ${{ secrets.PYTHON_MIGRATION_TOKEN }}
+          MIGRATION_BRANCH: ${{ needs.detect.outputs.branch }}
+          MIGRATION_TARGET: ${{ needs.detect.outputs.target }}
         run: |
           if [[ -z "$GH_TOKEN" ]]; then
             echo "::error::PYTHON_MIGRATION_TOKEN is required so the created PR triggers repository CI."
             exit 1
           fi
-          BRANCH="${{ needs.detect.outputs.branch }}"
-          if gh pr list --repo "${{ github.repository }}" --head "$BRANCH" --state open --json number --jq 'length' | grep -qv '^0$'; then
+          BRANCH="$MIGRATION_BRANCH"
+          if gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length' | grep -qv '^0
+            echo "An open migration PR already exists for $BRANCH."
+            exit 0
+          fi
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore: migrate Python baseline to $MIGRATION_TARGET" \
+            --body "Automated migration detected from python.org.
+
+- Updated runtime baseline, CI workflows, launch instructions, and bilingual documentation.
+- Regenerated dependency lock with SHA-256 hashes.
+- Linux tests, pip-audit, and Bandit passed before branch publication.
+- Windows and Linux test suites passed before this PR was opened.
+
+This PR does not bypass branch protection or signed-commit rules. It is not auto-merged; all repository-required checks and signed-commit policy remain authoritative."
+; then
             echo "An open migration PR already exists for $BRANCH."
             exit 0
           fi
