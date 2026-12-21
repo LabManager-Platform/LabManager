@@ -1,0 +1,83 @@
+name: Windows Executable Package
+
+on:
+  pull_request:
+    paths:
+      - "launcher.py"
+      - "app.py"
+      - "lab_agent.py"
+      - "translations.py"
+      - "scripts/**"
+      - "templates/**"
+      - "static/**"
+      - "requirements-lock.txt"
+      - ".github/workflows/windows-executable.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: build-windows-executable
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Python 3.15
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+      - name: Install locked application dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements-lock.txt
+          python -m pip check
+      - name: Install pinned PyInstaller
+        run: python -m pip install pyinstaller==6.22.3
+      - name: Build standalone executable
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --name LabManager `
+            --add-data "templates;templates" `
+            --add-data "static;static" `
+            launcher.py
+          if (-not (Test-Path "dist/LabManager.exe")) { throw "PyInstaller did not produce the executable" }
+      - name: Smoke-test executable with isolated temporary data
+        shell: pwsh
+        run: |
+          $env:LABMANAGER_INSTANCE_DIR = Join-Path $env:RUNNER_TEMP "labmanager-smoke-instance"
+          $env:LABMANAGER_BACKUP_DIR = Join-Path $env:RUNNER_TEMP "labmanager-smoke-backups"
+          & "dist/LabManager.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Standalone executable smoke test failed: $LASTEXITCODE" }
+          if (-not (Test-Path (Join-Path $env:LABMANAGER_INSTANCE_DIR "labmanager.sqlite3"))) { throw "SQLite initialization failed" }
+      - name: Assemble portable ZIP package
+        shell: pwsh
+        run: |
+          $package = "LabManager-v0.2.0-Windows"
+          New-Item -ItemType Directory -Force $package | Out-Null
+          Copy-Item "dist/LabManager.exe" "$package/LabManager.exe"
+          Copy-Item "README.md" "$package/README-English.md"
+          Copy-Item "README_FA.md" "$package/README-Persian.md"
+          Copy-Item "LICENSE" "$package/LICENSE"
+          @"
+          LabManager v0.2.0 — Windows portable package
+          Run LabManager.exe and keep its console window open.
+          The browser opens at http://127.0.0.1:5000. Press Ctrl+C to stop.
+          Application data and backups are stored under %LOCALAPPDATA%\LabManager.
+          Educational/demo use only. Use synthetic data; do not expose to a network.
+          "@ | Set-Content "$package/START-HERE.txt" -Encoding UTF8
+          Compress-Archive -Path "$package/*" -DestinationPath "LabManager-v0.2.0.zip" -CompressionLevel Optimal
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LabManager-v0.2.0-Windows-exe
+          path: dist/LabManager.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload portable ZIP package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LabManager-v0.2.0-Windows-zip
+          path: LabManager-v0.2.0.zip
+          if-no-files-found: error
+          retention-days: 30
