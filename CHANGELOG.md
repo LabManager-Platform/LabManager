@@ -1,4 +1,4 @@
-## 2026-12-21 — Standalone Windows packaging
+## 2026-12-22 — Add OpenSSF Level 1 evidence assessment and user guide\n\n- Add a complete bilingual user guide covering installation, authentication, roles, patient/sample/result workflows, the local assistant, audit events, backup/restore, and troubleshooting.\n- Add a version-pinned OSPS Baseline 2026.08.28 Level 1 register covering all 24 controls, with evidence, pending pull requests, and explicitly unverified items.\n\n## 2026-12-21 — Standalone Windows packaging
 
 - Added a dedicated PyInstaller launcher for a portable Windows executable. In frozen mode, the application database, session key, logs, and backups use persistent locations under `%LOCALAPPDATA%\\LabManager` rather than the temporary extraction directory.
 - Added a Windows CI workflow that builds with Python 3.15 and pinned PyInstaller 6.22.3, smoke-tests isolated SQLite initialization, and uploads the standalone EXE and portable ZIP as workflow artifacts.
