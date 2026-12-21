@@ -5,6 +5,7 @@
 - Added virtual-environment directories to Git ignore rules to prevent accidental tracking of local runtime environments.
 - Fixed Windows PowerShell 5.1 handling of Python unittest stderr: the updater now temporarily uses Continue while collecting native-process output, captures the exit code immediately, and restores the previous error preference before evaluating the test result.
 
+- Fixed PowerShell output capture in the runtime updater: progress and test output are now written to the host, leaving the function's success output exclusively for its numeric exit code.
 ## 2026-12-19
 
 - Clarified the Windows operations runbook: launcher shutdown, scheduled-task verification, the read-only host validator, synthetic restore testing, and exact ACL review targets are now explicit in both languages. Updated v0.2.0 draft evidence to the latest verified main commit and documented the read-only screenshot artifact/signing boundary.
