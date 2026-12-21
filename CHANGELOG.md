@@ -1,3 +1,8 @@
+## 2026-12-22 — Add OpenSSF security assurance workflow and roadmap
+
+- Add the OpenSSF Scorecard workflow with SHA-pinned actions, least-privilege permissions, and signed result publication.
+- Document free security-assurance options, maintainer responsibilities, and the distinction between self-assessment, badges, and formal certification.
+
 ## 2026-12-21 — Standalone Windows packaging
 
 - Added a dedicated PyInstaller launcher for a portable Windows executable. In frozen mode, the application database, session key, logs, and backups use persistent locations under `%LOCALAPPDATA%\\LabManager` rather than the temporary extraction directory.
