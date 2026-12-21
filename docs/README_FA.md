@@ -7,7 +7,7 @@
 ## پروژه و مشارکت
 
 - [معرفی پروژه و شروع سریع](../README_FA.md) · [English](../README.md)
-- [نقشهٔ راه توسعه](../ROADMAP_FA.md) · [English](../ROADMAP.md)
+- [نقشهٔ راه توسعه](../ROADMAP_FA.md) · [English](../ROADMAP.md)\n- [راهنمای کاربری](USER_GUIDE_FA.md) · [English](USER_GUIDE.md)
 - [تاریخچهٔ تغییرات](../CHANGELOG_FA.md) · [English](../CHANGELOG.md)
 - [پیش‌نویس یادداشت انتشار v0.2.0](../RELEASE_NOTES_0.2.0_FA.md) · [English](../RELEASE_NOTES_0.2.0.md)
 - [سیاست مستندسازی](DOCUMENTATION_POLICY_FA.md) · [English](DOCUMENTATION_POLICY.md)
