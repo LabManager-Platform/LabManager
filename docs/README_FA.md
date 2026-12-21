@@ -15,7 +15,7 @@
 - [راهنمای مشارکت](../CONTRIBUTING_FA.md) · [English](../CONTRIBUTING.md)
 - [الگوی Pull Request](../.github/PULL_REQUEST_TEMPLATE_FA.md) · [English](../.github/PULL_REQUEST_TEMPLATE.md)
 
-## امنیت و عملیات
+## امنیت و عملیات\n\n- [ارزیابی شواهد OpenSSF OSPS Baseline سطح ۱](OPENSSF_BASELINE_LEVEL_1_FA.md) · [English](OPENSSF_BASELINE_LEVEL_1.md)
 
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
 - [بررسی امنیتی](SECURITY_REVIEW_FA.md) · [English](SECURITY_REVIEW.md)
