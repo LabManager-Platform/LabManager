@@ -17,6 +17,8 @@ LabManager documentation is maintained in English and Persian. Each Markdown doc
 
 ## Security and operations
 
+- [Defect reporting guide](DEFECT_REPORTING.md) · [Persian](DEFECT_REPORTING_FA.md)
+
 - [Security policy](../SECURITY.md) · [Persian](../SECURITY_FA.md)
 - [Security review](SECURITY_REVIEW.md) · [Persian](SECURITY_REVIEW_FA.md)
 - [Security audit report](SECURITY_AUDIT.md) · [Persian](SECURITY_AUDIT_FA.md)
