@@ -131,14 +131,26 @@ Users with access to the audit page can review the latest application events, in
 
 Create an integrity-checked backup:
 
+**Windows PowerShell**
 ```powershell
 .venv/Scripts/python.exe -m scripts.backup_database
 ```
 
+**macOS or Linux**
+```bash
+.venv/bin/python -m scripts.backup_database
+```
+
 Before restoring, stop LabManager. Then pass the path to a backup file:
 
+**Windows PowerShell**
 ```powershell
 .venv/Scripts/python.exe -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
+```
+
+**macOS or Linux**
+```bash
+.venv/bin/python -m scripts.restore_database backups/labmanager-YYYYMMDDTHHMMSSffffffZ.sqlite3
 ```
 
 Restore validates the backup and creates a safety copy of the current database before replacing it. Routine backups are stored in the ignored `backups/` directory. The application retains the newest seven routine backups and five pre-restore safety copies by default.
