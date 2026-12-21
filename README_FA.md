@@ -158,7 +158,9 @@ GitHub Actions مجموعه‌آزمون‌های خودکار را برای pus
 
 | سند | توضیح |
 | --- | --- |
-| [نقشهٔ راه فارسی](ROADMAP_FA.md) · [نسخهٔ انگلیسی](ROADMAP.md) | برنامه‌ها و مسیر توسعه |\n| [راهنمای کاربری](docs/USER_GUIDE_FA.md) · [نسخهٔ انگلیسی](docs/USER_GUIDE.md) | آموزش قابلیت‌های پایهٔ برنامه |\n| [ارزیابی OpenSSF سطح ۱](docs/OPENSSF_BASELINE_LEVEL_1_FA.md) · [نسخهٔ انگلیسی](docs/OPENSSF_BASELINE_LEVEL_1.md) | وضعیت OSPS Baseline با شواهد و نسخهٔ مشخص |
+| [نقشهٔ راه فارسی](ROADMAP_FA.md) · [نسخهٔ انگلیسی](ROADMAP.md) | برنامه‌ها و مسیر توسعه |
+| [راهنمای کاربری](docs/USER_GUIDE_FA.md) · [نسخهٔ انگلیسی](docs/USER_GUIDE.md) | آموزش قابلیت‌های پایهٔ برنامه |
+| [ارزیابی OpenSSF سطح ۱](docs/OPENSSF_BASELINE_LEVEL_1_FA.md) · [نسخهٔ انگلیسی](docs/OPENSSF_BASELINE_LEVEL_1.md) | وضعیت OSPS Baseline با شواهد و نسخهٔ مشخص |
 | [سیاست امنیتی](SECURITY.md) | روش گزارش آسیب‌پذیری امنیتی |
 | [ممیزی امنیتی](docs/SECURITY_AUDIT_FA.md) · [بازبینی امنیتی](docs/SECURITY_REVIEW_FA.md) | یافته‌ها و یادداشت‌های بررسی امنیت |
 | [کنترل‌های امنیتی پیاده‌سازی‌شده](docs/SECURITY_IMPLEMENTATION_FA.md) | شرح کنترل‌های موجود |
