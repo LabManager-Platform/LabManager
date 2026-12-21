@@ -15,6 +15,8 @@
 - [راهنمای مشارکت](../CONTRIBUTING_FA.md) · [English](../CONTRIBUTING.md)
 - [الگوی Pull Request](../.github/PULL_REQUEST_TEMPLATE_FA.md) · [English](../.github/PULL_REQUEST_TEMPLATE.md)
 
+- [نقشه‌راه ارزیابی امنیتی رایگان و گواهی‌ها](FREE_SECURITY_ASSURANCE_FA.md) · [English](FREE_SECURITY_ASSURANCE.md)
+
 ## امنیت و عملیات
 
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
