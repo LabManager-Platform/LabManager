@@ -17,6 +17,8 @@
 
 ## امنیت و عملیات
 
+- [راهنمای گزارش ایراد](DEFECT_REPORTING_FA.md) · [English](DEFECT_REPORTING.md)
+
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
 - [بررسی امنیتی](SECURITY_REVIEW_FA.md) · [English](SECURITY_REVIEW.md)
 - [گزارش ممیزی امنیتی](SECURITY_AUDIT_FA.md) · [English](SECURITY_AUDIT.md)
