@@ -15,7 +15,11 @@
 - [راهنمای مشارکت](../CONTRIBUTING_FA.md) · [English](../CONTRIBUTING.md)
 - [الگوی Pull Request](../.github/PULL_REQUEST_TEMPLATE_FA.md) · [English](../.github/PULL_REQUEST_TEMPLATE.md)
 
-## امنیت و عملیات
+## معماری و پیشنهادهای طراحی
+
+- [معماری آفلاین و هوشمندی](ARCHITECTURE_OFFLINE_AI_FA.md) · [English](ARCHITECTURE_OFFLINE_AI.md)
+
+
 
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
 - [بررسی امنیتی](SECURITY_REVIEW_FA.md) · [English](SECURITY_REVIEW.md)
