@@ -1,3 +1,7 @@
+## 2026-12-22 — Replace license-gated secret scanning action
+
+- Run the pinned Gitleaks CLI directly in CI instead of the organization-license-gated GitHub Action, keeping repository-history secret scanning available without requiring a paid action license.
+
 ## 2026-12-22 — Add OpenSSF security assurance workflow and roadmap
 
 - Add the OpenSSF Scorecard workflow with SHA-pinned actions, least-privilege permissions, and signed result publication.
