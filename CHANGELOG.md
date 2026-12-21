@@ -1,3 +1,8 @@
+## 2026-12-21 — Standalone Windows packaging
+
+- Added a dedicated PyInstaller launcher for a portable Windows executable. In frozen mode, the application database, session key, logs, and backups use persistent locations under `%LOCALAPPDATA%\\LabManager` rather than the temporary extraction directory.
+- Added a Windows CI workflow that builds with Python 3.15 and pinned PyInstaller 6.22.3, smoke-tests isolated SQLite initialization, and uploads the standalone EXE and portable ZIP as workflow artifacts.
+
 ## 2026-12-20 — Hardening the Python runtime updater
 
 - Hardened the Windows Python runtime updater with validation-only execution, strict branch and working-tree checks, exclusive execution locking, exact Python-version verification, hash-verified dependency installation, dependency consistency checks, and automated unit tests.
