@@ -1,0 +1,86 @@
+name: Validate dependency hash lock
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "requirements.in"
+      - "requirements-lock.txt"
+      - ".github/workflows/dependency-lock-validation.yml"
+      - ".github/workflows/refresh-dependency-lock.yml"
+      - "app.py"
+      - "lab_agent.py"
+      - "tests/**"
+
+# Pull-request code and dependency metadata are untrusted. This workflow is
+# deliberately read-only and never persists checkout credentials.
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-lock-validation-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  generate-lock:
+    name: Generate and verify proposed hash lock
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request merge commit without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+      - name: Install pinned lock generator
+        run: python -m pip install pip-tools==7.7.0
+      - name: Regenerate dependency lock
+        run: >-
+          pip-compile requirements.in
+          --resolver=backtracking
+          --generate-hashes
+          --allow-unsafe
+          --strip-extras
+          --output-file=requirements-lock.txt
+      - name: Fail when committed lock is stale
+        run: |
+          if ! git diff --quiet -- requirements-lock.txt; then
+            echo "::error::requirements-lock.txt is stale. Regenerate it with the documented pip-tools command and commit the result."
+            git --no-pager diff -- requirements-lock.txt
+            exit 1
+          fi
+      - name: Upload generated lock for cross-platform validation
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-runtime-hash-lock
+          path: requirements-lock.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  cross-platform-validation:
+    name: Install and test (${{ matrix.os }})
+    needs: generate-lock
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out pull request merge commit without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.15"
+      - name: Download generated hash lock
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-runtime-hash-lock
+      - name: Install dependencies with mandatory hashes
+        run: python -m pip install --require-hashes -r requirements-lock.txt
+      - name: Run application tests
+        run: python -m unittest discover -s tests -v
