@@ -1,3 +1,8 @@
+## 2026-12-22 — Harden Python migration workflow metadata handling
+
+- Pass workflow-derived migration version and branch values to shell steps through environment variables instead of interpolating them directly into shell command text.
+- Use the runner-provided repository environment variable for GitHub CLI operations.
+
 ## 2026-12-21 — Standalone Windows packaging
 
 - Added a dedicated PyInstaller launcher for a portable Windows executable. In frozen mode, the application database, session key, logs, and backups use persistent locations under `%LOCALAPPDATA%\\LabManager` rather than the temporary extraction directory.
