@@ -45,7 +45,7 @@ function Invoke-LabManagerRuntimeUpdate {
                 )
             }
             catch [System.IO.IOException] {
-                Write-Output "Another LabManager runtime update is already running. This run is deferred."
+                Write-Host "Another LabManager runtime update is already running. This run is deferred."
                 $exitCode = 0
                 break
             }
@@ -53,9 +53,9 @@ function Invoke-LabManagerRuntimeUpdate {
             Push-Location -LiteralPath $repo
             $locationPushed = $true
 
-            Write-Output "LabManager runtime update started."
-            Write-Output "Repository: $repo"
-            Write-Output "Validation-only mode: $ValidationOnly"
+            Write-Host "LabManager runtime update started."
+            Write-Host "Repository: $repo"
+            Write-Host "Validation-only mode: $ValidationOnly"
 
             # Fetch references only. Never pull, merge, reset, or modify the checkout.
             & git fetch origin main --quiet
@@ -114,7 +114,7 @@ function Invoke-LabManagerRuntimeUpdate {
                     }
             )
             if ($runningProcesses.Count -gt 0) {
-                Write-Output "LabManager appears to be running. Update deferred; the next scheduled run can retry."
+                Write-Host "LabManager appears to be running. Update deferred; the next scheduled run can retry."
                 $exitCode = 0
                 break
             }
@@ -153,20 +153,20 @@ function Invoke-LabManagerRuntimeUpdate {
                     if ($marker.python_version -eq $target -and $marker.lock_sha256 -eq $lockHash) {
                         $existingVersion = (& $existingPython --version 2>&1 | Out-String).Trim()
                         if ($LASTEXITCODE -eq 0 -and $existingVersion -eq "Python $target") {
-                            Write-Output "The existing .venv already matches Python $target and the current dependency lock. No rebuild is required."
+                            Write-Host "The existing .venv already matches Python $target and the current dependency lock. No rebuild is required."
                             $exitCode = 0
                             break
                         }
-                        Write-Output "The existing .venv executable failed version verification; the environment will be rebuilt."
+                        Write-Host "The existing .venv executable failed version verification; the environment will be rebuilt."
                     }
                 }
                 catch {
-                    Write-Output "The existing runtime marker or Python executable is invalid; the environment will be rebuilt and validated."
+                    Write-Host "The existing runtime marker or Python executable is invalid; the environment will be rebuilt and validated."
                 }
             }
 
             $staging = Join-Path $repo (".venv-staging-" + [guid]::NewGuid().ToString("N"))
-            Write-Output "Creating isolated staging environment: $staging"
+            Write-Host "Creating isolated staging environment: $staging"
 
             & py "-$minor" -m venv $staging
             if ($LASTEXITCODE -ne 0) {
@@ -183,20 +183,20 @@ function Invoke-LabManagerRuntimeUpdate {
                 throw "Staging environment has the wrong Python version: '$stagingVersion'."
             }
 
-            Write-Output "Installing hash-verified dependencies."
+            Write-Host "Installing hash-verified dependencies."
             & $stagingPython -m pip install --require-hashes -r $lockTempPath
             if ($LASTEXITCODE -ne 0) {
                 throw "Hash-verified dependency installation failed."
             }
 
-            Write-Output "Checking installed dependency consistency."
+            Write-Host "Checking installed dependency consistency."
             $pipCheckOutput = @(& $stagingPython -m pip check 2>&1)
-            $pipCheckOutput | ForEach-Object { Write-Output $_ }
+            $pipCheckOutput | ForEach-Object { Write-Host $_ }
             if ($LASTEXITCODE -ne 0) {
                 throw "pip check reported dependency errors."
             }
 
-            Write-Output "Running the unittest suite."
+            Write-Host "Running the unittest suite."
             $previousErrorActionPreference = $ErrorActionPreference
             try {
                 $ErrorActionPreference = "Continue"
@@ -207,7 +207,7 @@ function Invoke-LabManagerRuntimeUpdate {
                 $ErrorActionPreference = $previousErrorActionPreference
             }
 
-            $testOutput | ForEach-Object { Write-Output $_ }
+            $testOutput | ForEach-Object { Write-Host $_ }
             if ($testExitCode -ne 0) {
                 throw "The unittest suite failed. The existing .venv was not replaced."
             }
@@ -226,8 +226,8 @@ function Invoke-LabManagerRuntimeUpdate {
             )
 
             if ($ValidationOnly) {
-                Write-Output "VALIDATION SUCCEEDED. The staging environment passed dependency installation, pip check, and unittest."
-                Write-Output "The existing .venv was not created, replaced, or modified."
+                Write-Host "VALIDATION SUCCEEDED. The staging environment passed dependency installation, pip check, and unittest."
+                Write-Host "The existing .venv was not created, replaced, or modified."
                 $exitCode = 0
                 break
             }
@@ -255,9 +255,9 @@ function Invoke-LabManagerRuntimeUpdate {
 
             $replacementCompleted = $true
             $exitCode = 0
-            Write-Output "Runtime successfully installed: Python $target."
+            Write-Host "Runtime successfully installed: Python $target."
             if ($backup) {
-                Write-Output "Previous environment retained at: $backup"
+                Write-Host "Previous environment retained at: $backup"
             }
         } while ($false)
     }
@@ -284,7 +284,7 @@ function Invoke-LabManagerRuntimeUpdate {
             -not (Test-Path -LiteralPath $currentVenv)) {
             try {
                 Move-Item -LiteralPath $backup -Destination $currentVenv
-                Write-Output "Rollback completed: the previous .venv was restored."
+                Write-Host "Rollback completed: the previous .venv was restored."
             }
             catch {
                 Write-Warning "CRITICAL: automatic rollback failed. Previous environment remains at '$backup'. Error: $_"
