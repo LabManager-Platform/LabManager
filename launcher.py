@@ -9,8 +9,8 @@ def configure_runtime_paths():
     if not getattr(sys, "frozen", False):
         return
     root = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "LabManager"
-    instance = root / "instance"
-    backups = root / "backups"
+    instance = Path(os.environ.get("LABMANAGER_INSTANCE_DIR", root / "instance")).expanduser().resolve()
+    backups = Path(os.environ.get("LABMANAGER_BACKUP_DIR", root / "backups")).expanduser().resolve()
     instance.mkdir(parents=True, exist_ok=True)
     backups.mkdir(parents=True, exist_ok=True)
     os.environ["LABMANAGER_INSTANCE_DIR"] = str(instance)
