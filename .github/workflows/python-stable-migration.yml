@@ -167,26 +167,12 @@ jobs:
             exit 1
           fi
           BRANCH="$MIGRATION_BRANCH"
-          if gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length' | grep -qv '^0
+          if gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length' | grep -qv '^0$'; then
             echo "An open migration PR already exists for $BRANCH."
             exit 0
           fi
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
             --title "chore: migrate Python baseline to $MIGRATION_TARGET" \
-            --body "Automated migration detected from python.org.
-
-- Updated runtime baseline, CI workflows, launch instructions, and bilingual documentation.
-- Regenerated dependency lock with SHA-256 hashes.
-- Linux tests, pip-audit, and Bandit passed before branch publication.
-- Windows and Linux test suites passed before this PR was opened.
-
-This PR does not bypass branch protection or signed-commit rules. It is not auto-merged; all repository-required checks and signed-commit policy remain authoritative."
-; then
-            echo "An open migration PR already exists for $BRANCH."
-            exit 0
-          fi
-          gh pr create --repo "${{ github.repository }}" --base main --head "$BRANCH" \
-            --title "chore: migrate Python baseline to ${{ needs.detect.outputs.target }}" \
             --body "Automated migration detected from python.org.
 
 - Updated runtime baseline, CI workflows, launch instructions, and bilingual documentation.
