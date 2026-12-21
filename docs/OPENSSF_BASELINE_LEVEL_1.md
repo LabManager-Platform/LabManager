@@ -41,7 +41,14 @@ The official Level 1 catalog for version 2026.08.28 contains 24 controls. This a
 | OSPS-QA-05.02 | Do not store unreviewable binary artifacts in version control. | Met | The tracked binary assets are the two reviewable PNG interface screenshots; no opaque executable/archive binaries are tracked. |
 | OSPS-VM-02.01 | Include security contacts in project documentation. | Pending | PR [#82](https://github.com/LabManager-Platform/LabManager/pull/82) adds an explicit named security contact to the English and Persian policies. Merge before marking Met. |
 
-## Snapshot totals\n\n- **Met:** 15 controls\n- **Pending:** 6 controls (implementation exists in open pull requests or this documentation pull request)\n- **Unverified:** 2 controls (MFA enforcement and release-asset license inclusion)\n- **N/A:** 1 control (single source repository confirmed)\n\n## Current verified repository protections
+## Snapshot totals
+
+- **Met:** 15 controls
+- **Pending:** 6 controls (implementation exists in open pull requests or this documentation pull request)
+- **Unverified:** 2 controls (MFA enforcement and release-asset license inclusion)
+- **N/A:** 1 control (single source repository confirmed)
+
+## Current verified repository protections
 
 The active `main-protection` ruleset applies to the default branch and currently requires:
 - Pull requests, resolved review conversations, and no bypass actors.
