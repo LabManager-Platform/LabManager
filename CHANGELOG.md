@@ -1,3 +1,8 @@
+## 2026-12-22 — Preserve the selected backup during restore retention cleanup
+
+- Prevent backup retention from deleting the user-selected restore source when it is older than the routine retention window.
+- Add a regression test covering restoration of the oldest backup while the retention limit is exceeded.
+
 ## 2026-12-22 — Harden scheduled Python migration credentials and branch updates
 
 - Disable persisted checkout credentials in detection, dependency installation, and cross-platform test jobs; expose the dedicated migration token only to the branch-publication and pull-request steps.
