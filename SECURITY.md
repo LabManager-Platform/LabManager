@@ -6,6 +6,10 @@
 
 Security fixes are developed through pull requests targeting `main`. No release is currently designated as production-supported.
 
+## Security contact
+
+The primary security contact is the project maintainer, [@nimakhoshnoudfar](https://github.com/nimakhoshnoudfar). For sensitive reports, use GitHub Private Vulnerability Reporting in the repository Security tab when enabled; otherwise contact the maintainer through the GitHub profile and request a private disclosure channel.
+
 ## Reporting a vulnerability
 
 Please do not report exploitable vulnerabilities in public issues, discussions, screenshots, or social media.

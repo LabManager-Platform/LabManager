@@ -153,7 +153,8 @@ GitHub Actions runs the automated test suite for pushes and pull requests.
 | Document | Description |
 | --- | --- |
 | [Roadmap](ROADMAP.md) · [Persian roadmap](ROADMAP_FA.md) | Planned work and project direction |
-| [Security policy](SECURITY.md) | How to report a security vulnerability |
+| [Security policy](SECURITY.md) | How to report a security vulnerability and contact the maintainer |
+| [Defect reporting](docs/DEFECT_REPORTING.md) · [فارسی](docs/DEFECT_REPORTING_FA.md) | How to report reproducible application and documentation defects |
 | [Security audit](docs/SECURITY_AUDIT_FA.md) · [Security review](docs/SECURITY_REVIEW_FA.md) | Security findings and review notes |
 | [Security implementation](docs/SECURITY_IMPLEMENTATION_FA.md) | Implemented security controls |
 | [Contributing](CONTRIBUTING.md) | Contribution workflow and expectations |
