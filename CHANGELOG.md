@@ -1,9 +1,3 @@
-## 2026-12-22
-
-### Repair Python migration workflow YAML indentation
-
-- Corrected the indentation of the multiline pull-request body in the scheduled Python migration workflow to prevent YAML parsing failures.
-
 ## 2026-12-22 — Add OpenSSF Scorecard workflow and assurance roadmap
 
 - Add a SHA-pinned Scorecard workflow with least-privilege permissions, signed result publication, guarded SARIF upload, and weekly and manual execution.
