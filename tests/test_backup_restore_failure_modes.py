@@ -89,6 +89,33 @@ class BackupRestoreFailureModeTests(unittest.TestCase):
         self.assertEqual(self.marker(safety_copies[0]), "live-before")
         self.assertEqual(list(self.live.parent.glob(".labmanager.sqlite3.restore-*.tmp")), [])
 
+    def test_restore_preserves_selected_old_backup_during_retention_cleanup(self):
+        self.backups.mkdir(parents=True, exist_ok=True)
+        selected = self.backups / "labmanager-000.sqlite3"
+        source = self.root / "selected-source.sqlite3"
+        self.create_database(source, "selected-oldest")
+        db_utils.backup_database(source, selected)
+        os.utime(selected, (1, 1))
+
+        other_backups = []
+        for index in range(1, 8):
+            source = self.root / f"source-{index}.sqlite3"
+            self.create_database(source, f"other-{index}")
+            destination = self.backups / f"labmanager-{index:03d}.sqlite3"
+            db_utils.backup_database(source, destination)
+            os.utime(destination, (index + 1, index + 1))
+            other_backups.append(destination)
+
+        db_utils.restore_database(
+            selected, target_path=self.live, backup_dir=self.backups
+        )
+
+        self.assertTrue(selected.is_file())
+        self.assertEqual(self.marker(self.live), "selected-oldest")
+        self.assertFalse(other_backups[0].exists())
+        self.assertTrue(all(path.is_file() for path in other_backups[1:]))
+        self.assertEqual(len(list(self.backups.glob("pre-restore-*.sqlite3"))), 1)
+
     @unittest.skipUnless(os.name == "posix", "POSIX file mode semantics required")
     def test_backup_permissions_are_restricted_to_owner(self):
         backup = self.backups / "restricted.sqlite3"
