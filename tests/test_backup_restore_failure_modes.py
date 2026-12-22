@@ -89,7 +89,6 @@ class BackupRestoreFailureModeTests(unittest.TestCase):
         self.assertEqual(self.marker(safety_copies[0]), "live-before")
         self.assertEqual(list(self.live.parent.glob(".labmanager.sqlite3.restore-*.tmp")), [])
 
-
     def test_restore_preserves_selected_old_backup_during_retention_cleanup(self):
         self.backups.mkdir(parents=True, exist_ok=True)
         selected = self.backups / "labmanager-000.sqlite3"
