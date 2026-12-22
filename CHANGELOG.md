@@ -1,3 +1,9 @@
+## 2026-12-22 — Harden scheduled Python migration credentials and branch updates
+
+- Disable persisted checkout credentials in detection, dependency installation, and cross-platform test jobs; expose the dedicated migration token only to the branch-publication and pull-request steps.
+- Replace unconditional force-push with a fast-forward-only update so an existing migration branch cannot be silently overwritten.
+- Keep workflow-derived values in environment variables and use the runner-provided repository identifier for GitHub CLI operations.
+
 ## 2026-12-22 — Prevent checkout token persistence in pull-request workflows
 
 - Disable persisted Git credentials in pull-request workflows that execute untrusted contribution code, preventing checked-out code and tests from reading the workflow token from Git configuration. The dedicated dependency-lock validation workflow already uses this setting.
