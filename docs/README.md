@@ -15,7 +15,11 @@ LabManager documentation is maintained in English and Persian. Each Markdown doc
 - [Contribution guide](../CONTRIBUTING.md) · [Persian](../CONTRIBUTING_FA.md)
 - [Pull request template](../.github/PULL_REQUEST_TEMPLATE.md) · [Persian](../.github/PULL_REQUEST_TEMPLATE_FA.md)
 
-## Security and operations
+## Architecture and design proposals
+
+- [Offline-first and intelligence architecture](ARCHITECTURE_OFFLINE_AI.md) · [Persian](ARCHITECTURE_OFFLINE_AI_FA.md)
+
+
 
 - [Security policy](../SECURITY.md) · [Persian](../SECURITY_FA.md)
 - [Security review](SECURITY_REVIEW.md) · [Persian](SECURITY_REVIEW_FA.md)

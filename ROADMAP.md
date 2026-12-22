@@ -86,6 +86,10 @@ The remaining v0.2.0 release blockers are host-specific Windows operations only.
 - Independent security and privacy assessment before multi-user operation
 - Technical documentation, user guide, and synthetic demo dataset for the portfolio
 
-## Intended use
+## Proposed platform direction — not yet implemented
+
+The [offline-first and intelligence architecture](docs/ARCHITECTURE_OFFLINE_AI.md) proposes staged work for standalone/offline operation, configurable public registration, LAN/server deployment, a permission-gated AI gateway, signed offline updates with rollback, and validated laboratory integrations. These are future goals, not current capabilities. The current loopback-only deployment boundary remains in force.
+
+
 
 LabManager is an educational portfolio project. It is not a diagnostic tool, treatment recommendation system, or validated repository for real health records. Clinical use or real health data would require separate design, validation, and applicable legal, privacy, and security controls.
