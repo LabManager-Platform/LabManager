@@ -180,14 +180,16 @@ def backup_database(source_path=DATABASE_PATH, destination_path=None, overwrite=
     return destination
 
 
-def prune_backups(backup_dir=BACKUP_DIR, keep=7, keep_safety=5):
-    """Retain the newest routine and pre-restore backups separately."""
+def prune_backups(backup_dir=BACKUP_DIR, keep=7, keep_safety=5, preserve_paths=()):
+    """Retain recent backups while preserving explicitly selected source files."""
+
     if keep < 1 or keep_safety < 1:
         raise ValueError("Backup retention counts must be at least one.")
     directory = Path(backup_dir).expanduser().resolve()
     if not directory.exists():
         return []
 
+    preserved = {Path(path).expanduser().resolve() for path in preserve_paths}
     removed = []
     groups = (
         (directory.glob("labmanager-*.sqlite3"), keep),
@@ -199,9 +201,16 @@ def prune_backups(backup_dir=BACKUP_DIR, keep=7, keep_safety=5):
             key=lambda path: path.stat().st_mtime_ns,
             reverse=True,
         )
-        for old_file in files[limit:]:
-            old_file.unlink()
-            removed.append(old_file)
+        preserved_files = [path for path in files if path.resolve() in preserved]
+        remaining_slots = max(0, limit - len(preserved_files))
+        retained_set = set(preserved_files)
+        retained_set.update(
+            [path for path in files if path.resolve() not in preserved][:remaining_slots]
+        )
+        for old_file in files:
+            if old_file not in retained_set:
+                old_file.unlink()
+                removed.append(old_file)
     return removed
 
 
@@ -226,7 +235,8 @@ def restore_database(
         f"pre-restore-{stamp}.sqlite3"
     )
     backup_database(target, safety_backup)
-    prune_backups(backup_dir=backup_dir)
+    # A selected older backup must survive retention cleanup until the restore copy is complete.
+    prune_backups(backup_dir=backup_dir, preserve_paths=(backup,))
 
     target.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(
