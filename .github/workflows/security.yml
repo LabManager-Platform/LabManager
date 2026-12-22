@@ -17,6 +17,7 @@ jobs:
       - name: Check out full history for secret scanning
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Python
@@ -36,6 +37,4 @@ jobs:
         run: bandit -q -r app.py lab_agent.py
 
       - name: Scan repository history for secrets
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: go run github.com/zricethezav/gitleaks/v8@v8.24.2 detect --source . --verbose --redact --exit-code 1

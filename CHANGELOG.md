@@ -1,3 +1,12 @@
+## 2026-12-22 — Prevent checkout token persistence in pull-request workflows
+
+- Disable persisted Git credentials in pull-request workflows that execute untrusted contribution code, preventing checked-out code and tests from reading the workflow token from Git configuration. The dedicated dependency-lock validation workflow already uses this setting.
+
+## 2026-12-22 — Isolate dependency-lock automation from untrusted pull requests
+
+- Split dependency-lock generation from pull-request validation so untrusted pull-request snapshots are not processed by a workflow with repository write permissions.
+- Restrict the write-capable lock-refresh workflow to the maintainer-controlled automation branch; use read-only permissions and disable persisted checkout credentials in pull-request validation jobs.
+
 ## 2026-12-21 — Standalone Windows packaging
 
 - Added a dedicated PyInstaller launcher for a portable Windows executable. In frozen mode, the application database, session key, logs, and backups use persistent locations under `%LOCALAPPDATA%\\LabManager` rather than the temporary extraction directory.
