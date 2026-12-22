@@ -177,9 +177,9 @@ jobs:
             --title "chore: migrate Python baseline to $MIGRATION_TARGET" \
             --body "Automated migration detected from python.org.
 
-            - Updated runtime baseline, CI workflows, launch instructions, and bilingual documentation.
-            - Regenerated dependency lock with SHA-256 hashes.
-            - Linux tests, pip-audit, and Bandit passed before branch publication.
-            - Windows and Linux test suites passed before this PR was opened.
+- Updated runtime baseline, CI workflows, launch instructions, and bilingual documentation.
+- Regenerated dependency lock with SHA-256 hashes.
+- Linux tests, pip-audit, and Bandit passed before branch publication.
+- Windows and Linux test suites passed before this PR was opened.
 
-            This PR does not bypass branch protection or signed-commit rules. It is not auto-merged; all repository-required checks and signed-commit policy remain authoritative."
+This PR does not bypass branch protection or signed-commit rules. It is not auto-merged; all repository-required checks and signed-commit policy remain authoritative."
