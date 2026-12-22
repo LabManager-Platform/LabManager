@@ -1,11 +1,17 @@
-## 2026-12-22 — Replace license-gated secret scanning action
+## 2026-12-22 — Harden scheduled Python migration credentials and branch updates
 
-- Run the pinned Gitleaks CLI directly in CI instead of the organization-license-gated GitHub Action, keeping repository-history secret scanning available without requiring a paid action license.
+- Disable persisted checkout credentials in detection, dependency installation, and cross-platform test jobs; expose the dedicated migration token only to the branch-publication and pull-request steps.
+- Replace unconditional force-push with a fast-forward-only update so an existing migration branch cannot be silently overwritten.
+- Keep workflow-derived values in environment variables and use the runner-provided repository identifier for GitHub CLI operations.
 
-## 2026-12-22 — Harden Python migration workflow metadata handling
+## 2026-12-22 — Prevent checkout token persistence in pull-request workflows
 
-- Pass workflow-derived migration version and branch values to shell steps through environment variables instead of interpolating them directly into shell command text.
-- Use the runner-provided repository environment variable for GitHub CLI operations.
+- Disable persisted Git credentials in pull-request workflows that execute untrusted contribution code, preventing checked-out code and tests from reading the workflow token from Git configuration. The dedicated dependency-lock validation workflow already uses this setting.
+
+## 2026-12-22 — Isolate dependency-lock automation from untrusted pull requests
+
+- Split dependency-lock generation from pull-request validation so untrusted pull-request snapshots are not processed by a workflow with repository write permissions.
+- Restrict the write-capable lock-refresh workflow to the maintainer-controlled automation branch; use read-only permissions and disable persisted checkout credentials in pull-request validation jobs.
 
 ## 2026-12-21 — Standalone Windows packaging
 
