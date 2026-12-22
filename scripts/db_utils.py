@@ -203,14 +203,10 @@ def prune_backups(backup_dir=BACKUP_DIR, keep=7, keep_safety=5, preserve_paths=(
         )
         preserved_files = [path for path in files if path.resolve() in preserved]
         remaining_slots = max(0, limit - len(preserved_files))
-        retained = set(preserved_files)
-        retained.update(
-            path for path in files if path.resolve() not in preserved
+        retained_set = set(preserved_files)
+        retained_set.update(
+            [path for path in files if path.resolve() not in preserved][:remaining_slots]
         )
-        retained = preserved_files + [
-            path for path in files if path.resolve() not in preserved
-        ][:remaining_slots]
-        retained_set = set(retained)
         for old_file in files:
             if old_file not in retained_set:
                 old_file.unlink()
