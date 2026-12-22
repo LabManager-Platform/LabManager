@@ -1,3 +1,9 @@
+## 2026-12-22 — Add defect reporting guidance and security contact
+
+- Document a public route for reproducible application and documentation defects, separate from private vulnerability disclosure.
+- Identify the project maintainer as the security contact and provide safe-reporting guidance.
+- Add English and Persian reporting guides and link them from both README files and documentation indexes.
+
 ## 2026-12-22 — Harden scheduled Python migration credentials and branch updates
 
 - Disable persisted checkout credentials in detection, dependency installation, and cross-platform test jobs; expose the dedicated migration token only to the branch-publication and pull-request steps.
