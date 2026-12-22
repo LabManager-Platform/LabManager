@@ -17,6 +17,7 @@
 
 ## امنیت و عملیات
 
+- [نقشه‌راه اطمینان امنیتی رایگان](FREE_SECURITY_ASSURANCE_FA.md) · [English](FREE_SECURITY_ASSURANCE.md)
 - [سیاست امنیتی](../SECURITY_FA.md) · [English](../SECURITY.md)
 - [بررسی امنیتی](SECURITY_REVIEW_FA.md) · [English](SECURITY_REVIEW.md)
 - [گزارش ممیزی امنیتی](SECURITY_AUDIT_FA.md) · [English](SECURITY_AUDIT.md)
