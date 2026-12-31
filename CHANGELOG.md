@@ -1,3 +1,10 @@
+## 2026-12-30
+
+### Expand deterministic validator boundary coverage
+
+- Expanded deterministic boundary and property-style tests for text, date, integer, finite-float, and reference-range validators.
+- Added broader valid and invalid input samples without changing application code or runtime dependencies.
+
 ## 2026-12-22
 
 ### Repair Python migration workflow YAML indentation
